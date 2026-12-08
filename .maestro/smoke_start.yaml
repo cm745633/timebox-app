@@ -1,0 +1,44 @@
+# 冒煙測試：打得開、看得到首頁（長度一排、四個預設分類和備註）、能開始一段
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+# 第一次打開會先出現鎖定試響的關卡，按「跳過」進首頁
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "按一下就開始"
+    timeout: 15000
+- assertVisible: "時間盒"
+- assertVisible: "多久（分鐘）"
+- assertVisible: "30"
+- assertVisible: "60"
+# 長度預設停在 90
+- assertVisible:
+    text: "90"
+    selected: true
+- assertVisible: "120"
+- assertVisible: "自訂"
+- assertVisible: "被動娛樂"
+- assertVisible: "滑手機、追劇、看影片"
+- assertVisible: "興趣創作"
+- assertVisible: "畫畫、寫東西、做模型"
+- assertVisible: "基本生活"
+- assertVisible: "吃飯、洗澡、家事"
+- assertVisible: "遊戲"
+- assertVisible: "玩遊戲、做每日任務"
+- takeScreenshot: smoke_home
+# 點分類就開始
+- tapOn: "被動娛樂"
+- extendedWaitUntil:
+    visible: "我停下來了"
+    timeout: 10000
+- assertVisible: "被動娛樂"
+- assertNotVisible: "按一下就開始"
+- takeScreenshot: smoke_timing

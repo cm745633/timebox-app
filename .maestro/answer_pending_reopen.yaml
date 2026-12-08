@@ -1,0 +1,33 @@
+appId: app.timebox
+---
+# 計時中畫面沒有分類按鈕；按我停下來了之後，回到 app 或關掉再打開都回到作答頁
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- tapOn: "基本生活"
+- assertVisible: "我停下來了"
+- assertNotVisible: "按一下就開始"
+- assertNotVisible: "被動娛樂"
+- assertNotVisible: "興趣創作"
+- assertNotVisible: "遊戲"
+- takeScreenshot: timing_only_stop_button
+- tapOn: "我停下來了"
+- assertVisible: "我做完的感覺是輕鬆？"
+- pressKey: Home
+- launchApp:
+    stopApp: false
+- assertVisible: "我做完的感覺是輕鬆？"
+- assertNotVisible: "按一下就開始"
+- takeScreenshot: answer_pending_after_home
+- stopApp
+- launchApp
+- assertVisible: "我做完的感覺是輕鬆？"
+- assertNotVisible: "按一下就開始"
+- takeScreenshot: answer_pending_after_kill
+- tapOn: "跳過"
+- assertVisible: "按一下就開始"
+- assertVisible: "復原"

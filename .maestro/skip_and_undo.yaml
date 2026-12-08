@@ -1,0 +1,65 @@
+# 跳過後 10 秒內按「復原」回到作答頁；再跳過且不按復原，變成已跳過，當天紀錄顯示「還沒回答」和「補記」
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "按一下就開始"
+    timeout: 15000
+- tapOn: "被動娛樂"
+- extendedWaitUntil:
+    visible: "我停下來了"
+    timeout: 10000
+- tapOn: "我停下來了"
+- extendedWaitUntil:
+    visible: "我做完的感覺是輕鬆？"
+    timeout: 10000
+- takeScreenshot: skip_answer_page
+# 第一次跳過，10 秒內按復原
+- tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "復原"
+    timeout: 5000
+- assertVisible: "跳過了"
+- assertVisible: "按一下就開始"
+- tapOn: "復原"
+- extendedWaitUntil:
+    visible: "我做完的感覺是輕鬆？"
+    timeout: 5000
+- assertVisible: "有做到一件小事？"
+- takeScreenshot: skip_undo_back_to_answer_page
+# 第二次跳過，不按復原
+- tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "復原"
+    timeout: 5000
+- takeScreenshot: skip_home_with_undo
+- extendedWaitUntil:
+    notVisible: "復原"
+    timeout: 20000
+- assertVisible: "按一下就開始"
+- assertNotVisible: "我做完的感覺是輕鬆？"
+- takeScreenshot: skip_home_after_undo_expired
+# 重新打開也停在首頁，不回作答頁
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "按一下就開始"
+    timeout: 15000
+- assertNotVisible: "我做完的感覺是輕鬆？"
+# 進當天的紀錄頁（入口找法屬技術細節，照實際介面調整）
+- tapOn: "一週"
+- waitForAnimationToEnd
+- assertNotVisible: "按一下就開始"
+- assertVisible: "被動娛樂"
+- assertVisible: ".*還沒回答.*"
+- assertVisible: "補記"
+- takeScreenshot: skip_today_record_unanswered

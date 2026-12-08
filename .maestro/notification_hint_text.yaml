@@ -1,0 +1,29 @@
+appId: app.timebox
+---
+# 通知權限被拒時，首頁和計時畫面都有一行提示，點了離開 app 到設定頁
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: deny
+- runFlow:
+    when:
+      visible: "Don't allow"
+    commands:
+      - tapOn: "Don't allow"
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- assertVisible: "按一下就開始"
+- assertVisible: "通知沒開，時間到只會響聲音"
+- takeScreenshot: home_notification_hint
+- tapOn: "基本生活"
+- assertVisible: "我停下來了"
+- assertVisible: "通知沒開，時間到只會響聲音"
+- takeScreenshot: timing_notification_hint
+- tapOn: "通知沒開，時間到只會響聲音"
+- assertNotVisible: "我停下來了"
+- assertNotVisible: "通知沒開，時間到只會響聲音"
+- pressKey: Back
+- assertVisible: "我停下來了"

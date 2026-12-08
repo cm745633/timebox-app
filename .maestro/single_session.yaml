@@ -1,0 +1,36 @@
+# 同時只能有一段：計時中首頁換成計時中畫面，看不到分類按鈕；離開再回來仍是同一段在計時
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "按一下就開始"
+    timeout: 15000
+- tapOn: "被動娛樂"
+- extendedWaitUntil:
+    visible: "我停下來了"
+    timeout: 10000
+- assertNotVisible: "按一下就開始"
+- assertNotVisible: "興趣創作"
+- assertNotVisible: "基本生活"
+- assertNotVisible: "遊戲"
+- takeScreenshot: single_timing_no_category_buttons
+# 回到桌面再打開
+- pressKey: Home
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: "我停下來了"
+    timeout: 15000
+- assertVisible: "被動娛樂"
+- assertNotVisible: "按一下就開始"
+- assertNotVisible: "興趣創作"
+- takeScreenshot: single_timing_after_reopen

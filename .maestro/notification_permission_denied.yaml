@@ -1,0 +1,38 @@
+# 通知權限被拒時照樣能開始一段，首頁和計時畫面都有一行提示
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: deny
+- waitForAnimationToEnd
+# 系統的權限詢問視窗若出現，選不允許（系統介面文字，模擬器語言不同時照實際調整）
+- runFlow:
+    when:
+      visible: "Don.t allow"
+    commands:
+      - tapOn: "Don.t allow"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- runFlow:
+    when:
+      visible: "Don.t allow"
+    commands:
+      - tapOn: "Don.t allow"
+- extendedWaitUntil:
+    visible: "按一下就開始"
+    timeout: 15000
+- assertVisible: "通知沒開，時間到只會響聲音"
+- takeScreenshot: permission_denied_home
+- tapOn: "被動娛樂"
+- extendedWaitUntil:
+    visible: "我停下來了"
+    timeout: 10000
+- assertVisible: "被動娛樂"
+- assertNotVisible: "按一下就開始"
+- assertVisible: "通知沒開，時間到只會響聲音"
+- takeScreenshot: permission_denied_timing

@@ -1,0 +1,22 @@
+appId: app.timebox
+---
+# 第一次打開先問通知權限，之後才出現試響關卡；關卡沒走完也沒跳過就被關掉，再打開仍出現
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: unset
+- assertVisible: "Allow"
+- assertNotVisible: "跳過"
+- assertNotVisible: "按一下就開始"
+- takeScreenshot: first_launch_permission_prompt
+- tapOn: "Allow"
+- assertVisible: "跳過"
+- assertNotVisible: "按一下就開始"
+- takeScreenshot: first_launch_gate
+- stopApp
+- launchApp
+- assertVisible: "跳過"
+- assertNotVisible: "按一下就開始"
+- takeScreenshot: gate_after_kill
+- tapOn: "跳過"
+- assertVisible: "按一下就開始"

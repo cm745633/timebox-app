@@ -1,0 +1,25 @@
+appId: app.timebox
+---
+# app 開著時時間到，計時中畫面換成時間到並有我知道了，按了到作答頁
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- tapOn: "自訂"
+- inputText: "1"
+- pressKey: Enter
+- tapOn: "興趣創作"
+- assertVisible: "我停下來了"
+- extendedWaitUntil:
+    notVisible: "我停下來了"
+    timeout: 150000
+- assertVisible: "時間到"
+- assertVisible: "我知道了"
+- takeScreenshot: time_up_in_app
+- tapOn: "我知道了"
+- assertVisible: "我做完的感覺是輕鬆？"
+- assertVisible: "有做到一件小事？"
+- takeScreenshot: answer_after_time_up_in_app

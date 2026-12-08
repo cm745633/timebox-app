@@ -1,0 +1,42 @@
+# 計時中按「我停下來了」，直接到作答頁，作答後記下來回首頁
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "按一下就開始"
+    timeout: 15000
+- tapOn: "興趣創作"
+- extendedWaitUntil:
+    visible: "我停下來了"
+    timeout: 10000
+- assertVisible: "興趣創作"
+- takeScreenshot: stop_timing
+- tapOn: "我停下來了"
+- extendedWaitUntil:
+    visible: "我做完的感覺是輕鬆？"
+    timeout: 10000
+- assertVisible: "有做到一件小事？"
+- assertVisible: "記下來"
+- assertVisible: "跳過"
+- assertNotVisible: "我停下來了"
+- takeScreenshot: stop_answer_page
+- tapOn:
+    text: "✓"
+    index: 0
+- tapOn:
+    text: "✓"
+    index: 1
+- tapOn: "記下來"
+- extendedWaitUntil:
+    visible: "按一下就開始"
+    timeout: 10000
+- takeScreenshot: stop_home_after_record

@@ -47,6 +47,9 @@ interface SessionDao {
     @Query("SELECT * FROM session WHERE status IN ('timing', 'time_up_unanswered') AND isTest = 0 ORDER BY startAt DESC LIMIT 1")
     fun observeActive(): Flow<SessionEntity?>
 
+    @Query("SELECT * FROM session WHERE status IN ('timing', 'time_up_unanswered') AND isTest = 1 ORDER BY startAt DESC LIMIT 1")
+    fun observeActiveTest(): Flow<SessionEntity?>
+
     /** The most recently started real session. */
     @Query("SELECT * FROM session WHERE isTest = 0 ORDER BY startAt DESC, id DESC LIMIT 1")
     fun observeLatest(): Flow<SessionEntity?>

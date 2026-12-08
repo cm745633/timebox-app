@@ -1,0 +1,215 @@
+package app.timebox.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.timebox.logic.Mark
+
+/** Neutral grey for "×" and quiet text; no red anywhere. */
+val Quiet = Color(0xFF8A8A8A)
+
+/**
+ * A choice that reports selected to accessibility (Role.Tab is the role that
+ * maps Compose's selected state to the view's selected flag).
+ */
+private fun Modifier.choice(label: String, selected: Boolean, onClick: () -> Unit): Modifier =
+    clickable(onClick = onClick).clearAndSetSemantics {
+        text = AnnotatedString(label)
+        this.selected = selected
+        role = Role.Tab
+        this.onClick { onClick(); true }
+    }
+
+@Composable
+fun LengthChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (selected) colors.primary else Color.Transparent)
+            .border(1.dp, if (selected) colors.primary else Quiet.copy(alpha = 0.5f), RoundedCornerShape(50))
+            .choice(label, selected, onClick)
+            .heightIn(min = 40.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, color = if (selected) colors.onPrimary else colors.onSurface, fontSize = 16.sp)
+    }
+}
+
+/** "✓" or "×" for one question. A chosen "×" is grey, never red. */
+@Composable
+fun MarkButton(mark: Mark, selected: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val label = if (mark == Mark.YES) "✓" else "×"
+    val fill = when {
+        !selected -> Color.Transparent
+        mark == Mark.YES -> colors.primary
+        else -> Quiet
+    }
+    Box(
+        modifier = Modifier
+            .size(56.dp)
+            .clip(CircleShape)
+            .background(fill)
+            .border(1.5.dp, if (selected) fill else Quiet.copy(alpha = 0.6f), CircleShape)
+            .choice(label, selected, onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label,
+            fontSize = 24.sp,
+            color = if (selected) (if (mark == Mark.YES) colors.onPrimary else Color.White) else colors.onSurface,
+        )
+    }
+}
+
+@Composable
+fun QuestionRow(text: String, value: Mark?, onMark: (Mark) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(text, style = MaterialTheme.typography.titleMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            MarkButton(Mark.YES, value == Mark.YES) { onMark(Mark.YES) }
+            MarkButton(Mark.NO, value == Mark.NO) { onMark(Mark.NO) }
+        }
+    }
+}
+
+/** A button whose text and enabled state are exactly what accessibility reports. */
+@Composable
+fun ActionButton(text: String, onClick: () -> Unit, enabled: Boolean = true, filled: Boolean = true, modifier: Modifier = Modifier) {
+    val m = modifier
+        .heightIn(min = 48.dp)
+        .clearAndSetSemantics {
+            this.text = AnnotatedString(text)
+            role = Role.Button
+            if (!enabled) disabled()
+            this.onClick { if (enabled) onClick(); enabled }
+        }
+    if (filled) {
+        Button(onClick = onClick, enabled = enabled, modifier = m) { Text(text, fontSize = 16.sp) }
+    } else {
+        OutlinedButton(onClick = onClick, enabled = enabled, modifier = m) { Text(text, fontSize = 16.sp) }
+    }
+}
+
+/** A grey line that opens a settings page when tapped. */
+@Composable
+fun HintLine(text: String, onClick: () -> Unit) {
+    Text(
+        text,
+        color = Quiet,
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 6.dp),
+    )
+}
+
+/**
+ * Note field. The placeholder is its own text, so it can be found and tapped;
+ * tapping it focuses the field.
+ */
+@Composable
+fun NoteField(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
+    val focus = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val colors = MaterialTheme.colorScheme
+    Box(
+        modifier
+            .fillMaxWidth()
+            .border(1.dp, Quiet.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+            .padding(horizontal = 12.dp, vertical = 14.dp),
+    ) {
+        BasicTextField(
+            value = value,
+            onValueChange = onChange,
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
+            cursorBrush = SolidColor(colors.primary),
+            modifier = Modifier.fillMaxWidth().focusRequester(focus),
+        )
+        if (value.isEmpty()) {
+            val currentKeyboard by rememberUpdatedState(keyboard)
+            Text(
+                "備註（可以不填）",
+                color = Quiet,
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.pointerInput(Unit) {
+                    detectTapGestures {
+                        focus.requestFocus()
+                        currentKeyboard?.show()
+                    }
+                },
+            )
+        }
+    }
+}
+
+/** Category name and its note as separate texts; the whole card starts a session. */
+@Composable
+fun CategoryCard(name: String, note: String, color: Color, onClick: () -> Unit) {
+    val current by rememberUpdatedState(onClick)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(color.copy(alpha = 0.14f))
+            .pointerInput(Unit) { detectTapGestures { current() } }
+            .semantics {
+                role = Role.Button
+                this.onClick { current(); true }
+            }
+            .heightIn(min = 76.dp)
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(Modifier.size(14.dp).clip(CircleShape).background(color))
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(name, fontSize = 20.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
+            if (note.isNotEmpty()) Text(note, color = Quiet, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}

@@ -1,0 +1,36 @@
+appId: app.timebox
+---
+# 跳過的一段在當天紀錄頁補記答案後，不再顯示還沒回答和補記
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- tapOn: "遊戲"
+- tapOn: "我停下來了"
+- tapOn: "跳過"
+- assertVisible: "按一下就開始"
+- extendedWaitUntil:
+    notVisible: "復原"
+    timeout: 20000
+- tapOn: "一週"
+- assertVisible: "遊戲"
+- assertVisible: ".*還沒回答.*"
+- assertVisible: "補記"
+- takeScreenshot: day_record_before_fill_in
+- tapOn: "補記"
+- tapOn:
+    text: "✓"
+    index: 0
+- tapOn:
+    text: "×"
+    index: 1
+- tapOn: "記下來"
+- assertVisible: "遊戲"
+- assertVisible: ".*輕鬆 ?✓.*"
+- assertVisible: ".*小事 ?×.*"
+- assertNotVisible: ".*還沒回答.*"
+- assertNotVisible: "補記"
+- takeScreenshot: day_record_after_fill_in

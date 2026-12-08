@@ -145,8 +145,14 @@ class Repository(
     /** "我知道了": stops the sound and records the press. */
     suspend fun acknowledge(id: Long, now: Long): SessionEntity? {
         effects.stopSound()
-        val result = change(id, "ack") { e, s -> e.with(SessionRules.acknowledge(s, now)).copy(lastSeenAnswerAt = now) }
-        log.log("ack", "session" to id)
+        var wasTiming = false
+        val result = change(id, "ack") { e, s ->
+            wasTiming = SessionRules.alarmPending(s)
+            e.with(SessionRules.acknowledge(s, now)).copy(lastSeenAnswerAt = now)
+        }
+        // Acknowledged before the alarm arrived (the in-app time-up screen): it is no longer wanted.
+        if (wasTiming) effects.cancelAlarm(id)
+        log.log("ack", "session" to id, "beforeAlarm" to wasTiming)
         return result
     }
 
@@ -158,8 +164,9 @@ class Repository(
         return result
     }
 
-    /** The answer page is on screen. */
+    /** The answer page is on screen: the reminder has been seen, so its sound stops. */
     suspend fun answerPageSeen(id: Long, now: Long) {
+        effects.stopSound()
         change(id, "seen") { e, _ -> e.copy(lastSeenAnswerAt = now) }
     }
 

@@ -1,0 +1,50 @@
+package app.timebox
+
+import android.app.Application
+import android.content.Context
+import app.timebox.alarm.AppEffects
+import app.timebox.alarm.Notifications
+import app.timebox.data.AppDatabase
+import app.timebox.data.Repository
+import app.timebox.data.Settings
+import app.timebox.log.EventLog
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import java.io.File
+
+class TimeboxApp : Application() {
+    lateinit var events: EventLog
+        private set
+    lateinit var db: AppDatabase
+        private set
+    lateinit var settings: Settings
+        private set
+    lateinit var repo: Repository
+        private set
+
+    /** Work that must finish even when no screen is open (records written after an alarm). */
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override fun onCreate() {
+        super.onCreate()
+        events = EventLog(File(filesDir, "events.jsonl"))
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, e ->
+            events.error("uncaught", e, "thread" to thread.name)
+            previous?.uncaughtException(thread, e)
+        }
+        db = AppDatabase.open(this)
+        settings = Settings(this)
+        repo = Repository(db, events)
+        repo.effects = AppEffects(this)
+        try {
+            Notifications.createChannels(this)
+        } catch (e: Exception) {
+            events.error("channels", e)
+        }
+        events.log("process_start")
+    }
+}
+
+val Context.timebox: TimeboxApp get() = applicationContext as TimeboxApp

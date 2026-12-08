@@ -1,0 +1,77 @@
+# 作答到一半 app 被關掉，再打開回作答頁，已點過的答案和打過的備註都還在
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "按一下就開始"
+    timeout: 15000
+# 自訂長度 1 分鐘（輸入和確認的方式屬技術細節，照實際介面調整）
+- tapOn: "自訂"
+- waitForAnimationToEnd
+- inputText: "1"
+- pressKey: Enter
+- waitForAnimationToEnd
+- tapOn: "被動娛樂"
+- extendedWaitUntil:
+    visible: "我停下來了"
+    timeout: 10000
+- extendedWaitUntil:
+    visible: "我知道了"
+    timeout: 150000
+- tapOn: "我知道了"
+- extendedWaitUntil:
+    visible: "我做完的感覺是輕鬆？"
+    timeout: 15000
+# 第一題點 ✓、第二題點 ×、打一段備註
+- tapOn:
+    text: "✓"
+    index: 0
+- tapOn:
+    text: "×"
+    index: 1
+- tapOn: "備註（可以不填）"
+- inputText: "abc 123"
+- waitForAnimationToEnd
+- takeScreenshot: resume_answer_page_before_kill
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "我做完的感覺是輕鬆？"
+    timeout: 15000
+- assertVisible: "有做到一件小事？"
+- assertNotVisible: "什麼時候停的？"
+# 第一題是 ✓、第二題是 ×，沒有接錯題
+- assertVisible:
+    text: "✓"
+    selected: true
+    below: "我做完的感覺是輕鬆？"
+    above: "有做到一件小事？"
+- assertNotVisible:
+    text: "×"
+    selected: true
+    below: "我做完的感覺是輕鬆？"
+    above: "有做到一件小事？"
+- assertVisible:
+    text: "×"
+    selected: true
+    below: "有做到一件小事？"
+- assertNotVisible:
+    text: "✓"
+    selected: true
+    below: "有做到一件小事？"
+- assertVisible: "abc 123"
+- takeScreenshot: resume_answer_page_after_relaunch
+- tapOn: "記下來"
+- extendedWaitUntil:
+    visible: "按一下就開始"
+    timeout: 10000
+- takeScreenshot: resume_home_after_record

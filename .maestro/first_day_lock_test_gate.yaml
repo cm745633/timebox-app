@@ -1,0 +1,25 @@
+# 第一次打開出現鎖定試響的關卡，可以跳過；跳過後再打開直接到首頁
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "跳過"
+    timeout: 15000
+- assertNotVisible: "按一下就開始"
+- takeScreenshot: gate_first_launch
+- tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "按一下就開始"
+    timeout: 10000
+- takeScreenshot: gate_home_after_skip
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "按一下就開始"
+    timeout: 15000
+- assertNotVisible: "跳過"
+- takeScreenshot: gate_home_on_second_launch

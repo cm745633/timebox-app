@@ -121,9 +121,11 @@ class DayBoundaryPropertiesTest {
 
     private fun days(s: Scenario) = replayDays(rules, s.initial, s.events, s.now)
 
-    private fun forAll(block: (Scenario, Random) -> Unit) = runBlocking {
-        checkAll(400, scenarios) { s ->
-            block(s, Random(s.now xor s.start))
+    private fun forAll(block: (Scenario, Random) -> Unit) {
+        runBlocking {
+            checkAll(400, scenarios) { s ->
+                block(s, Random(s.now xor s.start))
+            }
         }
     }
 

@@ -1,0 +1,21 @@
+appId: app.timebox
+---
+# 跳過後的復原期間可以開始新的一段，開始後復原條消失
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- tapOn: "興趣創作"
+- tapOn: "我停下來了"
+- assertVisible: "我做完的感覺是輕鬆？"
+- tapOn: "跳過"
+- assertVisible: "按一下就開始"
+- assertVisible: "復原"
+- tapOn: "被動娛樂"
+- assertVisible: "我停下來了"
+- assertVisible: "被動娛樂"
+- assertNotVisible: "復原"
+- takeScreenshot: start_during_undo_timing

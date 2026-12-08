@@ -1,0 +1,34 @@
+appId: app.timebox
+---
+# 自訂長度：空白、0、超過 300 時「確定」按不了，欄位內容不自動改成邊界值
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- assertVisible: "按一下就開始"
+- tapOn: "自訂"
+- inputText: "0"
+- assertVisible: "1 到 300 分鐘"
+- assertVisible: "0"
+- assertVisible:
+    text: "確定"
+    enabled: false
+- takeScreenshot: custom_length_zero
+- tapOn: "0"
+- eraseText
+- inputText: "301"
+- assertVisible: "301"
+- assertNotVisible: "300"
+- assertVisible:
+    text: "確定"
+    enabled: false
+- takeScreenshot: custom_length_301
+- tapOn: "301"
+- eraseText
+- assertVisible:
+    text: "確定"
+    enabled: false
+- takeScreenshot: custom_length_blank

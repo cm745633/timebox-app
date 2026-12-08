@@ -1,0 +1,273 @@
+package app.timebox.ui
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import app.timebox.alarm.DeviceInfo
+import app.timebox.data.GateStage
+import app.timebox.data.SessionEntity
+import app.timebox.logic.Day
+import app.timebox.logic.Mark
+import app.timebox.logic.Question
+import app.timebox.logic.SessionRules
+import app.timebox.timebox
+import app.timebox.export.Backup
+import app.timebox.export.Export
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+/** What the screens show and what they can do. All changes go through the repository. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class MainViewModel(application: Application) : AndroidViewModel(application) {
+    private val app = application.timebox
+    private val repo = app.repo
+    private val dao = app.db.sessions()
+
+    private fun <T> Flow<T>.state(initial: T): StateFlow<T> = stateIn(viewModelScope, SharingStarted.Eagerly, initial)
+
+    /** A value that has been read at least once (null means not read yet). */
+    class Loaded<T>(val value: T)
+
+    val settings = app.settings.values.state(null)
+    val categories = app.db.categories().observeAll().state(emptyList())
+    val active = dao.observeActive().map { Loaded(it) }.state(null)
+    val activeTest = dao.observeActiveTest().map { Loaded(it) }.state(null)
+
+    private val _today = MutableStateFlow<Day?>(null)
+    val today: StateFlow<Day?> = _today
+    val todaySessions = _today.filterNotNull().flatMapLatest { dao.observeBetween(it.start, it.end) }.state(emptyList())
+
+    val length = MutableStateFlow(LengthChoice(preset = 90, custom = null))
+
+    /** The skipped session that "復原" can still bring back. */
+    val undo = MutableStateFlow<Long?>(null)
+    private var undoJob: Job? = null
+
+    /** The record open in the editor on the day record page. */
+    val editing = MutableStateFlow<Long?>(null)
+
+    data class Device(val notifications: Boolean, val fullScreen: Boolean, val volumeZero: Boolean)
+
+    val device = MutableStateFlow(Device(notifications = true, fullScreen = true, volumeZero = false))
+
+    val gateAnswers = MutableStateFlow<Pair<Boolean?, Boolean?>>(null to null)
+
+    /** Set after the first start-up work (default categories, days) has run, even if it failed. */
+    val ready = MutableStateFlow(false)
+
+    /** Result of the last export, shown under the export buttons. */
+    val exportMessage = MutableStateFlow<String?>(null)
+
+    init {
+        viewModelScope.launch {
+            try {
+                repo.initialize(now())
+                val s = app.settings.current()
+                length.value = LengthChoice(preset = s.defaultLengthMinutes, custom = null)
+            } catch (e: Exception) {
+                app.events.error("initialize", e)
+            } finally {
+                ready.value = true
+            }
+        }
+    }
+
+    private fun act(what: String, block: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                block()
+            } catch (e: Exception) {
+                app.events.error(what, e)
+            }
+        }
+    }
+
+    private fun now() = System.currentTimeMillis()
+
+    /** Every time the app comes to the front: days up to now, settings that the hints depend on. */
+    fun onResume() {
+        val ctx = getApplication<Application>()
+        device.value = Device(
+            notifications = DeviceInfo.notificationsAllowed(ctx) != false,
+            fullScreen = DeviceInfo.fullScreenAllowed(ctx) != false,
+            volumeZero = DeviceInfo.alarmVolume(ctx) == 0,
+        )
+        act("resume") {
+            repo.initialize(now())
+            _today.value = repo.today(now())
+        }
+        // Runs on the app scope, so leaving the screen does not cut a backup short.
+        app.scope.launch { Backup.runIfDue(app, now()) }
+    }
+
+    fun exportToDownloads() = act("export") {
+        exportMessage.value = "匯出中…"
+        exportMessage.value = try {
+            val files = withContext(Dispatchers.IO) { Export.saveToDownloads(app, now()) }
+            if (files.database != null) "已存到下載：${files.text.name}、${files.database.name}" else "已存到下載：${files.text.name}（資料庫複本失敗）"
+        } catch (e: Exception) {
+            app.events.error("export", e)
+            "匯出失敗"
+        }
+    }
+
+    fun share() = act("share") {
+        try {
+            val intent = withContext(Dispatchers.IO) { Export.share(app, now()) }
+            app.startActivity(intent)
+        } catch (e: Exception) {
+            app.events.error("share", e)
+            exportMessage.value = "分享失敗"
+        }
+    }
+
+    fun pickPreset(minutes: Int) {
+        length.value = LengthChoice(preset = minutes, custom = null)
+        app.events.log("length_preset", "minutes" to minutes)
+    }
+
+    fun pickCustom(minutes: Int) {
+        length.value = LengthChoice(preset = null, custom = minutes)
+        app.events.log("length_custom", "minutes" to minutes)
+    }
+
+    fun start(categoryId: Long) = act("start") {
+        clearUndo()
+        repo.start(categoryId, length.value.minutes, now())
+    }
+
+    fun stop(id: Long) = act("stop") { repo.stop(id, now()) }
+
+    fun acknowledge(id: Long) = act("ack") { repo.acknowledge(id, now()) }
+
+    fun answerSeen(id: Long) = act("seen") { repo.answerPageSeen(id, now()) }
+
+    fun answer(id: Long, q: Question, mark: Mark) = act("answer") { repo.answer(id, q, mark, now()) }
+
+    fun note(id: Long, text: String) = act("note") { repo.note(id, text, now()) }
+
+    fun save(session: SessionEntity) = act("save") {
+        repo.save(session.id)
+        if (session.isTest) app.settings.setGate(GateStage.QUESTIONS, session.id)
+    }
+
+    fun skip(session: SessionEntity) = act("skip") {
+        val at = now()
+        repo.skip(session.id, at)
+        if (session.isTest) {
+            app.settings.setGate(GateStage.QUESTIONS, session.id)
+        } else {
+            showUndo(session.id, at)
+        }
+    }
+
+    private fun showUndo(id: Long, skippedAt: Long) {
+        undoJob?.cancel()
+        undo.value = id
+        undoJob = viewModelScope.launch {
+            delay((skippedAt + SessionRules.UNDO_WINDOW_MS - now()).coerceAtLeast(0))
+            if (undo.value == id) undo.value = null
+        }
+    }
+
+    private fun clearUndo() {
+        undoJob?.cancel()
+        undo.value = null
+    }
+
+    fun undoSkip() {
+        val id = undo.value ?: return
+        clearUndo()
+        act("undo") { repo.undo(id, now()) }
+    }
+
+    fun openEditor(id: Long) {
+        editing.value = id
+        app.events.log("editor_open", "session" to id)
+    }
+
+    fun closeEditor() {
+        editing.value = null
+    }
+
+    fun saveEdit(id: Long, q1: Mark?, q2: Mark?, note: String?) {
+        editing.value = null
+        act("edit") { repo.editRecord(id, q1, q2, note) }
+    }
+
+    fun observe(id: Long) = dao.observe(id)
+
+    // First-day lock-screen test.
+
+    fun gateStart() = act("gate_start") {
+        val category = app.db.categories().all().first()
+        val result = repo.start(category.id, TEST_MINUTES, now(), isTest = true)
+        val id = (result as? app.timebox.data.Repository.StartResult.Started)?.session?.id
+            ?: (result as app.timebox.data.Repository.StartResult.Blocked).active.id
+        gateAnswers.value = null to null
+        app.settings.setGate(GateStage.WAITING, id)
+        app.events.log("gate_start", "session" to id)
+    }
+
+    fun gateSkip() = act("gate_skip") {
+        activeTest.value?.value?.let { t ->
+            repo.stop(t.id, now())
+            repo.skip(t.id, now())
+        }
+        app.settings.setGate(GateStage.SKIPPED)
+        app.events.log("gate_skip", "stage" to settings.value?.gateStage?.name)
+    }
+
+    fun gateSaw(v: Boolean) {
+        gateAnswers.value = v to gateAnswers.value.second
+    }
+
+    fun gateReached(v: Boolean) {
+        gateAnswers.value = gateAnswers.value.first to v
+    }
+
+    fun gateDone() = act("gate_done") {
+        val (saw, reached) = gateAnswers.value
+        val sessionId = settings.value?.gateSessionId
+        if (sessionId != null) {
+            val records = app.db.alarmRecords()
+            records.latestFor(sessionId)?.let {
+                records.update(it.copy(sawFullScreen = yesNo(saw), reachedAnswerPage = yesNo(reached)))
+            }
+        }
+        app.settings.setGate(GateStage.DONE, sessionId)
+        app.events.log("gate_done", "session" to sessionId, "saw" to saw, "reached" to reached, "recorded" to (sessionId != null))
+    }
+
+    /** The test session ended some other way: go on to the questions. */
+    fun gateTestGone() = act("gate_questions") {
+        app.settings.setGate(GateStage.QUESTIONS, settings.value?.gateSessionId)
+    }
+
+    fun gateRerun() = act("gate_rerun") {
+        app.settings.setGate(GateStage.INTRO)
+        app.events.log("gate_rerun")
+    }
+
+    private fun yesNo(v: Boolean?) = when (v) {
+        true -> "yes"
+        false -> "no"
+        null -> null
+    }
+
+    companion object {
+        const val TEST_MINUTES = 2
+    }
+}
