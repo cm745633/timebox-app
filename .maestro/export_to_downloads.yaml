@@ -1,0 +1,19 @@
+# 暫時的設定入口：匯出紀錄存到下載資料夾
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "按一下就開始"
+    timeout: 15000
+- tapOn: "設定"
+- tapOn: "匯出紀錄（存到下載）"
+- extendedWaitUntil:
+    visible: "已存到下載：timebox-.*\.txt、timebox-.*\.db"
+    timeout: 15000
+- takeScreenshot: export_done

@@ -129,6 +129,7 @@ jobs:
             adb shell svc power stayon true
             adb install -r app/build/outputs/apk/release/app-release.apk
             maestro test .maestro/ --format junit --output build/maestro/report.xml --test-output-dir build/maestro/output
+            adb shell ls -l /sdcard/Download/ "/sdcard/Download/時間盒備份/"
 
       - name: Upload Maestro results
         if: always()
