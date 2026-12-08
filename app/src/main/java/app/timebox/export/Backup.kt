@@ -5,6 +5,8 @@ import android.os.Environment
 import android.provider.MediaStore
 import app.timebox.TimeboxApp
 import app.timebox.logic.BackupPolicy
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.File
 
 /**
@@ -16,9 +18,16 @@ object Backup {
     const val KEEP = 7
     private val RELATIVE_PATH = "${Environment.DIRECTORY_DOWNLOADS}/時間盒備份"
 
-    suspend fun runIfDue(app: TimeboxApp, now: Long) {
+    private val running = Mutex()
+
+    /**
+     * One at a time. The time and the last backup time are both read inside,
+     * so two calls close together make at most one copy.
+     */
+    suspend fun runIfDue(app: TimeboxApp, clock: () -> Long = System::currentTimeMillis) = running.withLock {
+        val now = clock()
         val last = app.settings.current().lastBackupAt
-        if (!BackupPolicy.shouldBackup(last, now)) return
+        if (!BackupPolicy.shouldBackup(last, now)) return@withLock
         val file = File(File(app.cacheDir, "backup").apply { mkdirs() }, "timebox-${Export.stamp(now)}.db")
         try {
             val counts = Export.copyDatabase(app, file)

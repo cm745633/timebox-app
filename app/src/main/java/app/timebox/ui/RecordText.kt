@@ -1,10 +1,23 @@
 package app.timebox.ui
 
+import app.timebox.data.SessionEntity
 import app.timebox.logic.Mark
 import app.timebox.logic.Session
 import app.timebox.logic.SessionRules
 import app.timebox.logic.SessionStatus
 import java.time.ZoneId
+
+/** What the record editor sends when "記下來" is pressed. */
+object RecordEdit {
+    data class Changes(val q1: Mark?, val q2: Mark?, val note: String?)
+
+    /**
+     * Every chosen mark is sent, changed or not, so a skipped session that
+     * already had a mark becomes recorded. The note only when it changed.
+     */
+    fun changes(r: SessionEntity, q1: Mark?, q2: Mark?, note: String): Changes =
+        Changes(q1, q2, note.takeIf { it != r.note.orEmpty() })
+}
 
 /** The detail line of a row on the day record page. */
 object RecordText {

@@ -176,12 +176,8 @@ private fun RecordEditor(r: SessionEntity, label: String, now: Long, vm: MainVie
         onMark = { q, m -> if (q == app.timebox.logic.Question.Q1) q1 = m else q2 = m },
         onNote = { note = it },
         onSave = {
-            vm.saveEdit(
-                r.id,
-                q1.takeIf { it != Mark.of(r.q1) },
-                q2.takeIf { it != Mark.of(r.q2) },
-                note.takeIf { it != r.note.orEmpty() },
-            )
+            val c = RecordEdit.changes(r, q1, q2, note)
+            vm.saveEdit(r.id, c.q1, c.q2, c.note)
         },
         onSkip = null,
     )

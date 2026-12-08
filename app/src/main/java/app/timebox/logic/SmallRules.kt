@@ -11,8 +11,16 @@ object CustomLength {
     /** The length to use, or null if [minutes] is out of range. */
     fun accept(minutes: Int): Int? = minutes.takeIf { it in MIN..MAX }
 
-    /** What the field keeps of typed or pasted text: digits only, at most three. */
-    fun filter(input: String): String = input.filter { it in '0'..'9' }.take(MAX_DIGITS)
+    /**
+     * What the field keeps of typed or pasted text: digits only, leading zeros
+     * dropped, at most three digits ("0120" keeps "120"). Zeros alone stay as
+     * one "0", which cannot be confirmed.
+     */
+    fun filter(input: String): String {
+        val digits = input.filter { it in '0'..'9' }
+        if (digits.isEmpty()) return ""
+        return digits.trimStart('0').ifEmpty { "0" }.take(MAX_DIGITS)
+    }
 
     /** The length the field's text confirms to, or null if it cannot be confirmed. */
     fun parse(text: String): Int? {

@@ -117,7 +117,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _today.value = repo.today(now())
         }
         // Runs on the app scope, so leaving the screen does not cut a backup short.
-        app.scope.launch { Backup.runIfDue(app, now()) }
+        app.scope.launch { Backup.runIfDue(app) }
     }
 
     fun exportToDownloads() = act("export") {
