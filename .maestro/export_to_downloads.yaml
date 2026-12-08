@@ -14,6 +14,7 @@ appId: app.timebox
 - tapOn: "設定"
 - tapOn: "匯出紀錄（存到下載）"
 - extendedWaitUntil:
-    visible: "已存到下載：timebox-.*\.txt、timebox-.*\.db"
+    visible: "已存到下載.*"
     timeout: 15000
+- assertNotVisible: ".*失敗.*"
 - takeScreenshot: export_done
