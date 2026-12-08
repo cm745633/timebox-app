@@ -11,6 +11,7 @@ import app.timebox.log.EventLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import java.io.File
 
 class TimeboxApp : Application() {
@@ -44,6 +45,15 @@ class TimeboxApp : Application() {
             events.error("channels", e)
         }
         events.log("process_start")
+        // The first day starts when the app first starts, before any question is asked.
+        val startedAt = System.currentTimeMillis()
+        scope.launch {
+            try {
+                repo.initialize(startedAt)
+            } catch (e: Exception) {
+                events.error("initialize", e)
+            }
+        }
     }
 }
 

@@ -131,15 +131,24 @@ class ScreensTest(private val dark: Boolean) {
     @Test
     fun timing() {
         show("timing") {
-            TimingScreen("被動娛樂", at(14, 0), at(15, 30), at(14, 23) + 12_000, allHints.take(1), {})
+            TimingScreen("被動娛樂", at(14, 0), at(15, 30), at(14, 23) + 12_000, allHints.take(1), timeUp = false, onButton = {})
         }
         compose.onNodeWithText("1:06:48").assertIsDisplayed()
         compose.onNodeWithText("14:00 開始　15:30 到").assertIsDisplayed()
     }
 
     @Test
-    fun timeUp() {
-        show("time_up") { TimeUpScreen("被動娛樂", 90, at(15, 30), {}) }
+    fun timeUpInApp() {
+        show("time_up_in_app") {
+            TimingScreen("被動娛樂", at(14, 0), at(15, 30), at(15, 30), emptyList(), timeUp = true, onButton = {})
+        }
+        compose.onNodeWithText("時間到").assertIsDisplayed()
+        compose.onNodeWithText("我知道了").assertIsDisplayed()
+    }
+
+    @Test
+    fun timeUpLockScreen() {
+        show("time_up_lock_screen") { TimeUpScreen("被動娛樂", 90, at(15, 30), {}) }
         compose.onNodeWithText("被動娛樂・90 分鐘").assertIsDisplayed()
     }
 
@@ -171,7 +180,7 @@ class ScreensTest(private val dark: Boolean) {
                     "12月9日（三）",
                     listOf(
                         RecordRow(1, "基本生活", Color(CategoryDefaults.PALETTE[2]), "09:30–10:15・45 分・輕鬆 ✓・小事 ✓", false),
-                        RecordRow(2, "被動娛樂", Color(CategoryDefaults.PALETTE[0]), "14:00–15:35・1 小時 35 分（多 5 分）・輕鬆 ×・小事 ✓", false),
+                        RecordRow(2, "被動娛樂", Color(CategoryDefaults.PALETTE[0]), "14:00–15:35・1 小時 35 分（多 5 分）・輕鬆 ×・小事 還沒答", false),
                         RecordRow(3, "遊戲", Color(CategoryDefaults.PALETTE[3]), "20:00–21:00・1 小時・還沒回答", true),
                     ),
                     {},

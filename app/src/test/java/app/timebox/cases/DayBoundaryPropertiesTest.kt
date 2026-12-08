@@ -68,9 +68,11 @@ class DayBoundaryPropertiesTest {
                 if (until - cursor < 2) return
                 val t = r.between(cursor + 1, until)
                 val type = r.nextInt(3)
+                // A late fill only for a day that has already ended at t.
+                val ended = endedUnfilled.filterValues { it <= t }.keys
                 when {
-                    type == 0 && endedUnfilled.isNotEmpty() -> {
-                        val d = endedUnfilled.keys.random(r)
+                    type == 0 && ended.isNotEmpty() -> {
+                        val d = ended.random(r)
                         endedUnfilled.remove(d)
                         filled += d
                         events += DayEvent("bedtime_filled", t, d)

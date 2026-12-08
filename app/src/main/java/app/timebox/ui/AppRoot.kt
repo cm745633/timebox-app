@@ -13,15 +13,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.timebox.alarm.AppEffects
 import app.timebox.data.GateStage
@@ -35,10 +37,13 @@ import kotlinx.coroutines.delay
 /** Which screen a session that is timing or waiting for answers shows. */
 enum class SessionView { TIMING, TIME_UP, ANSWER }
 
-fun sessionView(s: SessionEntity, now: Long): SessionView = when {
+/**
+ * "時間到" replaces the timing screen only when that screen was in front at
+ * the time ([sawTiming]); opening the app later goes straight to the answer page.
+ */
+fun sessionView(s: SessionEntity, now: Long, sawTiming: Boolean): SessionView = when {
     s.status == SessionStatus.TIMING.code && now < s.scheduledAt -> SessionView.TIMING
-    s.status == SessionStatus.TIMING.code -> SessionView.TIME_UP
-    s.ackAt == null && s.lastSeenAnswerAt == null -> SessionView.TIME_UP
+    sawTiming && s.ackAt == null && s.lastSeenAnswerAt == null -> SessionView.TIME_UP
     else -> SessionView.ANSWER
 }
 
@@ -70,7 +75,10 @@ fun AppRoot(vm: MainViewModel, waiting: Boolean) {
                 if (test == null) {
                     LaunchedEffect(Unit) { vm.gateTestGone() }
                 } else {
-                    SessionFlow(vm, test, AppEffects.TEST_LABEL, now) {
+                    SessionFlow(
+                        vm, test, AppEffects.TEST_LABEL, now,
+                        timeUp = { TimeUpScreen(AppEffects.TEST_LABEL, test.lengthMinutes, now, onAck = { vm.acknowledge(test.id) }) },
+                    ) {
                         GateWaiting(test.scheduledAt, now, hints, onSkip = vm::gateSkip)
                     }
                 }
@@ -90,8 +98,13 @@ private fun Main(vm: MainViewModel, active: SessionEntity?, now: Long, hints: Li
     val editing by vm.editing.collectAsStateWithLifecycle()
     if (active != null) {
         val label = categories.firstOrNull { it.id == active.categoryId }?.name.orEmpty()
-        SessionFlow(vm, active, label, now) {
-            TimingScreen(label, active.startAt, active.scheduledAt, now, hints, onStop = { vm.stop(active.id) })
+        SessionFlow(
+            vm, active, label, now,
+            timeUp = {
+                TimingScreen(label, active.startAt, active.scheduledAt, now, hints, timeUp = true, onButton = { vm.acknowledge(active.id) })
+            },
+        ) {
+            TimingScreen(label, active.startAt, active.scheduledAt, now, hints, timeUp = false, onButton = { vm.stop(active.id) })
         }
         return
     }
@@ -108,10 +121,22 @@ private fun Main(vm: MainViewModel, active: SessionEntity?, now: Long, hints: Li
 }
 
 @Composable
-private fun SessionFlow(vm: MainViewModel, s: SessionEntity, label: String, now: Long, timing: @Composable () -> Unit) {
-    when (sessionView(s, now)) {
+private fun SessionFlow(
+    vm: MainViewModel,
+    s: SessionEntity,
+    label: String,
+    now: Long,
+    timeUp: @Composable () -> Unit,
+    timing: @Composable () -> Unit,
+) {
+    // Whether the timing screen has been in front since the app last came to the front.
+    var sawTiming by remember(s.id) { mutableStateOf(false) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { sawTiming = false }
+    val view = sessionView(s, now, sawTiming)
+    if (view == SessionView.TIMING && !sawTiming) SideEffect { sawTiming = true }
+    when (view) {
         SessionView.TIMING -> timing()
-        SessionView.TIME_UP -> TimeUpScreen(label, s.lengthMinutes, now, onAck = { vm.acknowledge(s.id) })
+        SessionView.TIME_UP -> timeUp()
         SessionView.ANSWER -> {
             LaunchedEffect(s.id) { vm.answerSeen(s.id) }
             var note by remember(s.id) { mutableStateOf(s.note.orEmpty()) }
@@ -164,7 +189,7 @@ private fun RecordEditor(r: SessionEntity, label: String, now: Long, vm: MainVie
 
 @Composable
 private fun Tabs(vm: MainViewModel, now: Long, hints: List<Hint>) {
-    var tab by rememberSaveable { mutableStateOf(Tab.TIMER) }
+    val tab by vm.tab.collectAsStateWithLifecycle()
     val categories by vm.categories.collectAsStateWithLifecycle()
     val length by vm.length.collectAsStateWithLifecycle()
     val undo by vm.undo.collectAsStateWithLifecycle()
@@ -209,7 +234,7 @@ private fun Tabs(vm: MainViewModel, now: Long, hints: List<Hint>) {
             }
         }
         if (undo != null && tab == Tab.TIMER) UndoBar(onUndo = vm::undoSkip)
-        NavBar(tab, onSelect = { tab = it })
+        NavBar(tab, onSelect = vm::selectTab)
     }
 }
 

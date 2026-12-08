@@ -10,6 +10,9 @@ import java.time.ZoneId
 object RecordText {
     private fun mark(m: Mark) = if (m == Mark.YES) "✓" else "×"
 
+    /** One question left open in a recorded session. */
+    const val NOT_ANSWERED = "還沒答"
+
     fun detail(s: Session, zone: ZoneId = ZoneId.systemDefault()): String {
         val end = s.endAt ?: s.skippedAt ?: s.scheduledAt
         val parts = mutableListOf<String>()
@@ -18,8 +21,8 @@ object RecordText {
         if (over != null && over > 0) minutes += "（多 $over 分）"
         parts += minutes
         if (s.status == SessionStatus.RECORDED) {
-            s.q1?.let { parts += "輕鬆 ${mark(it)}" }
-            s.q2?.let { parts += "小事 ${mark(it)}" }
+            parts += "輕鬆 " + (s.q1?.let(::mark) ?: NOT_ANSWERED)
+            parts += "小事 " + (s.q2?.let(::mark) ?: NOT_ANSWERED)
         } else {
             parts += "還沒回答"
         }

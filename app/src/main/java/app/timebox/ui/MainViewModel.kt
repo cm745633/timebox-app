@@ -55,6 +55,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val undo = MutableStateFlow<Long?>(null)
     private var undoJob: Job? = null
 
+    /** Kept here so it survives the editor and the session screens replacing the tabs. */
+    val tab = MutableStateFlow(Tab.TIMER)
+
+    fun selectTab(t: Tab) {
+        tab.value = t
+        app.events.log("tab", "tab" to t.name)
+    }
+
     /** The record open in the editor on the day record page. */
     val editing = MutableStateFlow<Long?>(null)
 
@@ -145,6 +153,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun start(categoryId: Long) = act("start") {
         clearUndo()
+        tab.value = Tab.TIMER
         repo.start(categoryId, length.value.minutes, now())
     }
 

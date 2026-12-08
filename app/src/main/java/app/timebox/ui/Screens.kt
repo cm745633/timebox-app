@@ -57,6 +57,9 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -185,6 +188,10 @@ fun HomeScreen(
     }
 }
 
+/**
+ * The running session: time left and "我停下來了". When the time comes while
+ * it is in front ([timeUp]), the same screen shows "時間到" and "我知道了".
+ */
 @Composable
 fun TimingScreen(
     label: String,
@@ -192,18 +199,27 @@ fun TimingScreen(
     scheduledAt: Long,
     now: Long,
     hints: List<Hint>,
-    onStop: () -> Unit,
+    timeUp: Boolean,
+    onButton: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Page(modifier) {
         Text(label, style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(24.dp))
-        Label("剩下")
-        Text(Format.remaining(scheduledAt - now), fontSize = 56.sp, fontWeight = FontWeight.Light)
+        if (timeUp) {
+            Text("時間到", fontSize = 56.sp, fontWeight = FontWeight.Light, color = MaterialTheme.colorScheme.primary)
+        } else {
+            Label("剩下")
+            Text(Format.remaining(scheduledAt - now), fontSize = 56.sp, fontWeight = FontWeight.Light)
+        }
         Text("${Format.clock(startAt)} 開始　${Format.clock(scheduledAt)} 到", color = Quiet)
         Hints(hints)
         Spacer(Modifier.height(32.dp))
-        ActionButton("我停下來了", onClick = onStop, filled = false, modifier = Modifier.fillMaxWidth())
+        if (timeUp) {
+            ActionButton("我知道了", onClick = onButton, modifier = Modifier.fillMaxWidth())
+        } else {
+            ActionButton("我停下來了", onClick = onButton, filled = false, modifier = Modifier.fillMaxWidth())
+        }
     }
 }
 
@@ -281,10 +297,22 @@ fun DayRecordScreen(title: String, rows: List<RecordRow>, onOpen: (Long) -> Unit
                 Box(Modifier.size(12.dp).clip(CircleShape).background(r.color))
                 Column(Modifier.weight(1f)) {
                     Text(r.name, style = MaterialTheme.typography.titleMedium)
-                    Text(r.detail, color = Quiet, style = MaterialTheme.typography.bodyMedium)
+                    Text(detailText(r.detail), style = MaterialTheme.typography.bodyMedium)
                 }
                 if (r.unanswered) ActionButton("補記", onClick = { onOpen(r.id) }, filled = false)
             }
+        }
+    }
+}
+
+/** The detail line, with the parts not answered yet in grey. */
+@Composable
+private fun detailText(detail: String): AnnotatedString {
+    val normal = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
+    return buildAnnotatedString {
+        detail.split("・").forEachIndexed { i, part ->
+            if (i > 0) withStyle(SpanStyle(color = normal)) { append("・") }
+            withStyle(SpanStyle(color = if ("還沒" in part) Quiet else normal)) { append(part) }
         }
     }
 }

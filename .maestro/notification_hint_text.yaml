@@ -7,9 +7,9 @@ appId: app.timebox
       notifications: deny
 - runFlow:
     when:
-      visible: "Don't allow"
+      visible: "Don.t allow"
     commands:
-      - tapOn: "Don't allow"
+      - tapOn: "Don.t allow"
 - runFlow:
     when:
       visible: "跳過"
