@@ -1,0 +1,125 @@
+{
+  "topic": "分類名稱的身分：去掉前後空白、Unicode NFKC 後相同就是同一個分類，英文大小寫照原樣比",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "identical",
+      "description": "完全相同的名稱是同一個",
+      "source": "計劃「資料結構」分類",
+      "input": { "a": "被動娛樂", "b": "被動娛樂" },
+      "expected": { "same": true }
+    },
+    {
+      "id": "leading_trailing_spaces",
+      "description": "前後多了半形空白仍是同一個",
+      "source": "計劃「資料結構」分類：去掉前後空白",
+      "input": { "a": "  被動娛樂 ", "b": "被動娛樂" },
+      "expected": { "same": true }
+    },
+    {
+      "id": "inner_space_differs",
+      "description": "中間多一個空白就是不同的",
+      "source": "計劃「資料結構」分類：只去掉前後空白",
+      "input": { "a": "被動 娛樂", "b": "被動娛樂" },
+      "expected": { "same": false }
+    },
+    {
+      "id": "inner_ideographic_space",
+      "description": "中間的全形空白和半形空白經 NFKC 後相同",
+      "source": "計劃「資料結構」分類：Unicode NFKC",
+      "input": { "a": "被動\u3000娛樂", "b": "被動 娛樂" },
+      "expected": { "same": true }
+    },
+    {
+      "id": "fullwidth_latin",
+      "description": "全形英文字母和半形相同",
+      "source": "計劃「資料結構」分類：全形半形統一（Unicode NFKC）",
+      "input": { "a": "ＡＢＣ", "b": "ABC" },
+      "expected": { "same": true }
+    },
+    {
+      "id": "case_differs",
+      "description": "英文大小寫不同就是不同的",
+      "source": "計劃「資料結構」分類：英文大小寫照原樣比",
+      "input": { "a": "abc", "b": "ABC" },
+      "expected": { "same": false }
+    },
+    {
+      "id": "fullwidth_lower_vs_upper",
+      "description": "全形小寫和半形大寫，統一全半形後大小寫仍不同",
+      "source": "計劃「資料結構」分類：NFKC，英文大小寫照原樣比",
+      "input": { "a": "ａｂｃ", "b": "ABC" },
+      "expected": { "same": false }
+    },
+    {
+      "id": "fullwidth_lower_vs_lower",
+      "description": "全形小寫和半形小寫相同",
+      "source": "計劃「資料結構」分類：NFKC",
+      "input": { "a": "ａｂｃ", "b": "abc" },
+      "expected": { "same": true }
+    },
+    {
+      "id": "fullwidth_digit",
+      "description": "全形數字和半形數字相同",
+      "source": "計劃「資料結構」分類：NFKC",
+      "input": { "a": "分類１", "b": "分類1" },
+      "expected": { "same": true }
+    },
+    {
+      "id": "circled_digit",
+      "description": "帶圈數字經 NFKC 後和一般數字相同",
+      "source": "計劃「資料結構」分類：NFKC",
+      "input": { "a": "分類①", "b": "分類1" },
+      "expected": { "same": true }
+    },
+    {
+      "id": "fullwidth_parentheses",
+      "description": "全形括號和半形括號相同",
+      "source": "計劃「資料結構」分類：NFKC",
+      "input": { "a": "分類（A）", "b": "分類(A)" },
+      "expected": { "same": true }
+    },
+    {
+      "id": "halfwidth_katakana",
+      "description": "半形片假名和全形片假名相同",
+      "source": "計劃「資料結構」分類：NFKC",
+      "input": { "a": "ｶﾀｶﾅ", "b": "カタカナ" },
+      "expected": { "same": true }
+    },
+    {
+      "id": "composed_vs_decomposed",
+      "description": "預組字元和基本字母加組合符號相同",
+      "source": "計劃「資料結構」分類：NFKC",
+      "input": { "a": "caf\u00e9", "b": "cafe\u0301" },
+      "expected": { "same": true }
+    },
+    {
+      "id": "ligature",
+      "description": "合字 ﬁ 經 NFKC 後和 fi 相同",
+      "source": "計劃「資料結構」分類：NFKC",
+      "input": { "a": "\ufb01le", "b": "file" },
+      "expected": { "same": true }
+    },
+    {
+      "id": "spaces_and_fullwidth",
+      "description": "前後半形空白加全形字母，和半形字母相同",
+      "source": "計劃「資料結構」分類：去掉前後空白、NFKC",
+      "input": { "a": " ＡＢＣ  ", "b": "ABC" },
+      "expected": { "same": true }
+    },
+    {
+      "id": "traditional_vs_simplified",
+      "description": "繁體字和簡體字不同",
+      "source": "計劃「資料結構」分類：NFKC 不轉換繁簡",
+      "input": { "a": "遊戲", "b": "游戏" },
+      "expected": { "same": false }
+    },
+    {
+      "id": "different_suffix",
+      "description": "多一個字就是不同的",
+      "source": "計劃「資料結構」分類",
+      "input": { "a": "遊戲", "b": "遊戲2" },
+      "expected": { "same": false }
+    }
+  ]
+}

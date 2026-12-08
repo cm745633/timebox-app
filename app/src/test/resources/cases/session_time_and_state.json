@@ -1,0 +1,296 @@
+{
+  "topic": "一段的排定提醒時間、結束時間和狀態轉換",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "sched_default_90",
+      "description": "預設 90 分鐘：排定的提醒時間＝開始時間加 90 分鐘",
+      "source": "計劃「已定案」預設 90 分鐘；草圖第 1 輪計時中（14:00 開始 15:30 到）",
+      "input": { "category": "被動娛樂", "start": "2026-12-08T14:00:00+08:00", "length_minutes": 90, "events": [], "now": "2026-12-08T14:10:00+08:00" },
+      "expected": { "scheduled_alarm": "2026-12-08T15:30:00+08:00", "status": "timing", "alarm_pending": true }
+    },
+    {
+      "id": "sched_custom_1",
+      "description": "自訂 1 分鐘：排定的提醒時間＝開始時間加 1 分鐘",
+      "source": "計劃「2. 計時核心」首頁：自訂 1 到 300 分鐘",
+      "input": { "category": "被動娛樂", "start": "2026-12-08T14:00:00+08:00", "length_minutes": 1, "events": [], "now": "2026-12-08T14:00:30+08:00" },
+      "expected": { "scheduled_alarm": "2026-12-08T14:01:00+08:00", "status": "timing" }
+    },
+    {
+      "id": "sched_custom_300",
+      "description": "自訂 300 分鐘：排定的提醒時間＝開始時間加 300 分鐘",
+      "source": "計劃「2. 計時核心」首頁：自訂 1 到 300 分鐘",
+      "input": { "category": "興趣創作", "start": "2026-12-08T14:00:00+08:00", "length_minutes": 300, "events": [], "now": "2026-12-08T14:10:00+08:00" },
+      "expected": { "scheduled_alarm": "2026-12-08T19:00:00+08:00", "status": "timing" }
+    },
+    {
+      "id": "sched_cross_midnight",
+      "description": "跨過午夜：23:30 開始 120 分鐘，排定在隔天 01:30",
+      "source": "計劃「已定案」開始的方式；「資料結構」一段的排定提醒時間",
+      "input": { "category": "遊戲", "start": "2026-12-08T23:30:00+08:00", "length_minutes": 120, "events": [], "now": "2026-12-08T23:40:00+08:00" },
+      "expected": { "scheduled_alarm": "2026-12-09T01:30:00+08:00", "status": "timing" }
+    },
+    {
+      "id": "sched_cross_year",
+      "description": "跨年：12/31 23:00 開始 90 分鐘，排定在 1/1 00:30",
+      "source": "計劃「已定案」開始的方式；「資料結構」一段的排定提醒時間",
+      "input": { "category": "基本生活", "start": "2026-12-31T23:00:00+08:00", "length_minutes": 90, "events": [], "now": "2026-12-31T23:10:00+08:00" },
+      "expected": { "scheduled_alarm": "2027-01-01T00:30:00+08:00", "status": "timing" }
+    },
+    {
+      "id": "status_after_alarm",
+      "description": "提醒響了以後狀態是時間到還沒回答，記下實際響的時間，不再有排著的提醒",
+      "source": "計劃「資料結構」一段：實際響的時間、狀態",
+      "input": {
+        "category": "被動娛樂", "start": "2026-12-08T14:00:00+08:00", "length_minutes": 90,
+        "events": [ { "type": "alarm_fired", "at": "2026-12-08T15:30:01+08:00" } ],
+        "now": "2026-12-08T15:31:00+08:00"
+      },
+      "expected": { "status": "time_up_unanswered", "actual_alarm_time": "2026-12-08T15:30:01+08:00", "alarm_pending": false, "end_time": null, "answers": { "q1": "unanswered", "q2": "unanswered" } }
+    },
+    {
+      "id": "ack_keeps_unanswered",
+      "description": "按「我知道了」只記下按的時間，狀態仍是時間到還沒回答",
+      "source": "計劃「已定案」作答頁：我知道了記下按的時間；「資料結構」一段",
+      "input": {
+        "category": "被動娛樂", "start": "2026-12-08T14:00:00+08:00", "length_minutes": 90,
+        "events": [
+          { "type": "alarm_fired", "at": "2026-12-08T15:30:00+08:00" },
+          { "type": "acknowledged", "at": "2026-12-08T15:32:00+08:00" }
+        ],
+        "now": "2026-12-08T15:33:00+08:00"
+      },
+      "expected": { "status": "time_up_unanswered", "acknowledged_at": "2026-12-08T15:32:00+08:00", "end_time": null }
+    },
+    {
+      "id": "record_end_time_first_answer",
+      "description": "結束時間是點第一個答案的那一刻，之後打備註、點第二題、按記下來都不改變它",
+      "source": "計劃「已定案」作答頁：結束時間＝點第一個答案或按跳過的那一刻，打備註的時間不算進去",
+      "input": {
+        "category": "被動娛樂", "start": "2026-12-08T14:00:00+08:00", "length_minutes": 90,
+        "events": [
+          { "type": "alarm_fired", "at": "2026-12-08T15:30:00+08:00" },
+          { "type": "acknowledged", "at": "2026-12-08T15:32:00+08:00" },
+          { "type": "answer", "question": "q1", "value": "yes", "at": "2026-12-08T15:35:10+08:00" },
+          { "type": "note_typed", "text": "abc", "at": "2026-12-08T15:36:00+08:00" },
+          { "type": "answer", "question": "q2", "value": "no", "at": "2026-12-08T15:36:30+08:00" },
+          { "type": "save", "at": "2026-12-08T15:37:00+08:00" }
+        ],
+        "now": "2026-12-08T15:38:00+08:00"
+      },
+      "expected": {
+        "status": "recorded",
+        "scheduled_alarm": "2026-12-08T15:30:00+08:00",
+        "actual_alarm_time": "2026-12-08T15:30:00+08:00",
+        "acknowledged_at": "2026-12-08T15:32:00+08:00",
+        "end_time": "2026-12-08T15:35:10+08:00",
+        "end_method": "answer",
+        "answers": { "q1": "yes", "q2": "no" },
+        "note": "abc"
+      }
+    },
+    {
+      "id": "record_change_answer_keeps_end",
+      "description": "記下來之前改了第一題的答案，結束時間仍是第一次點答案的那一刻",
+      "source": "計劃「已定案」作答頁：結束時間＝點第一個答案的那一刻",
+      "input": {
+        "category": "被動娛樂", "start": "2026-12-08T14:00:00+08:00", "length_minutes": 90,
+        "events": [
+          { "type": "alarm_fired", "at": "2026-12-08T15:30:00+08:00" },
+          { "type": "answer", "question": "q1", "value": "yes", "at": "2026-12-08T15:35:00+08:00" },
+          { "type": "answer", "question": "q1", "value": "no", "at": "2026-12-08T15:36:00+08:00" },
+          { "type": "answer", "question": "q2", "value": "yes", "at": "2026-12-08T15:36:10+08:00" },
+          { "type": "save", "at": "2026-12-08T15:37:00+08:00" }
+        ],
+        "now": "2026-12-08T15:38:00+08:00"
+      },
+      "expected": { "status": "recorded", "end_time": "2026-12-08T15:35:00+08:00", "end_method": "answer", "answers": { "q1": "no", "q2": "yes" } }
+    },
+    {
+      "id": "skip_after_window",
+      "description": "按跳過且 10 秒內沒復原：狀態是已跳過，結束時間是按跳過的那一刻，兩題都還沒答",
+      "source": "計劃「已定案」作答頁：跳過、10 秒復原；「資料結構」一段的結束方式和狀態",
+      "input": {
+        "category": "被動娛樂", "start": "2026-12-08T14:00:00+08:00", "length_minutes": 90,
+        "events": [
+          { "type": "alarm_fired", "at": "2026-12-08T15:30:00+08:00" },
+          { "type": "skip", "at": "2026-12-08T15:40:00+08:00" }
+        ],
+        "now": "2026-12-08T15:40:20+08:00"
+      },
+      "expected": { "status": "skipped", "end_time": "2026-12-08T15:40:00+08:00", "end_method": "skip", "answers": { "q1": "unanswered", "q2": "unanswered" } }
+    },
+    {
+      "id": "undo_within_window_5s",
+      "description": "跳過後 5 秒按復原，回到按跳過之前的樣子：時間到還沒回答，跳過時記的結束時間清掉",
+      "source": "計劃「已定案」作答頁：跳過後回首頁，下方留 10 秒復原；草圖第 2 輪；「2. 計時核心」補的決定（5、7）",
+      "input": {
+        "category": "被動娛樂", "start": "2026-12-08T14:00:00+08:00", "length_minutes": 90,
+        "events": [
+          { "type": "alarm_fired", "at": "2026-12-08T15:30:00+08:00" },
+          { "type": "skip", "at": "2026-12-08T15:40:00+08:00" },
+          { "type": "undo", "at": "2026-12-08T15:40:05+08:00" }
+        ],
+        "now": "2026-12-08T15:40:30+08:00"
+      },
+      "expected": { "status": "time_up_unanswered", "end_time": null, "end_method": null, "answers": { "q1": "unanswered", "q2": "unanswered" } }
+    },
+    {
+      "id": "undo_within_window_9s",
+      "description": "跳過後 9 秒按復原，仍回到作答狀態",
+      "source": "計劃「已定案」作答頁：下方留 10 秒復原",
+      "input": {
+        "category": "被動娛樂", "start": "2026-12-08T14:00:00+08:00", "length_minutes": 90,
+        "events": [
+          { "type": "alarm_fired", "at": "2026-12-08T15:30:00+08:00" },
+          { "type": "skip", "at": "2026-12-08T15:40:00+08:00" },
+          { "type": "undo", "at": "2026-12-08T15:40:09+08:00" }
+        ],
+        "now": "2026-12-08T15:40:30+08:00"
+      },
+      "expected": { "status": "time_up_unanswered" }
+    },
+    {
+      "id": "undo_after_window",
+      "description": "跳過後 15 秒才要求復原，不生效，仍是已跳過",
+      "source": "計劃「已定案」作答頁：錯過復原就留在那一天的紀錄裡補記",
+      "input": {
+        "category": "被動娛樂", "start": "2026-12-08T14:00:00+08:00", "length_minutes": 90,
+        "events": [
+          { "type": "alarm_fired", "at": "2026-12-08T15:30:00+08:00" },
+          { "type": "skip", "at": "2026-12-08T15:40:00+08:00" },
+          { "type": "undo", "at": "2026-12-08T15:40:15+08:00" }
+        ],
+        "now": "2026-12-08T15:40:30+08:00"
+      },
+      "expected": { "status": "skipped", "end_time": "2026-12-08T15:40:00+08:00", "end_method": "skip" }
+    },
+    {
+      "id": "backfill_after_skip_keeps_end",
+      "description": "已跳過的一段在當天紀錄裡補記兩題和備註，狀態變成已記下，結束時間和結束方式維持按跳過時的",
+      "source": "計劃「已定案」作答頁：補記只補兩題和備註，結束時間維持按跳過的時間；「2. 計時核心」補的決定（12）",
+      "input": {
+        "category": "被動娛樂", "start": "2026-12-08T14:00:00+08:00", "length_minutes": 90,
+        "events": [
+          { "type": "alarm_fired", "at": "2026-12-08T15:30:00+08:00" },
+          { "type": "skip", "at": "2026-12-08T15:40:00+08:00" },
+          { "type": "day_record_answer", "question": "q1", "value": "yes", "at": "2026-12-08T21:00:00+08:00" },
+          { "type": "day_record_answer", "question": "q2", "value": "no", "at": "2026-12-08T21:00:10+08:00" },
+          { "type": "day_record_note", "text": "abc", "at": "2026-12-08T21:00:20+08:00" }
+        ],
+        "now": "2026-12-08T21:01:00+08:00"
+      },
+      "expected": { "status": "recorded", "end_time": "2026-12-08T15:40:00+08:00", "end_method": "skip", "answers": { "q1": "yes", "q2": "no" }, "note": "abc" }
+    },
+    {
+      "id": "edit_answers_after_record_keeps_end",
+      "description": "記下來之後在當天紀錄裡改答案，答案改了，結束時間和狀態不變",
+      "source": "計劃「已定案」作答頁：記下來後答案也能在當天紀錄裡改；結束時間＝點第一個答案的那一刻",
+      "input": {
+        "category": "被動娛樂", "start": "2026-12-08T14:00:00+08:00", "length_minutes": 90,
+        "events": [
+          { "type": "alarm_fired", "at": "2026-12-08T15:30:00+08:00" },
+          { "type": "answer", "question": "q1", "value": "yes", "at": "2026-12-08T15:35:00+08:00" },
+          { "type": "answer", "question": "q2", "value": "yes", "at": "2026-12-08T15:35:20+08:00" },
+          { "type": "save", "at": "2026-12-08T15:36:00+08:00" },
+          { "type": "day_record_answer", "question": "q1", "value": "no", "at": "2026-12-08T21:00:00+08:00" }
+        ],
+        "now": "2026-12-08T21:01:00+08:00"
+      },
+      "expected": { "status": "recorded", "end_time": "2026-12-08T15:35:00+08:00", "end_method": "answer", "answers": { "q1": "no", "q2": "yes" } }
+    },
+    {
+      "id": "stop_early_then_record",
+      "description": "計時中按「我停下來了」：提醒取消、不會響；之後作答記下來，結束時間是點第一個答案的那一刻",
+      "source": "計劃「還缺什麼」第 2 項：隨時可以按我停下來了，直接問兩題，鬧鐘取消；「已定案」作答頁的結束時間",
+      "input": {
+        "category": "被動娛樂", "start": "2026-12-08T14:00:00+08:00", "length_minutes": 90,
+        "events": [
+          { "type": "stop_pressed", "at": "2026-12-08T14:50:00+08:00" },
+          { "type": "answer", "question": "q1", "value": "yes", "at": "2026-12-08T14:51:00+08:00" },
+          { "type": "answer", "question": "q2", "value": "yes", "at": "2026-12-08T14:51:10+08:00" },
+          { "type": "save", "at": "2026-12-08T14:52:00+08:00" }
+        ],
+        "now": "2026-12-08T16:00:00+08:00"
+      },
+      "expected": { "status": "recorded", "alarm_pending": false, "actual_alarm_time": null, "end_time": "2026-12-08T14:51:00+08:00", "end_method": "answer", "answers": { "q1": "yes", "q2": "yes" } }
+    },
+    {
+      "id": "stop_early_then_skip",
+      "description": "按「我停下來了」後直接跳過且沒復原：已跳過，結束時間是按跳過的那一刻，提醒已取消",
+      "source": "計劃「還缺什麼」第 2 項；「已定案」作答頁：跳過",
+      "input": {
+        "category": "興趣創作", "start": "2026-12-08T14:00:00+08:00", "length_minutes": 90,
+        "events": [
+          { "type": "stop_pressed", "at": "2026-12-08T14:50:00+08:00" },
+          { "type": "skip", "at": "2026-12-08T14:51:00+08:00" }
+        ],
+        "now": "2026-12-08T14:52:00+08:00"
+      },
+      "expected": { "status": "skipped", "alarm_pending": false, "end_time": "2026-12-08T14:51:00+08:00", "end_method": "skip" }
+    },
+    {
+      "id": "second_start_while_timing",
+      "description": "計時中再要求開始另一段，不會多出第二段，原本那一段照舊計時",
+      "source": "計劃「還缺什麼」第 3 項；「2. 計時核心」同時只能有一段",
+      "input": {
+        "category": "被動娛樂", "start": "2026-12-08T14:00:00+08:00", "length_minutes": 90,
+        "events": [
+          { "type": "start_requested", "category": "興趣創作", "length_minutes": 60, "at": "2026-12-08T14:10:00+08:00" }
+        ],
+        "now": "2026-12-08T14:20:00+08:00"
+      },
+      "expected": {
+        "active_session_count": 1,
+        "sessions": [
+          { "category": "被動娛樂", "start": "2026-12-08T14:00:00+08:00", "status": "timing", "scheduled_alarm": "2026-12-08T15:30:00+08:00" }
+        ]
+      }
+    },
+    {
+      "id": "start_after_recorded",
+      "description": "上一段已記下後可以開始新的一段",
+      "source": "計劃「還缺什麼」第 3 項；「2. 計時核心」同時只能有一段",
+      "input": {
+        "category": "被動娛樂", "start": "2026-12-08T14:00:00+08:00", "length_minutes": 90,
+        "events": [
+          { "type": "alarm_fired", "at": "2026-12-08T15:30:00+08:00" },
+          { "type": "acknowledged", "at": "2026-12-08T15:31:00+08:00" },
+          { "type": "answer", "question": "q1", "value": "yes", "at": "2026-12-08T15:32:00+08:00" },
+          { "type": "answer", "question": "q2", "value": "yes", "at": "2026-12-08T15:32:30+08:00" },
+          { "type": "save", "at": "2026-12-08T15:33:00+08:00" },
+          { "type": "start_requested", "category": "基本生活", "length_minutes": 30, "at": "2026-12-08T15:40:00+08:00" }
+        ],
+        "now": "2026-12-08T15:50:00+08:00"
+      },
+      "expected": {
+        "active_session_count": 1,
+        "sessions": [
+          { "category": "被動娛樂", "start": "2026-12-08T14:00:00+08:00", "status": "recorded" },
+          { "category": "基本生活", "start": "2026-12-08T15:40:00+08:00", "status": "timing", "scheduled_alarm": "2026-12-08T16:10:00+08:00" }
+        ]
+      }
+    },
+    {
+      "id": "start_after_skipped",
+      "description": "上一段已跳過（復原時間已過）後可以開始新的一段",
+      "source": "計劃「還缺什麼」第 3 項；「已定案」作答頁：跳過後回首頁",
+      "input": {
+        "category": "被動娛樂", "start": "2026-12-08T14:00:00+08:00", "length_minutes": 90,
+        "events": [
+          { "type": "alarm_fired", "at": "2026-12-08T15:30:00+08:00" },
+          { "type": "skip", "at": "2026-12-08T15:31:00+08:00" },
+          { "type": "start_requested", "category": "基本生活", "length_minutes": 30, "at": "2026-12-08T15:35:00+08:00" }
+        ],
+        "now": "2026-12-08T15:40:00+08:00"
+      },
+      "expected": {
+        "active_session_count": 1,
+        "sessions": [
+          { "category": "被動娛樂", "start": "2026-12-08T14:00:00+08:00", "status": "skipped" },
+          { "category": "基本生活", "start": "2026-12-08T15:35:00+08:00", "status": "timing", "scheduled_alarm": "2026-12-08T16:05:00+08:00" }
+        ]
+      }
+    }
+  ]
+}

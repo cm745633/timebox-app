@@ -1,0 +1,64 @@
+{
+  "topic": "第一次打開時建好的預設分類，以及分類備註的顯示規則",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "first_launch_defaults",
+      "description": "空的資料庫第一次打開後，剛好有四個預設分類，名稱、順序、顏色、顯示的備註、在首頁、是預設都正確",
+      "source": "計劃「已定案」預設四個類別、分類和顏色（自動配色順序）、分類備註；「資料結構」分類；草圖第 9 輪",
+      "input": { "database": "empty", "launches": 1 },
+      "expected": {
+        "category_count": 4,
+        "categories": [
+          { "position": 1, "name": "被動娛樂", "color_hex": "#257DE0", "color_argb_hex": "FF257DE0", "shown_note": "滑手機、追劇、看影片", "on_home": true, "is_default": true },
+          { "position": 2, "name": "興趣創作", "color_hex": "#F47230", "color_argb_hex": "FFF47230", "shown_note": "畫畫、寫東西、做模型", "on_home": true, "is_default": true },
+          { "position": 3, "name": "基本生活", "color_hex": "#00B894", "color_argb_hex": "FF00B894", "shown_note": "吃飯、洗澡、家事", "on_home": true, "is_default": true },
+          { "position": 4, "name": "遊戲", "color_hex": "#F2A600", "color_argb_hex": "FFF2A600", "shown_note": "玩遊戲、做每日任務", "on_home": true, "is_default": true }
+        ]
+      }
+    },
+    {
+      "id": "second_launch_no_duplicates",
+      "description": "第二次打開不會再建一次，仍然只有同樣的四個分類",
+      "source": "計劃「已定案」預設四個類別；「資料結構」分類名稱唯一",
+      "input": { "database": "empty", "launches": 2 },
+      "expected": {
+        "category_count": 4,
+        "categories": [
+          { "position": 1, "name": "被動娛樂" },
+          { "position": 2, "name": "興趣創作" },
+          { "position": 3, "name": "基本生活" },
+          { "position": 4, "name": "遊戲" }
+        ]
+      }
+    },
+    {
+      "id": "note_unset_default_category",
+      "description": "預設分類的備註沒設定（空值）時，顯示預設備註",
+      "source": "計劃「資料結構」分類：備註沒設定存空值，只有沒設定的才用預設備註；「已定案」分類備註的預設句子",
+      "input": { "name": "基本生活", "is_default": true, "stored_note": null },
+      "expected": { "shown_note": "吃飯、洗澡、家事" }
+    },
+    {
+      "id": "note_cleared_default_category",
+      "description": "預設分類的備註被清空（空字串）時，不顯示備註，只顯示名稱",
+      "source": "計劃「資料結構」分類：使用者清空存空字串；「已定案」分類備註：沒寫就只顯示名稱、使用者清空的照使用者的",
+      "input": { "name": "基本生活", "is_default": true, "stored_note": "" },
+      "expected": { "shown_note": "" }
+    },
+    {
+      "id": "note_custom_default_category",
+      "description": "預設分類的備註被改過時，顯示改過的內容",
+      "source": "計劃「已定案」分類備註：使用者改過的就照使用者的",
+      "input": { "name": "遊戲", "is_default": true, "stored_note": "abc" },
+      "expected": { "shown_note": "abc" }
+    },
+    {
+      "id": "note_unset_non_default_category",
+      "description": "不是預設的分類，備註沒設定時不顯示備註",
+      "source": "計劃「資料結構」分類：只有沒設定的才用預設備註；「已定案」分類備註：沒寫就只顯示名稱",
+      "input": { "name": "分類A", "is_default": false, "stored_note": null },
+      "expected": { "shown_note": "" }
+    }
+  ]
+}

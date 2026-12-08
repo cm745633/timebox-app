@@ -1,0 +1,42 @@
+{
+  "topic": "custom_length_decisions",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "blank_text",
+      "description": "自訂長度欄是空白時不能確認",
+      "input": {"text": ""},
+      "expected": {"can_confirm": false, "length_minutes": null}
+    },
+    {
+      "id": "zero_text",
+      "description": "自訂長度欄是 0 時不能確認，不改成 1",
+      "input": {"text": "0"},
+      "expected": {"can_confirm": false, "length_minutes": null}
+    },
+    {
+      "id": "text_301",
+      "description": "自訂長度欄是 301 時不能確認，不改成 300",
+      "input": {"text": "301"},
+      "expected": {"can_confirm": false, "length_minutes": null}
+    },
+    {
+      "id": "text_999",
+      "description": "自訂長度欄是 999 時不能確認，不改成 300",
+      "input": {"text": "999"},
+      "expected": {"can_confirm": false, "length_minutes": null}
+    },
+    {
+      "id": "text_15",
+      "description": "自訂長度欄是 15 時可以確認，長度 15 分鐘",
+      "input": {"text": "15"},
+      "expected": {"can_confirm": true, "length_minutes": 15}
+    },
+    {
+      "id": "text_250",
+      "description": "自訂長度欄是 250 時可以確認，長度 250 分鐘",
+      "input": {"text": "250"},
+      "expected": {"can_confirm": true, "length_minutes": 250}
+    }
+  ]
+}

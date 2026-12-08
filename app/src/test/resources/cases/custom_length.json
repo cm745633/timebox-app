@@ -1,0 +1,76 @@
+{
+  "topic": "自訂長度可以接受的範圍（1 到 300 分鐘）",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "minus_one",
+      "description": "負數不是可以用的自訂長度",
+      "source": "計劃「2. 計時核心」首頁：自訂 1 到 300 分鐘",
+      "input": { "minutes": -1 },
+      "expected": { "accepted": false }
+    },
+    {
+      "id": "zero",
+      "description": "0 分鐘不是可以用的自訂長度",
+      "source": "計劃「2. 計時核心」首頁：自訂 1 到 300 分鐘；「自動化測試」邊界值",
+      "input": { "minutes": 0 },
+      "expected": { "accepted": false }
+    },
+    {
+      "id": "one",
+      "description": "1 分鐘是最小的自訂長度",
+      "source": "計劃「2. 計時核心」首頁：自訂 1 到 300 分鐘；「自動化測試」邊界值",
+      "input": { "minutes": 1 },
+      "expected": { "accepted": true, "length_minutes": 1 }
+    },
+    {
+      "id": "two",
+      "description": "2 分鐘可以用",
+      "source": "計劃「2. 計時核心」首頁：自訂 1 到 300 分鐘",
+      "input": { "minutes": 2 },
+      "expected": { "accepted": true, "length_minutes": 2 }
+    },
+    {
+      "id": "ninety",
+      "description": "和預設長度相同的 90 分鐘也可以當自訂長度",
+      "source": "計劃「2. 計時核心」首頁：自訂 1 到 300 分鐘",
+      "input": { "minutes": 90 },
+      "expected": { "accepted": true, "length_minutes": 90 }
+    },
+    {
+      "id": "one_twenty",
+      "description": "120 分鐘可以用",
+      "source": "計劃「2. 計時核心」首頁：自訂 1 到 300 分鐘",
+      "input": { "minutes": 120 },
+      "expected": { "accepted": true, "length_minutes": 120 }
+    },
+    {
+      "id": "two_ninety_nine",
+      "description": "299 分鐘可以用",
+      "source": "計劃「2. 計時核心」首頁：自訂 1 到 300 分鐘",
+      "input": { "minutes": 299 },
+      "expected": { "accepted": true, "length_minutes": 299 }
+    },
+    {
+      "id": "three_hundred",
+      "description": "300 分鐘是最大的自訂長度",
+      "source": "計劃「2. 計時核心」首頁：自訂 1 到 300 分鐘；「自動化測試」邊界值",
+      "input": { "minutes": 300 },
+      "expected": { "accepted": true, "length_minutes": 300 }
+    },
+    {
+      "id": "three_hundred_one",
+      "description": "301 分鐘不是可以用的自訂長度",
+      "source": "計劃「2. 計時核心」首頁：自訂 1 到 300 分鐘；「自動化測試」邊界值",
+      "input": { "minutes": 301 },
+      "expected": { "accepted": false }
+    },
+    {
+      "id": "six_hundred",
+      "description": "遠超過上限的 600 分鐘不是可以用的自訂長度",
+      "source": "計劃「2. 計時核心」首頁：自訂 1 到 300 分鐘",
+      "input": { "minutes": 600 },
+      "expected": { "accepted": false }
+    }
+  ]
+}

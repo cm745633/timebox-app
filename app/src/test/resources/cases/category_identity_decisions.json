@@ -1,0 +1,96 @@
+{
+  "topic": "category_identity_decisions",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "trailing_ideographic_space",
+      "description": "名稱後面的全形空白在 NFKC 後去掉，和沒有空白的名稱相同",
+      "input": {"a": "遊戲\u3000", "b": "遊戲"},
+      "expected": {"same": true}
+    },
+    {
+      "id": "leading_ideographic_spaces",
+      "description": "名稱前面的兩個全形空白去掉後相同",
+      "input": {"a": "\u3000\u3000基本生活", "b": "基本生活"},
+      "expected": {"same": true}
+    },
+    {
+      "id": "no_break_spaces_both_sides",
+      "description": "名稱前後的不換行空白去掉後相同",
+      "input": {"a": "\u00A0興趣創作\u00A0", "b": "興趣創作"},
+      "expected": {"same": true}
+    },
+    {
+      "id": "trailing_newline",
+      "description": "名稱後面的換行去掉後相同",
+      "input": {"a": "被動娛樂\n", "b": "被動娛樂"},
+      "expected": {"same": true}
+    },
+    {
+      "id": "tab_and_space",
+      "description": "名稱前面的 tab 和後面的一般空白去掉後相同",
+      "input": {"a": "\t遊戲 ", "b": "遊戲"},
+      "expected": {"same": true}
+    },
+    {
+      "id": "inner_ideographic_vs_ascii_space",
+      "description": "名稱中間的全形空白在 NFKC 後是一般空白，和中間是一般空白的名稱相同",
+      "input": {"a": "被動\u3000娛樂", "b": "被動 娛樂"},
+      "expected": {"same": true}
+    },
+    {
+      "id": "inner_space_kept",
+      "description": "名稱中間的空白不去掉，和中間沒有空白的名稱不同",
+      "input": {"a": "被動\u3000娛樂", "b": "被動娛樂"},
+      "expected": {"same": false}
+    },
+    {
+      "id": "trailing_zero_width_space",
+      "description": "後面的零寬空白不去掉，和沒有它的名稱不同",
+      "input": {"a": "遊戲\u200B", "b": "遊戲"},
+      "expected": {"same": false}
+    },
+    {
+      "id": "leading_zero_width_space",
+      "description": "前面的零寬空白不去掉，和沒有它的名稱不同",
+      "input": {"a": "\u200B基本生活", "b": "基本生活"},
+      "expected": {"same": false}
+    },
+    {
+      "id": "save_empty",
+      "description": "空字串的名稱不能存",
+      "input": {"name": ""},
+      "expected": {"savable": false}
+    },
+    {
+      "id": "save_ascii_spaces_only",
+      "description": "只有一般空白的名稱不能存",
+      "input": {"name": "   "},
+      "expected": {"savable": false}
+    },
+    {
+      "id": "save_ideographic_space_only",
+      "description": "只有全形空白的名稱不能存",
+      "input": {"name": "\u3000"},
+      "expected": {"savable": false}
+    },
+    {
+      "id": "save_mixed_whitespace_only",
+      "description": "只有全形空白、換行、不換行空白、一般空白的名稱不能存",
+      "input": {"name": "\u3000\n\u00A0 "},
+      "expected": {"savable": false}
+    },
+    {
+      "id": "save_name_with_ideographic_space",
+      "description": "前面有全形空白但去掉後不是空的名稱可以存",
+      "input": {"name": "\u3000興趣創作"},
+      "expected": {"savable": true}
+    },
+    {
+      "id": "save_name_with_spaces",
+      "description": "前後有一般空白但去掉後不是空的名稱可以存",
+      "input": {"name": " 遊戲 "},
+      "expected": {"savable": true}
+    }
+  ]
+}

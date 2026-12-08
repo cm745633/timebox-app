@@ -1,0 +1,279 @@
+{
+  "topic": "session_decisions",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "scheduled_exact_seconds_90",
+      "description": "開始時刻不是整分時，排定的提醒時間是開始時刻精確加上長度",
+      "input": {
+        "category": "被動娛樂", "start": "2027-02-11T14:00:30+08:00", "length_minutes": 90,
+        "events": [],
+        "now": "2027-02-11T14:10:00+08:00"
+      },
+      "expected": {"status": "timing", "scheduled_alarm": "2027-02-11T15:30:30+08:00", "alarm_pending": true}
+    },
+    {
+      "id": "scheduled_exact_seconds_cross_midnight",
+      "description": "排定的提醒時間跨過午夜，秒數照原樣保留",
+      "input": {
+        "category": "遊戲", "start": "2026-12-30T23:47:19+08:00", "length_minutes": 25,
+        "events": [],
+        "now": "2026-12-30T23:50:00+08:00"
+      },
+      "expected": {"status": "timing", "scheduled_alarm": "2026-12-31T00:12:19+08:00", "alarm_pending": true}
+    },
+    {
+      "id": "scheduled_exact_seconds_one_minute",
+      "description": "自訂 1 分鐘、開始時刻帶秒數，提醒排在一分鐘後的同一秒並在那時響",
+      "input": {
+        "category": "基本生活", "start": "2028-06-05T07:03:58+08:00", "length_minutes": 1,
+        "events": [
+          {"type": "alarm_fired", "at": "2028-06-05T07:04:58+08:00"}
+        ],
+        "now": "2028-06-05T07:05:10+08:00"
+      },
+      "expected": {"status": "time_up_unanswered", "scheduled_alarm": "2028-06-05T07:04:58+08:00", "actual_alarm_time": "2028-06-05T07:04:58+08:00", "alarm_pending": false, "end_time": null}
+    },
+    {
+      "id": "answer_then_skip",
+      "description": "先點第二題的答案再按跳過：結束時間是點答案的時刻，結束方式是點答案，答案留著，狀態是已跳過",
+      "input": {
+        "category": "興趣創作", "start": "2027-04-02T10:15:00+08:00", "length_minutes": 60,
+        "events": [
+          {"type": "alarm_fired", "at": "2027-04-02T11:15:00+08:00"},
+          {"type": "acknowledged", "at": "2027-04-02T11:15:40+08:00"},
+          {"type": "answer", "at": "2027-04-02T11:22:05+08:00", "question": "q2", "value": "no"},
+          {"type": "skip", "at": "2027-04-02T11:23:30+08:00"}
+        ],
+        "now": "2027-04-02T11:30:00+08:00"
+      },
+      "expected": {"status": "skipped", "end_time": "2027-04-02T11:22:05+08:00", "end_method": "answer", "answers": {"q1": "unanswered", "q2": "no"}}
+    },
+    {
+      "id": "skip_then_undo_without_answers",
+      "description": "沒點答案就跳過再復原：回到時間到還沒回答，結束時間和結束方式清掉",
+      "input": {
+        "category": "遊戲", "start": "2026-12-21T20:40:00+08:00", "length_minutes": 30,
+        "events": [
+          {"type": "alarm_fired", "at": "2026-12-21T21:10:00+08:00"},
+          {"type": "acknowledged", "at": "2026-12-21T21:10:12+08:00"},
+          {"type": "skip", "at": "2026-12-21T21:10:30+08:00"},
+          {"type": "undo", "at": "2026-12-21T21:10:36+08:00"}
+        ],
+        "now": "2026-12-21T21:10:50+08:00"
+      },
+      "expected": {"status": "time_up_unanswered", "end_time": null, "end_method": null, "answers": {"q1": "unanswered", "q2": "unanswered"}}
+    },
+    {
+      "id": "skip_undo_then_answer_and_save",
+      "description": "跳過、復原後再點答案：結束時間是復原後第一次點答案的時刻",
+      "input": {
+        "category": "基本生活", "start": "2027-07-07T12:05:00+08:00", "length_minutes": 45,
+        "events": [
+          {"type": "alarm_fired", "at": "2027-07-07T12:50:00+08:00"},
+          {"type": "acknowledged", "at": "2027-07-07T12:50:03+08:00"},
+          {"type": "skip", "at": "2027-07-07T12:51:10+08:00"},
+          {"type": "undo", "at": "2027-07-07T12:51:17+08:00"},
+          {"type": "answer", "at": "2027-07-07T12:58:44+08:00", "question": "q1", "value": "yes"},
+          {"type": "answer", "at": "2027-07-07T12:58:47+08:00", "question": "q2", "value": "yes"},
+          {"type": "save", "at": "2027-07-07T12:58:52+08:00"}
+        ],
+        "now": "2027-07-07T13:00:00+08:00"
+      },
+      "expected": {"status": "recorded", "end_time": "2027-07-07T12:58:44+08:00", "end_method": "answer", "answers": {"q1": "yes", "q2": "yes"}}
+    },
+    {
+      "id": "answer_skip_undo_answer_save",
+      "description": "點了第一題、跳過、復原，再點第二題並記下來：結束時間仍是第一次點答案的時刻",
+      "input": {
+        "category": "被動娛樂", "start": "2028-01-23T15:20:00+08:00", "length_minutes": 120,
+        "events": [
+          {"type": "alarm_fired", "at": "2028-01-23T17:20:00+08:00"},
+          {"type": "acknowledged", "at": "2028-01-23T17:21:30+08:00"},
+          {"type": "answer", "at": "2028-01-23T17:33:10+08:00", "question": "q1", "value": "yes"},
+          {"type": "skip", "at": "2028-01-23T17:34:00+08:00"},
+          {"type": "undo", "at": "2028-01-23T17:34:08+08:00"},
+          {"type": "answer", "at": "2028-01-23T17:36:45+08:00", "question": "q2", "value": "no"},
+          {"type": "save", "at": "2028-01-23T17:36:50+08:00"}
+        ],
+        "now": "2028-01-23T17:40:00+08:00"
+      },
+      "expected": {"status": "recorded", "end_time": "2028-01-23T17:33:10+08:00", "end_method": "answer", "answers": {"q1": "yes", "q2": "no"}}
+    },
+    {
+      "id": "save_without_answers_has_no_effect",
+      "description": "只打了備註、兩題都沒點時按記下來沒有作用，狀態和結束時間不變",
+      "input": {
+        "category": "遊戲", "start": "2027-10-30T09:00:00+08:00", "length_minutes": 30,
+        "events": [
+          {"type": "alarm_fired", "at": "2027-10-30T09:30:00+08:00"},
+          {"type": "acknowledged", "at": "2027-10-30T09:30:20+08:00"},
+          {"type": "note_typed", "at": "2027-10-30T09:31:00+08:00", "text": "abc"},
+          {"type": "save", "at": "2027-10-30T09:31:15+08:00"}
+        ],
+        "now": "2027-10-30T09:32:00+08:00"
+      },
+      "expected": {"status": "time_up_unanswered", "end_time": null, "answers": {"q1": "unanswered", "q2": "unanswered"}, "note": "abc"}
+    },
+    {
+      "id": "save_with_one_answer",
+      "description": "只點了第一題就記下來：狀態是已記下，第二題是還沒答",
+      "input": {
+        "category": "興趣創作", "start": "2026-12-14T16:25:00+08:00", "length_minutes": 60,
+        "events": [
+          {"type": "alarm_fired", "at": "2026-12-14T17:25:00+08:00"},
+          {"type": "acknowledged", "at": "2026-12-14T17:25:02+08:00"},
+          {"type": "answer", "at": "2026-12-14T17:40:19+08:00", "question": "q1", "value": "no"},
+          {"type": "save", "at": "2026-12-14T17:40:33+08:00"}
+        ],
+        "now": "2026-12-14T17:41:00+08:00"
+      },
+      "expected": {"status": "recorded", "end_time": "2026-12-14T17:40:19+08:00", "end_method": "answer", "answers": {"q1": "no", "q2": "unanswered"}}
+    },
+    {
+      "id": "undo_at_9999_ms",
+      "description": "按跳過後 9.999 秒復原有效",
+      "input": {
+        "category": "基本生活", "start": "2029-03-03T08:10:00+08:00", "length_minutes": 30,
+        "events": [
+          {"type": "alarm_fired", "at": "2029-03-03T08:40:00+08:00"},
+          {"type": "acknowledged", "at": "2029-03-03T08:40:05+08:00"},
+          {"type": "skip", "at": "2029-03-03T08:41:00.250+08:00"},
+          {"type": "undo", "at": "2029-03-03T08:41:10.249+08:00"}
+        ],
+        "now": "2029-03-03T08:41:30+08:00"
+      },
+      "expected": {"status": "time_up_unanswered", "end_time": null, "end_method": null}
+    },
+    {
+      "id": "undo_at_10000_ms",
+      "description": "按跳過後剛好 10.000 秒復原沒有作用",
+      "input": {
+        "category": "被動娛樂", "start": "2026-12-27T13:30:00+08:00", "length_minutes": 90,
+        "events": [
+          {"type": "alarm_fired", "at": "2026-12-27T15:00:00+08:00"},
+          {"type": "acknowledged", "at": "2026-12-27T15:00:41+08:00"},
+          {"type": "skip", "at": "2026-12-27T15:02:17.500+08:00"},
+          {"type": "undo", "at": "2026-12-27T15:02:27.500+08:00"}
+        ],
+        "now": "2026-12-27T15:03:00+08:00"
+      },
+      "expected": {"status": "skipped", "end_time": "2026-12-27T15:02:17.500+08:00", "end_method": "skip"}
+    },
+    {
+      "id": "stop_pressed_waits_for_answer",
+      "description": "按我停下來了：提醒取消，狀態是時間到還沒回答，按的時刻不當結束時間；過了排定時間也不響",
+      "input": {
+        "category": "遊戲", "start": "2027-05-16T19:05:00+08:00", "length_minutes": 60,
+        "events": [
+          {"type": "stop_pressed", "at": "2027-05-16T19:38:24+08:00"}
+        ],
+        "now": "2027-05-16T20:30:00+08:00"
+      },
+      "expected": {"status": "time_up_unanswered", "scheduled_alarm": "2027-05-16T20:05:00+08:00", "actual_alarm_time": null, "alarm_pending": false, "end_time": null, "answers": {"q1": "unanswered", "q2": "unanswered"}}
+    },
+    {
+      "id": "stop_pressed_then_answer",
+      "description": "按我停下來了之後點答案：結束時間是第一次點答案的時刻",
+      "input": {
+        "category": "興趣創作", "start": "2028-09-09T10:00:00+08:00", "length_minutes": 120,
+        "events": [
+          {"type": "stop_pressed", "at": "2028-09-09T11:12:40+08:00"},
+          {"type": "answer", "at": "2028-09-09T11:14:03+08:00", "question": "q2", "value": "yes"},
+          {"type": "answer", "at": "2028-09-09T11:14:09+08:00", "question": "q1", "value": "yes"},
+          {"type": "save", "at": "2028-09-09T11:14:15+08:00"}
+        ],
+        "now": "2028-09-09T12:30:00+08:00"
+      },
+      "expected": {"status": "recorded", "end_time": "2028-09-09T11:14:03+08:00", "end_method": "answer", "answers": {"q1": "yes", "q2": "yes"}, "actual_alarm_time": null, "alarm_pending": false}
+    },
+    {
+      "id": "start_during_undo_window",
+      "description": "跳過後 4 秒開始新的一段可以開始，之後的復原沒有作用",
+      "input": {
+        "category": "被動娛樂", "start": "2027-11-11T09:20:00+08:00", "length_minutes": 30,
+        "events": [
+          {"type": "alarm_fired", "at": "2027-11-11T09:50:00+08:00"},
+          {"type": "acknowledged", "at": "2027-11-11T09:50:07+08:00"},
+          {"type": "skip", "at": "2027-11-11T09:51:00+08:00"},
+          {"type": "start_requested", "at": "2027-11-11T09:51:04+08:00", "category": "基本生活", "length_minutes": 60},
+          {"type": "undo", "at": "2027-11-11T09:51:07+08:00"}
+        ],
+        "now": "2027-11-11T09:52:00+08:00"
+      },
+      "expected": {
+        "sessions": [
+          {"category": "被動娛樂", "start": "2027-11-11T09:20:00+08:00", "status": "skipped"},
+          {"category": "基本生活", "start": "2027-11-11T09:51:04+08:00", "status": "timing", "scheduled_alarm": "2027-11-11T10:51:04+08:00"}
+        ],
+        "active_session_count": 1
+      }
+    },
+    {
+      "id": "start_while_time_up_unanswered",
+      "description": "時間到還沒回答時要求開始另一段，不會開始",
+      "input": {
+        "category": "基本生活", "start": "2026-12-18T06:45:00+08:00", "length_minutes": 30,
+        "events": [
+          {"type": "alarm_fired", "at": "2026-12-18T07:15:00+08:00"},
+          {"type": "start_requested", "at": "2026-12-18T07:16:30+08:00", "category": "遊戲", "length_minutes": 90}
+        ],
+        "now": "2026-12-18T07:17:00+08:00"
+      },
+      "expected": {
+        "sessions": [
+          {"category": "基本生活", "start": "2026-12-18T06:45:00+08:00", "status": "time_up_unanswered"}
+        ],
+        "active_session_count": 1
+      }
+    },
+    {
+      "id": "start_after_stop_pressed",
+      "description": "按了我停下來了、還沒作答時要求開始另一段，不會開始",
+      "input": {
+        "category": "興趣創作", "start": "2029-06-30T21:00:00+08:00", "length_minutes": 60,
+        "events": [
+          {"type": "stop_pressed", "at": "2029-06-30T21:20:00+08:00"},
+          {"type": "start_requested", "at": "2029-06-30T21:20:12+08:00", "category": "被動娛樂", "length_minutes": 30}
+        ],
+        "now": "2029-06-30T21:21:00+08:00"
+      },
+      "expected": {
+        "sessions": [
+          {"category": "興趣創作", "start": "2029-06-30T21:00:00+08:00", "status": "time_up_unanswered"}
+        ],
+        "active_session_count": 1
+      }
+    },
+    {
+      "id": "skipped_then_day_record_answer",
+      "description": "已跳過的一段在當天紀錄頁補一個答案：狀態改成已記下，結束時間和結束方式不變",
+      "input": {
+        "category": "遊戲", "start": "2028-03-25T14:10:00+08:00", "length_minutes": 45,
+        "events": [
+          {"type": "alarm_fired", "at": "2028-03-25T14:55:00+08:00"},
+          {"type": "acknowledged", "at": "2028-03-25T14:55:30+08:00"},
+          {"type": "skip", "at": "2028-03-25T14:56:02+08:00"},
+          {"type": "day_record_answer", "at": "2028-03-25T20:30:00+08:00", "question": "q1", "value": "yes"}
+        ],
+        "now": "2028-03-25T20:31:00+08:00"
+      },
+      "expected": {"status": "recorded", "end_time": "2028-03-25T14:56:02+08:00", "end_method": "skip", "answers": {"q1": "yes", "q2": "unanswered"}}
+    },
+    {
+      "id": "skipped_then_day_record_note_only",
+      "description": "已跳過的一段只補備註、沒補答案：狀態維持已跳過",
+      "input": {
+        "category": "基本生活", "start": "2027-01-05T18:00:00+08:00", "length_minutes": 30,
+        "events": [
+          {"type": "alarm_fired", "at": "2027-01-05T18:30:00+08:00"},
+          {"type": "acknowledged", "at": "2027-01-05T18:30:15+08:00"},
+          {"type": "skip", "at": "2027-01-05T18:30:50+08:00"},
+          {"type": "day_record_note", "at": "2027-01-05T21:15:00+08:00", "text": "abc 123"}
+        ],
+        "now": "2027-01-05T21:16:00+08:00"
+      },
+      "expected": {"status": "skipped", "end_time": "2027-01-05T18:30:50+08:00", "end_method": "skip", "note": "abc 123", "answers": {"q1": "unanswered", "q2": "unanswered"}}
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "topic": "default_categories_decisions",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "default_notes_stored_null_first_launch",
+      "description": "第一次打開後，預設四個分類的備註在資料庫裡是空值",
+      "input": {"database": "empty", "launches": 1},
+      "expected": {
+        "category_count": 4,
+        "categories": [
+          {"position": 1, "name": "被動娛樂", "stored_note": null},
+          {"position": 2, "name": "興趣創作", "stored_note": null},
+          {"position": 3, "name": "基本生活", "stored_note": null},
+          {"position": 4, "name": "遊戲", "stored_note": null}
+        ]
+      }
+    },
+    {
+      "id": "default_notes_stored_null_after_three_launches",
+      "description": "打開三次後，預設四個分類的備註在資料庫裡仍是空值",
+      "input": {"database": "empty", "launches": 3},
+      "expected": {
+        "category_count": 4,
+        "categories": [
+          {"position": 1, "name": "被動娛樂", "stored_note": null},
+          {"position": 2, "name": "興趣創作", "stored_note": null},
+          {"position": 3, "name": "基本生活", "stored_note": null},
+          {"position": 4, "name": "遊戲", "stored_note": null}
+        ]
+      }
+    }
+  ]
+}

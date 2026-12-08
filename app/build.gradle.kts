@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.ksp)
     alias(libs.plugins.roborazzi)
 }
 
@@ -10,6 +11,9 @@ val appVersionCode = providers.environmentVariable("VERSION_CODE").orNull?.toInt
 // Path of the release keystore. When it is absent, release builds are signed
 // with the debug key (used for emulator tests).
 val releaseStoreFile = providers.environmentVariable("SIGNING_STORE_FILE").orNull
+
+// Room writes the exported database schema here; it is committed to the repository.
+val roomSchemaDir = "$projectDir/schemas"
 
 android {
     namespace = "app.timebox"
@@ -45,6 +49,14 @@ android {
         }
     }
 
+    sourceSets {
+        // Robolectric tests read assets from the debug variant; the migration
+        // tests need the exported schemas there. Release builds do not include them.
+        getByName("debug") {
+            assets.srcDir(roomSchemaDir)
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -59,11 +71,24 @@ android {
     }
 }
 
+ksp {
+    arg("room.schemaLocation", roomSchemaDir)
+    arg("room.generateKotlin", "true")
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.kotlinx.coroutines.android)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
@@ -73,10 +98,14 @@ dependencies {
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.androidx.room.testing)
+    testImplementation(libs.kotest.property)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
 
 tasks.withType<Test>().configureEach {
+    // The example tables are written for this time zone.
+    systemProperty("user.timezone", "Asia/Taipei")
     testLogging {
         events("passed", "skipped", "failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL

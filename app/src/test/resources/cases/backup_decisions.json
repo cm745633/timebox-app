@@ -1,0 +1,54 @@
+{
+  "topic": "backup_decisions",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "latest_after_open_time",
+      "description": "記的最新一份時刻比打開的時刻還晚（手機時間被調回去），存一份",
+      "input": {"latest_backup_at": "2027-01-12T10:00:00+08:00", "opened_at": "2027-01-11T09:00:00+08:00"},
+      "expected": {"should_backup": true}
+    },
+    {
+      "id": "no_backup_yet",
+      "description": "還沒有任何一份備份時，打開 app 就存一份",
+      "input": {"latest_backup_at": null, "opened_at": "2027-01-10T09:15:00+08:00"},
+      "expected": {"should_backup": true}
+    },
+    {
+      "id": "just_under_20_hours",
+      "description": "最新一份是 19 小時 59 分 59.999 秒前，不存",
+      "input": {"latest_backup_at": "2027-01-10T09:15:00+08:00", "opened_at": "2027-01-11T05:14:59.999+08:00"},
+      "expected": {"should_backup": false}
+    },
+    {
+      "id": "exactly_20_hours",
+      "description": "最新一份剛好是 20 小時前，存一份",
+      "input": {"latest_backup_at": "2026-12-12T22:40:00+08:00", "opened_at": "2026-12-13T18:40:00.000+08:00"},
+      "expected": {"should_backup": true}
+    },
+    {
+      "id": "20_hours_plus_1_ms",
+      "description": "最新一份是 20 小時又 1 毫秒前，存一份",
+      "input": {"latest_backup_at": "2027-08-01T06:00:00+08:00", "opened_at": "2027-08-02T02:00:00.001+08:00"},
+      "expected": {"should_backup": true}
+    },
+    {
+      "id": "same_calendar_day_few_hours",
+      "description": "最新一份是同一天幾小時前，不存",
+      "input": {"latest_backup_at": "2028-07-02T07:05:30+08:00", "opened_at": "2028-07-02T13:00:00+08:00"},
+      "expected": {"should_backup": false}
+    },
+    {
+      "id": "next_calendar_day_under_20_hours",
+      "description": "日曆日已經換了，但距離最新一份不到 20 小時，不存",
+      "input": {"latest_backup_at": "2026-12-19T23:30:00+08:00", "opened_at": "2026-12-20T08:45:00+08:00"},
+      "expected": {"should_backup": false}
+    },
+    {
+      "id": "over_a_day",
+      "description": "最新一份超過一天前，存一份",
+      "input": {"latest_backup_at": "2029-04-20T23:10:00+08:00", "opened_at": "2029-04-22T08:00:00+08:00"},
+      "expected": {"should_backup": true}
+    }
+  ]
+}

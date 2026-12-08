@@ -1,0 +1,157 @@
+{
+  "topic": "overtime_decisions",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "late_alarm_uses_scheduled_time",
+      "description": "多用分鐘用結束時間減排定的提醒時間，不用實際響的時間",
+      "input": {
+        "category": "興趣創作", "start": "2027-03-08T08:00:00+08:00", "length_minutes": 30,
+        "events": [
+          {"type": "alarm_fired", "at": "2027-03-08T08:32:00+08:00"},
+          {"type": "acknowledged", "at": "2027-03-08T08:32:20+08:00"},
+          {"type": "answer", "at": "2027-03-08T08:42:00+08:00", "question": "q1", "value": "yes"},
+          {"type": "answer", "at": "2027-03-08T08:42:04+08:00", "question": "q2", "value": "yes"},
+          {"type": "save", "at": "2027-03-08T08:42:10+08:00"}
+        ],
+        "now": "2027-03-08T08:45:00+08:00"
+      },
+      "expected": {"status": "recorded", "overtime_minutes": 12}
+    },
+    {
+      "id": "stopped_early_is_zero",
+      "description": "提早停下來的一段，多用分鐘是 0，不是負數",
+      "input": {
+        "category": "被動娛樂", "start": "2026-12-23T13:10:00+08:00", "length_minutes": 60,
+        "events": [
+          {"type": "stop_pressed", "at": "2026-12-23T13:40:00+08:00"},
+          {"type": "answer", "at": "2026-12-23T13:41:00+08:00", "question": "q1", "value": "no"},
+          {"type": "save", "at": "2026-12-23T13:41:05+08:00"}
+        ],
+        "now": "2026-12-23T13:45:00+08:00"
+      },
+      "expected": {"status": "recorded", "overtime_minutes": 0}
+    },
+    {
+      "id": "time_up_unanswered_is_blank",
+      "description": "時間到還沒回答的一段，多用分鐘留空白",
+      "input": {
+        "category": "遊戲", "start": "2028-08-17T22:35:00+08:00", "length_minutes": 90,
+        "events": [
+          {"type": "alarm_fired", "at": "2028-08-18T00:05:00+08:00"},
+          {"type": "acknowledged", "at": "2028-08-18T00:05:12+08:00"}
+        ],
+        "now": "2028-08-18T00:30:00+08:00"
+      },
+      "expected": {"status": "time_up_unanswered", "overtime_minutes": null}
+    },
+    {
+      "id": "skipped_without_fill_in_is_blank",
+      "description": "沒點答案就跳過、之後沒補記的一段，多用分鐘留空白",
+      "input": {
+        "category": "基本生活", "start": "2027-12-01T07:20:00+08:00", "length_minutes": 45,
+        "events": [
+          {"type": "alarm_fired", "at": "2027-12-01T08:05:00+08:00"},
+          {"type": "acknowledged", "at": "2027-12-01T08:05:30+08:00"},
+          {"type": "skip", "at": "2027-12-01T08:06:00+08:00"}
+        ],
+        "now": "2027-12-01T08:20:00+08:00"
+      },
+      "expected": {"status": "skipped", "overtime_minutes": null}
+    },
+    {
+      "id": "skipped_then_filled_in_uses_skip_time",
+      "description": "跳過後補記了答案的一段，多用分鐘用按跳過的時刻算",
+      "input": {
+        "category": "興趣創作", "start": "2029-02-14T16:30:00+08:00", "length_minutes": 45,
+        "events": [
+          {"type": "alarm_fired", "at": "2029-02-14T17:15:00+08:00"},
+          {"type": "acknowledged", "at": "2029-02-14T17:16:00+08:00"},
+          {"type": "skip", "at": "2029-02-14T17:52:00+08:00"},
+          {"type": "day_record_answer", "at": "2029-02-14T22:10:00+08:00", "question": "q2", "value": "yes"}
+        ],
+        "now": "2029-02-14T22:11:00+08:00"
+      },
+      "expected": {"status": "recorded", "overtime_minutes": 37}
+    },
+    {
+      "id": "start_with_seconds",
+      "description": "開始時刻帶秒數時，多用分鐘照精確的排定時間算",
+      "input": {
+        "category": "被動娛樂", "start": "2026-12-29T11:20:30+08:00", "length_minutes": 30,
+        "events": [
+          {"type": "alarm_fired", "at": "2026-12-29T11:50:30+08:00"},
+          {"type": "acknowledged", "at": "2026-12-29T11:50:45+08:00"},
+          {"type": "answer", "at": "2026-12-29T11:58:30+08:00", "question": "q2", "value": "no"},
+          {"type": "save", "at": "2026-12-29T11:58:40+08:00"}
+        ],
+        "now": "2026-12-29T12:00:00+08:00"
+      },
+      "expected": {"status": "recorded", "overtime_minutes": 8}
+    },
+    {
+      "id": "skip_undo_answer",
+      "description": "跳過、復原後再點答案，多用分鐘用復原後第一次點答案的時刻算",
+      "input": {
+        "category": "遊戲", "start": "2027-06-12T20:00:00+08:00", "length_minutes": 120,
+        "events": [
+          {"type": "alarm_fired", "at": "2027-06-12T22:00:00+08:00"},
+          {"type": "acknowledged", "at": "2027-06-12T22:00:20+08:00"},
+          {"type": "skip", "at": "2027-06-12T22:01:00+08:00"},
+          {"type": "undo", "at": "2027-06-12T22:01:05+08:00"},
+          {"type": "answer", "at": "2027-06-12T22:26:00+08:00", "question": "q1", "value": "yes"},
+          {"type": "save", "at": "2027-06-12T22:26:10+08:00"}
+        ],
+        "now": "2027-06-12T22:30:00+08:00"
+      },
+      "expected": {"status": "recorded", "overtime_minutes": 26}
+    },
+    {
+      "id": "over_one_hour",
+      "description": "多用超過一小時，一樣只用分鐘數",
+      "input": {
+        "category": "基本生活", "start": "2028-05-04T09:00:00+08:00", "length_minutes": 30,
+        "events": [
+          {"type": "alarm_fired", "at": "2028-05-04T09:30:00+08:00"},
+          {"type": "acknowledged", "at": "2028-05-04T09:30:05+08:00"},
+          {"type": "answer", "at": "2028-05-04T11:05:00+08:00", "question": "q1", "value": "yes"},
+          {"type": "answer", "at": "2028-05-04T11:05:03+08:00", "question": "q2", "value": "yes"},
+          {"type": "save", "at": "2028-05-04T11:05:08+08:00"}
+        ],
+        "now": "2028-05-04T11:10:00+08:00"
+      },
+      "expected": {"status": "recorded", "overtime_minutes": 95}
+    },
+    {
+      "id": "answered_then_skipped_is_blank",
+      "description": "先點了答案再按跳過的一段是已跳過，多用分鐘留空白",
+      "input": {
+        "category": "基本生活", "start": "2027-02-03T19:00:00+08:00", "length_minutes": 30,
+        "events": [
+          {"type": "alarm_fired", "at": "2027-02-03T19:30:00+08:00"},
+          {"type": "acknowledged", "at": "2027-02-03T19:30:10+08:00"},
+          {"type": "answer", "at": "2027-02-03T19:41:00+08:00", "question": "q1", "value": "yes"},
+          {"type": "skip", "at": "2027-02-03T19:41:30+08:00"}
+        ],
+        "now": "2027-02-03T19:45:00+08:00"
+      },
+      "expected": {"status": "skipped", "overtime_minutes": null}
+    },
+    {
+      "id": "under_one_minute_floored",
+      "description": "結束時間比排定時間多 1 分 59 秒，多用分鐘捨去成 1",
+      "input": {
+        "category": "遊戲", "start": "2027-04-20T21:00:00+08:00", "length_minutes": 60,
+        "events": [
+          {"type": "alarm_fired", "at": "2027-04-20T22:00:00+08:00"},
+          {"type": "acknowledged", "at": "2027-04-20T22:00:15+08:00"},
+          {"type": "answer", "at": "2027-04-20T22:01:59+08:00", "question": "q1", "value": "no"},
+          {"type": "answer", "at": "2027-04-20T22:02:03+08:00", "question": "q2", "value": "yes"},
+          {"type": "save", "at": "2027-04-20T22:02:10+08:00"}
+        ],
+        "now": "2027-04-20T22:05:00+08:00"
+      },
+      "expected": {"status": "recorded", "overtime_minutes": 1}
+    }
+  ]
+}

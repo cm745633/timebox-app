@@ -1,0 +1,220 @@
+{
+  "topic": "day_boundary_decisions",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "edit_after_on_time_fill_keeps_filled_at",
+      "description": "準時填完後隔天早上改答案，填的時間和天的區間不變",
+      "input": {
+        "initial_days": [{"date": "2027-05-20", "start": "2027-05-20T06:00:00+08:00"}],
+        "events": [
+          {"type": "bedtime_filled", "at": "2027-05-20T23:15:40+08:00", "date": "2027-05-20"},
+          {"type": "bedtime_edited", "at": "2027-05-21T08:02:11+08:00", "date": "2027-05-20"}
+        ],
+        "now": "2027-05-21T10:00:00+08:00"
+      },
+      "expected": {
+        "days": [
+          {"date": "2027-05-20", "start": "2027-05-20T06:00:00+08:00", "end": "2027-05-20T23:15:40+08:00", "end_reason": "filled", "bedtime_filled_at": "2027-05-20T23:15:40+08:00"},
+          {"date": "2027-05-21", "start": "2027-05-20T23:15:40+08:00", "end": null, "end_reason": null, "bedtime_filled_at": null}
+        ],
+        "today": "2027-05-21"
+      }
+    },
+    {
+      "id": "two_edits_same_night_keep_filled_at",
+      "description": "半夜填完後連改兩次答案，填的時間仍是第一次填的時刻",
+      "input": {
+        "initial_days": [{"date": "2026-12-15", "start": "2026-12-15T06:00:00+08:00"}],
+        "events": [
+          {"type": "bedtime_filled", "at": "2026-12-16T00:40:00+08:00", "date": "2026-12-15"},
+          {"type": "bedtime_edited", "at": "2026-12-16T00:52:30+08:00", "date": "2026-12-15"},
+          {"type": "bedtime_edited", "at": "2026-12-16T21:30:00+08:00", "date": "2026-12-15"}
+        ],
+        "now": "2026-12-16T22:00:00+08:00"
+      },
+      "expected": {
+        "days": [
+          {"date": "2026-12-15", "start": "2026-12-15T06:00:00+08:00", "end": "2026-12-16T00:40:00+08:00", "end_reason": "filled", "bedtime_filled_at": "2026-12-16T00:40:00+08:00"},
+          {"date": "2026-12-16", "start": "2026-12-16T00:40:00+08:00", "end": null, "end_reason": null, "bedtime_filled_at": null}
+        ],
+        "today": "2026-12-16"
+      }
+    },
+    {
+      "id": "edit_after_backfill_keeps_backfill_time",
+      "description": "補填之後再改答案，填的時間仍是補填的時刻，各天區間不變",
+      "input": {
+        "initial_days": [{"date": "2028-02-03", "start": "2028-02-03T06:00:00+08:00"}],
+        "events": [
+          {"type": "bedtime_filled", "at": "2028-02-04T19:30:05+08:00", "date": "2028-02-03"},
+          {"type": "bedtime_edited", "at": "2028-02-05T07:45:00+08:00", "date": "2028-02-03"}
+        ],
+        "now": "2028-02-05T09:00:00+08:00"
+      },
+      "expected": {
+        "days": [
+          {"date": "2028-02-03", "start": "2028-02-03T06:00:00+08:00", "end": "2028-02-04T06:00:00+08:00", "end_reason": "auto", "bedtime_filled_at": "2028-02-04T19:30:05+08:00"},
+          {"date": "2028-02-04", "start": "2028-02-04T06:00:00+08:00", "end": "2028-02-05T06:00:00+08:00", "end_reason": "auto", "bedtime_filled_at": null},
+          {"date": "2028-02-05", "start": "2028-02-05T06:00:00+08:00", "end": null, "end_reason": null, "bedtime_filled_at": null}
+        ],
+        "today": "2028-02-05"
+      }
+    },
+    {
+      "id": "segment_starts_at_fill_moment_evening",
+      "description": "開始時刻剛好等於填完時刻的一段屬於下一天，早一秒的屬於填的那一天",
+      "input": {
+        "initial_days": [{"date": "2027-11-02", "start": "2027-11-02T06:00:00+08:00"}],
+        "events": [
+          {"type": "bedtime_filled", "at": "2027-11-02T22:47:13+08:00", "date": "2027-11-02"}
+        ],
+        "now": "2027-11-03T01:00:00+08:00",
+        "segment_starts": ["2027-11-02T22:47:13+08:00", "2027-11-02T22:47:12+08:00"]
+      },
+      "expected": {
+        "days": [
+          {"date": "2027-11-02", "start": "2027-11-02T06:00:00+08:00", "end": "2027-11-02T22:47:13+08:00", "end_reason": "filled", "bedtime_filled_at": "2027-11-02T22:47:13+08:00"},
+          {"date": "2027-11-03", "start": "2027-11-02T22:47:13+08:00", "end": null, "end_reason": null, "bedtime_filled_at": null}
+        ],
+        "today": "2027-11-03",
+        "segment_days": [
+          {"segment_start": "2027-11-02T22:47:13+08:00", "day": "2027-11-03"},
+          {"segment_start": "2027-11-02T22:47:12+08:00", "day": "2027-11-02"}
+        ]
+      }
+    },
+    {
+      "id": "segment_at_fill_moment_after_midnight",
+      "description": "過了午夜才填完，開始時刻等於填完時刻的一段屬於下一天；把一段從填完前一秒改到填完那一秒，改屬下一天",
+      "input": {
+        "initial_days": [{"date": "2029-07-09", "start": "2029-07-09T06:00:00+08:00"}],
+        "events": [
+          {"type": "bedtime_filled", "at": "2029-07-10T02:16:50+08:00", "date": "2029-07-09"}
+        ],
+        "now": "2029-07-10T03:00:00+08:00",
+        "segment_starts": ["2029-07-10T02:16:50+08:00"],
+        "segment_edits": [{"from": "2029-07-10T02:16:49+08:00", "to": "2029-07-10T02:16:50+08:00"}]
+      },
+      "expected": {
+        "days": [
+          {"date": "2029-07-09", "start": "2029-07-09T06:00:00+08:00", "end": "2029-07-10T02:16:50+08:00", "end_reason": "filled", "bedtime_filled_at": "2029-07-10T02:16:50+08:00"},
+          {"date": "2029-07-10", "start": "2029-07-10T02:16:50+08:00", "end": null, "end_reason": null, "bedtime_filled_at": null}
+        ],
+        "today": "2029-07-10",
+        "segment_days": [
+          {"segment_start": "2029-07-10T02:16:50+08:00", "day": "2029-07-10"}
+        ],
+        "segment_edits": [
+          {"day_before": "2029-07-09", "day_after": "2029-07-10"}
+        ]
+      }
+    },
+    {
+      "id": "first_open_before_six",
+      "description": "第一次打開在凌晨 03:20，第一天的日期是前一個日曆日，到當天 06:00 自動結束",
+      "input": {
+        "first_open_at": "2027-08-09T03:20:44+08:00",
+        "events": [],
+        "now": "2027-08-09T11:00:00+08:00",
+        "segment_starts": ["2027-08-09T04:05:00+08:00"]
+      },
+      "expected": {
+        "days": [
+          {"date": "2027-08-08", "start": "2027-08-09T03:20:44+08:00", "end": "2027-08-09T06:00:00+08:00", "end_reason": "auto", "bedtime_filled_at": null},
+          {"date": "2027-08-09", "start": "2027-08-09T06:00:00+08:00", "end": null, "end_reason": null, "bedtime_filled_at": null}
+        ],
+        "today": "2027-08-09",
+        "segment_days": [
+          {"segment_start": "2027-08-09T04:05:00+08:00", "day": "2027-08-08"}
+        ]
+      }
+    },
+    {
+      "id": "first_open_exactly_six",
+      "description": "第一次打開剛好在 06:00:00，第一天的日期是當天",
+      "input": {
+        "first_open_at": "2026-12-20T06:00:00+08:00",
+        "events": [],
+        "now": "2026-12-20T06:00:01+08:00"
+      },
+      "expected": {
+        "days": [
+          {"date": "2026-12-20", "start": "2026-12-20T06:00:00+08:00", "end": null, "end_reason": null, "bedtime_filled_at": null}
+        ],
+        "today": "2026-12-20"
+      }
+    },
+    {
+      "id": "first_open_one_second_before_six",
+      "description": "第一次打開在 05:59:59，第一天是前一個日曆日，一秒後自動結束",
+      "input": {
+        "first_open_at": "2028-10-01T05:59:59+08:00",
+        "events": [],
+        "now": "2028-10-01T07:30:00+08:00"
+      },
+      "expected": {
+        "days": [
+          {"date": "2028-09-30", "start": "2028-10-01T05:59:59+08:00", "end": "2028-10-01T06:00:00+08:00", "end_reason": "auto", "bedtime_filled_at": null},
+          {"date": "2028-10-01", "start": "2028-10-01T06:00:00+08:00", "end": null, "end_reason": null, "bedtime_filled_at": null}
+        ],
+        "today": "2028-10-01"
+      }
+    },
+    {
+      "id": "first_open_late_evening_bar_visible",
+      "description": "第一次打開在 23:50，第一天是當天，睡前那條在 23:55 已經出現",
+      "input": {
+        "first_open_at": "2028-04-01T23:50:00+08:00",
+        "events": [],
+        "now": "2028-04-02T00:10:00+08:00",
+        "bedtime_bar_times": ["2028-04-01T23:55:00+08:00"]
+      },
+      "expected": {
+        "days": [
+          {"date": "2028-04-01", "start": "2028-04-01T23:50:00+08:00", "end": null, "end_reason": null, "bedtime_filled_at": null}
+        ],
+        "today": "2028-04-01",
+        "bedtime_bar": [
+          {"at": "2028-04-01T23:55:00+08:00", "visible": true, "day": "2028-04-01"}
+        ]
+      }
+    },
+    {
+      "id": "first_open_afternoon_then_fill",
+      "description": "第一次打開在下午，當晚填完，第一天在填完時結束",
+      "input": {
+        "first_open_at": "2029-01-15T16:42:08+08:00",
+        "events": [
+          {"type": "bedtime_filled", "at": "2029-01-15T21:30:00+08:00", "date": "2029-01-15"}
+        ],
+        "now": "2029-01-16T08:00:00+08:00"
+      },
+      "expected": {
+        "days": [
+          {"date": "2029-01-15", "start": "2029-01-15T16:42:08+08:00", "end": "2029-01-15T21:30:00+08:00", "end_reason": "filled", "bedtime_filled_at": "2029-01-15T21:30:00+08:00"},
+          {"date": "2029-01-16", "start": "2029-01-15T21:30:00+08:00", "end": null, "end_reason": null, "bedtime_filled_at": null}
+        ],
+        "today": "2029-01-16"
+      }
+    },
+    {
+      "id": "first_open_then_days_without_opening",
+      "description": "第一次打開後三天沒打開，中間每一天都補上、都是空白",
+      "input": {
+        "first_open_at": "2027-03-28T13:05:00+08:00",
+        "events": [],
+        "now": "2027-03-31T10:00:00+08:00"
+      },
+      "expected": {
+        "days": [
+          {"date": "2027-03-28", "start": "2027-03-28T13:05:00+08:00", "end": "2027-03-29T06:00:00+08:00", "end_reason": "auto", "bedtime_filled_at": null},
+          {"date": "2027-03-29", "start": "2027-03-29T06:00:00+08:00", "end": "2027-03-30T06:00:00+08:00", "end_reason": "auto", "bedtime_filled_at": null},
+          {"date": "2027-03-30", "start": "2027-03-30T06:00:00+08:00", "end": "2027-03-31T06:00:00+08:00", "end_reason": "auto", "bedtime_filled_at": null},
+          {"date": "2027-03-31", "start": "2027-03-31T06:00:00+08:00", "end": null, "end_reason": null, "bedtime_filled_at": null}
+        ],
+        "today": "2027-03-31"
+      }
+    }
+  ]
+}

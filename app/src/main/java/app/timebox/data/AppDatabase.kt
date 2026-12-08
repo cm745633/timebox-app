@@ -1,0 +1,121 @@
+package app.timebox.data
+
+import android.content.Context
+import androidx.room.Dao
+import androidx.room.Database
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.room.Update
+import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface CategoryDao {
+    @Query("SELECT * FROM category ORDER BY position, id")
+    fun observeAll(): Flow<List<CategoryEntity>>
+
+    @Query("SELECT * FROM category ORDER BY position, id")
+    suspend fun all(): List<CategoryEntity>
+
+    @Query("SELECT COUNT(*) FROM category")
+    suspend fun count(): Int
+
+    @Insert
+    suspend fun insertAll(items: List<CategoryEntity>)
+}
+
+@Dao
+interface SessionDao {
+    @Insert
+    suspend fun insert(s: SessionEntity): Long
+
+    @Update
+    suspend fun update(s: SessionEntity)
+
+    @Query("SELECT * FROM session WHERE id = :id")
+    suspend fun get(id: Long): SessionEntity?
+
+    /** The session that is timing or waiting for answers, if any. */
+    @Query("SELECT * FROM session WHERE status IN ('timing', 'time_up_unanswered') AND isTest = 0 ORDER BY startAt DESC LIMIT 1")
+    suspend fun active(): SessionEntity?
+
+    @Query("SELECT * FROM session WHERE status IN ('timing', 'time_up_unanswered') AND isTest = 1 ORDER BY startAt DESC LIMIT 1")
+    suspend fun activeTest(): SessionEntity?
+
+    @Query("SELECT * FROM session WHERE status IN ('timing', 'time_up_unanswered') AND isTest = 0 ORDER BY startAt DESC LIMIT 1")
+    fun observeActive(): Flow<SessionEntity?>
+
+    /** The most recently started real session. */
+    @Query("SELECT * FROM session WHERE isTest = 0 ORDER BY startAt DESC, id DESC LIMIT 1")
+    fun observeLatest(): Flow<SessionEntity?>
+
+    @Query("SELECT * FROM session WHERE isTest = 0 ORDER BY startAt DESC, id DESC LIMIT 1")
+    suspend fun latest(): SessionEntity?
+
+    /** Real sessions that started at or after [from] (and before [until], if given). */
+    @Query("SELECT * FROM session WHERE isTest = 0 AND startAt >= :from AND (:until IS NULL OR startAt < :until) ORDER BY startAt")
+    fun observeBetween(from: Long, until: Long?): Flow<List<SessionEntity>>
+
+    @Query("SELECT * FROM session WHERE id = :id")
+    fun observe(id: Long): Flow<SessionEntity?>
+}
+
+@Dao
+interface DayDao {
+    @Query("SELECT * FROM day ORDER BY startAt")
+    suspend fun all(): List<DayEntity>
+
+    @Query("SELECT * FROM day ORDER BY startAt DESC LIMIT 1")
+    fun observeLast(): Flow<DayEntity?>
+
+    @Upsert
+    suspend fun upsert(items: List<DayEntity>)
+}
+
+@Dao
+interface AlarmRecordDao {
+    @Insert
+    suspend fun insert(r: AlarmRecordEntity): Long
+
+    @Update
+    suspend fun update(r: AlarmRecordEntity)
+
+    @Query("SELECT * FROM alarm_record WHERE id = :id")
+    suspend fun get(id: Long): AlarmRecordEntity?
+
+    @Query("SELECT * FROM alarm_record WHERE sessionId = :sessionId ORDER BY id DESC LIMIT 1")
+    suspend fun latestFor(sessionId: Long): AlarmRecordEntity?
+
+    @Query("SELECT * FROM alarm_record ORDER BY id")
+    suspend fun all(): List<AlarmRecordEntity>
+}
+
+@Database(
+    entities = [CategoryEntity::class, SessionEntity::class, DayEntity::class, AlarmRecordEntity::class],
+    version = 1,
+    exportSchema = true,
+)
+abstract class AppDatabase : RoomDatabase() {
+    abstract fun categories(): CategoryDao
+    abstract fun sessions(): SessionDao
+    abstract fun days(): DayDao
+    abstract fun alarmRecords(): AlarmRecordDao
+
+    companion object {
+        const val NAME = "timebox.db"
+
+        /** Migrations between versions go here; there is no destructive fallback. */
+        val MIGRATIONS = arrayOf<androidx.room.migration.Migration>()
+
+        fun open(context: Context, name: String? = NAME): AppDatabase {
+            val builder = if (name == null) {
+                Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
+            } else {
+                Room.databaseBuilder(context, AppDatabase::class.java, name)
+            }
+            return builder.addMigrations(*MIGRATIONS).build()
+        }
+    }
+}
