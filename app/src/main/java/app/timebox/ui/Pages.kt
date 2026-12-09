@@ -256,6 +256,21 @@ private val OVERVIEW_ROWS = listOf<Pair<String, (WeekDay) -> String>>(
 @Composable
 private fun Overview(page: WeekPage, colors: Map<Long, Color>, names: Map<Long, String>, onOpen: (LocalDate) -> Unit) {
     Box(Modifier.fillMaxWidth()) {
+        // Each day's whole column, from the weekday to the bar, opens that day. It sits under
+        // the texts: on top it would hide them from accessibility.
+        Row(Modifier.matchParentSize()) {
+            Spacer(Modifier.width(LABEL_WIDTH))
+            page.days.forEach { d ->
+                val current by rememberUpdatedState(d.date)
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(8.dp))
+                        .tapTarget(d.canOpen) { onOpen(current) },
+                )
+            }
+        }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(Modifier.fillMaxWidth()) {
                 Spacer(Modifier.width(LABEL_WIDTH))
@@ -314,20 +329,6 @@ private fun Overview(page: WeekPage, colors: Map<Long, Color>, names: Map<Long, 
                         }
                     }
                 }
-            }
-        }
-        // Each day's whole column, from the weekday to the bar, opens that day.
-        Row(Modifier.matchParentSize()) {
-            Spacer(Modifier.width(LABEL_WIDTH))
-            page.days.forEach { d ->
-                val current by rememberUpdatedState(d.date)
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(8.dp))
-                        .tapTarget(d.canOpen) { onOpen(current) },
-                )
             }
         }
     }
