@@ -2,6 +2,7 @@ package app.timebox.data
 
 import androidx.room.withTransaction
 import app.timebox.log.EventLog
+import app.timebox.logic.BedtimeAnswers
 import app.timebox.logic.CategoryDefaults
 import app.timebox.logic.CategoryName
 import app.timebox.logic.Day
@@ -15,6 +16,8 @@ import app.timebox.logic.ReminderCheck
 import app.timebox.logic.ReminderCheckResult
 import app.timebox.logic.ReminderInput
 import app.timebox.logic.ReminderTrigger
+import app.timebox.logic.SegmentDraft
+import app.timebox.logic.SegmentEdit
 import app.timebox.logic.SessionStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +26,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
+import java.time.LocalDate
 import java.time.ZoneId
 
 /** What has to happen outside the database when a session changes. */
@@ -257,6 +261,95 @@ class Repository(
     }
 
     suspend fun get(id: Long): SessionEntity? = sessions.get(id)
+
+    /**
+     * "記下來" in the segment editor. Only a recorded or skipped session can
+     * be saved; null when it is missing or the draft cannot be saved at [now].
+     */
+    suspend fun saveSegment(id: Long, draft: SegmentDraft, now: Long): SessionEntity? {
+        val result = mutex.withLock {
+            db.withTransaction {
+                val old = sessions.get(id) ?: return@withTransaction null
+                val status = SessionStatus.of(old.status)
+                if (status != SessionStatus.RECORDED && status != SessionStatus.SKIPPED) return@withTransaction null
+                val firstStart = db.days().all().firstOrNull()?.startAt ?: return@withTransaction null
+                if (!SegmentEdit.canSave(draft, now, firstStart)) return@withTransaction null
+                val new = old.with(SegmentEdit.apply(old.toSession(), draft))
+                if (new != old) sessions.update(new)
+                old to new
+            }
+        }
+        if (result == null) {
+            log.log("segment_edit_refused", "session" to id)
+            return null
+        }
+        val (old, new) = result
+        log.log(
+            "segment_edit",
+            "session" to id,
+            "category" to (old.categoryId != new.categoryId),
+            "start" to (old.startAt != new.startAt),
+            "end" to (old.endAt != new.endAt),
+            "answers" to (old.q1 != new.q1 || old.q2 != new.q2),
+            "note" to (old.note != new.note),
+            "status" to new.status,
+        )
+        return new
+    }
+
+    /** Deletes a recorded or skipped session. Its reminder records stay. */
+    suspend fun deleteSegment(id: Long): Boolean {
+        val deleted = mutex.withLock {
+            db.withTransaction {
+                val old = sessions.get(id) ?: return@withTransaction false
+                val status = SessionStatus.of(old.status)
+                if (status != SessionStatus.RECORDED && status != SessionStatus.SKIPPED) return@withTransaction false
+                sessions.delete(id) > 0
+            }
+        }
+        log.log("segment_delete", "session" to id, "deleted" to deleted)
+        return deleted
+    }
+
+    /** All days, after ending the ones that are over at [now]. */
+    suspend fun days(now: Long): List<Day> = mutex.withLock {
+        db.withTransaction { updateDays(now) }
+    }
+
+    /**
+     * "記下來" on the bedtime page of [date] at [at]. The open day ends and the
+     * next one starts; an ended day only gets its answers (and its fill time
+     * the first time). Returns all days afterwards.
+     */
+    suspend fun saveBedtime(date: LocalDate, answers: BedtimeAnswers, at: Long): List<Day>? {
+        if (!answers.hasAnswer) return null
+        var before: Day? = null
+        val days = mutex.withLock {
+            db.withTransaction {
+                val current = updateDays(at)
+                before = current.firstOrNull { it.date == date } ?: return@withTransaction null
+                val next = dayRules().fillBedtime(current, date, at, answers)
+                val byDate = db.days().all().associateBy { it.date }
+                val changed = next.mapNotNull { d ->
+                    val old = byDate[d.date.toString()]
+                    val updated = old?.with(d) ?: DayEntity.from(d)
+                    updated.takeIf { it != old }
+                }
+                if (changed.isNotEmpty()) db.days().upsert(changed)
+                next
+            }
+        }
+        val b = before
+        log.log(
+            "bedtime_saved",
+            "date" to date.toString(),
+            "open" to (b != null && b.end == null),
+            "first" to (b != null && !b.filled),
+            "answered" to listOf(answers.sleep, answers.meals, answers.tasks).count { it != null },
+            "hasNote" to !answers.note.isNullOrEmpty(),
+        )
+        return days
+    }
 
     private suspend fun categoryOf(e: SessionEntity): CategoryEntity? =
         db.categories().all().firstOrNull { it.id == e.categoryId }

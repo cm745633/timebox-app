@@ -25,6 +25,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -82,8 +83,11 @@ data class Hint(val text: String, val open: () -> Unit)
 
 val PRESETS = listOf(30, 60, 90, 120)
 
+/** The "自訂" item in the length row. */
+private const val CUSTOM = -1
+
 @Composable
-private fun Page(modifier: Modifier = Modifier, scroll: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+internal fun Page(modifier: Modifier = Modifier, scroll: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -95,13 +99,13 @@ private fun Page(modifier: Modifier = Modifier, scroll: Boolean = true, content:
 }
 
 @Composable
-private fun Hints(hints: List<Hint>) {
+internal fun Hints(hints: List<Hint>) {
     if (hints.isEmpty()) return
     Column { hints.forEach { HintLine(it.text, it.open) } }
 }
 
 @Composable
-private fun Label(text: String) {
+internal fun Label(text: String) {
     Text(text, color = Quiet, style = MaterialTheme.typography.labelLarge)
 }
 
@@ -116,6 +120,7 @@ fun HomeScreen(
     onStart: () -> Unit,
     modifier: Modifier = Modifier,
     customOpenAtStart: Boolean = false,
+    onBedtime: (() -> Unit)? = null,
 ) {
     val length = choice.length
     var customOpen by rememberSaveable { mutableStateOf(customOpenAtStart || length.custom != null) }
@@ -137,33 +142,33 @@ fun HomeScreen(
         Page(Modifier.weight(1f)) {
             Text("時間盒", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
             Hints(hints)
+            if (onBedtime != null) BedtimeBar(onBedtime)
             Label("多久（分鐘）")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                PRESETS.forEach { p ->
-                    LengthChip(p.toString(), selected = length.custom == null && length.preset == p) {
+            ChoiceRow(
+                options = PRESETS.map { it to it.toString() } + (CUSTOM to "自訂"),
+                selected = if (length.custom != null) CUSTOM else length.preset,
+                onSelect = { v ->
+                    if (v == CUSTOM) {
+                        customOpen = true
+                        focusField = true
+                    } else {
                         customOpen = false
-                        onPreset(p)
+                        onPreset(v)
                     }
-                }
-                LengthChip("自訂", selected = length.custom != null) {
-                    customOpen = true
-                    focusField = true
-                }
-            }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
             if (customOpen) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    BasicTextField(
+                    OutlinedTextField(
                         value = customText,
                         onValueChange = { customText = CustomLength.filter(it) },
                         singleLine = true,
-                        textStyle = MaterialTheme.typography.titleLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        textStyle = MaterialTheme.typography.titleLarge,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { confirm() }),
                         modifier = Modifier
                             .width(120.dp)
-                            .border(1.dp, Quiet.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
-                            .padding(horizontal = 12.dp, vertical = 10.dp)
                             .focusRequester(focus)
                             .onPreviewKeyEvent {
                                 if (it.key == Key.Enter || it.key == Key.NumPadEnter) {
@@ -176,7 +181,12 @@ fun HomeScreen(
                     )
                     ActionButton("確定", onClick = { confirm() }, enabled = confirmable, filled = false)
                 }
-                Text("1 到 300 分鐘", color = Quiet, style = MaterialTheme.typography.bodySmall)
+                Text(
+                    "1 到 300 分鐘",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(start = 16.dp),
+                )
                 LaunchedEffect(focusField) {
                     if (focusField) {
                         focus.requestFocus()
@@ -291,113 +301,6 @@ fun AnswerScreen(
     }
 }
 
-data class RecordRow(val id: Long, val name: String, val color: Color, val detail: String, val unanswered: Boolean)
-
-@Composable
-fun DayRecordScreen(title: String, rows: List<RecordRow>, onOpen: (Long) -> Unit, modifier: Modifier = Modifier) {
-    Page(modifier) {
-        Text(title, style = MaterialTheme.typography.headlineSmall)
-        if (rows.isEmpty()) Text("還沒有紀錄", color = Quiet)
-        rows.forEach { r ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickableRow(r.unanswered) { onOpen(r.id) }
-                    .padding(vertical = 10.dp, horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Box(Modifier.size(12.dp).clip(CircleShape).background(r.color))
-                Column(Modifier.weight(1f)) {
-                    Text(r.name, style = MaterialTheme.typography.titleMedium)
-                    Text(detailText(r.detail), style = MaterialTheme.typography.bodyMedium)
-                }
-                if (r.unanswered) ActionButton("補記", onClick = { onOpen(r.id) }, filled = false)
-            }
-        }
-    }
-}
-
-/** The detail line, with the parts not answered yet in grey. */
-@Composable
-private fun detailText(detail: String): AnnotatedString {
-    val normal = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
-    return buildAnnotatedString {
-        detail.split("・").forEachIndexed { i, part ->
-            if (i > 0) withStyle(SpanStyle(color = normal)) { append("・") }
-            withStyle(SpanStyle(color = if ("還沒" in part) Quiet else normal)) { append(part) }
-        }
-    }
-}
-
-/**
- * Recorded rows open the editor on tap; unanswered rows use their "補記" button.
- * Not clickable(), which would merge the name and the detail into one text.
- */
-private fun Modifier.clickableRow(unanswered: Boolean, onClick: () -> Unit): Modifier =
-    if (unanswered) {
-        this
-    } else {
-        this
-            .pointerInput(onClick) { detectTapGestures { onClick() } }
-            .semantics {
-                role = Role.Button
-                this.onClick { onClick(); true }
-            }
-    }
-
-@Composable
-fun UndoBar(onUndo: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.88f))
-            .padding(start = 16.dp, end = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text("跳過了", color = MaterialTheme.colorScheme.surface, modifier = Modifier.weight(1f))
-        TextButton(onClick = onUndo) { Text("復原", color = MaterialTheme.colorScheme.surface, fontWeight = FontWeight.Bold) }
-    }
-}
-
-enum class Tab(val label: String) { TIMER("計時"), DAY("一週"), SETTINGS("設定") }
-
-@Composable
-fun NavBar(current: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .border(0.5.dp, Quiet.copy(alpha = 0.25f))
-            .padding(vertical = 4.dp),
-    ) {
-        Tab.entries.forEach { t ->
-            val selected = t == current
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 56.dp)
-                    .clickable { onSelect(t) }
-                    .clearAndSetSemantics {
-                        text = AnnotatedString(t.label)
-                        this.selected = selected
-                        role = Role.Tab
-                        this.onClick { onSelect(t); true }
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    t.label,
-                    color = if (selected) MaterialTheme.colorScheme.primary else Quiet,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                )
-            }
-        }
-    }
-}
-
 /** Temporary entry for export and the lock-screen test, until the settings page exists. */
 @Composable
 fun SettingsTab(
@@ -464,9 +367,6 @@ fun GateQuestions(
 private fun YesNo(question: String, value: Boolean?, onPick: (Boolean) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(question, style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            LengthChip("有", value == true) { onPick(true) }
-            LengthChip("沒有", value == false) { onPick(false) }
-        }
+        ChoiceRow(listOf(true to "有", false to "沒有"), value, onPick, Modifier.width(200.dp))
     }
 }

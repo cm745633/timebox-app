@@ -1,0 +1,68 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 15000
+- tapOn: "被動娛樂"
+- tapOn: "開始 90 分鐘・被動娛樂"
+- extendedWaitUntil:
+    visible: "我停下來了"
+    timeout: 10000
+- tapOn: "我停下來了"
+- extendedWaitUntil:
+    visible: "記下來"
+    timeout: 10000
+# 作答頁按跳過，等復原消失
+- tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "復原"
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible: "復原"
+    timeout: 20000
+- tapOn: "一週"
+- extendedWaitUntil:
+    visible: "總覽"
+    timeout: 10000
+- tapOn: "今天"
+- extendedWaitUntil:
+    visible: "[0-9]{1,2}月[0-9]{1,2}日（.）"
+    timeout: 10000
+- assertVisible: ".*還沒回答.*"
+- assertVisible: "補記"
+- takeScreenshot: day_record_skipped_segment
+# 補記：沒點答案時按不了
+- tapOn: "補記"
+- extendedWaitUntil:
+    visible: "記下來"
+    timeout: 10000
+- assertVisible:
+    text: "記下來"
+    enabled: false
+- takeScreenshot: fill_in_editor_no_answer
+# 點了答案才能按
+- tapOn:
+    text: "✓"
+    index: 0
+- assertVisible:
+    text: "記下來"
+    enabled: true
+- takeScreenshot: fill_in_editor_answered
+- tapOn: "記下來"
+- extendedWaitUntil:
+    visible: "[0-9]{1,2}月[0-9]{1,2}日（.）"
+    timeout: 10000
+- assertNotVisible: "補記"
+- assertNotVisible: ".*還沒回答.*"
+- assertVisible: ".*輕鬆 ✓.*"
+- takeScreenshot: day_record_after_fill_in

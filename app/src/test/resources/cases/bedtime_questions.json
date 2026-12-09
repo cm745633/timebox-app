@@ -1,0 +1,268 @@
+{
+  "topic": "睡前三題：首頁那條和紀錄頁「填」什麼時候出現、記下來能不能按、存了之後各天的區間和今天",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "before_nine",
+      "description": "今天的日期 21:00 前一秒，首頁那條不出現，今天的紀錄頁沒有「填」",
+      "source": "計劃步驟 3 的細節「睡前三題」；「資料結構」換日（睡前那條在那一天的日期的 21:00 出現）",
+      "input": {
+        "days": [
+          {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-07T22:00:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-07T22:00:00+08:00"},
+          {"date": "2026-12-08", "start": "2026-12-07T22:00:00+08:00", "end": null}
+        ],
+        "now": "2026-12-08T20:59:59+08:00"
+      },
+      "expected": {
+        "todayDate": "2026-12-08",
+        "homeBarVisible": false,
+        "fillButton": {"2026-12-07": false, "2026-12-08": false}
+      }
+    },
+    {
+      "id": "at_nine_fill_today",
+      "description": "21:00 整首頁那條出現、今天的紀錄頁有「填」；只答一題就記下來，那一天在按的時刻結束、下一天開始",
+      "source": "計劃步驟 3 的細節「睡前三題」；「資料結構」換日例子 4；步驟 2「自動化測試」21:00 整的邊界",
+      "input": {
+        "days": [
+          {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-07T22:00:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-07T22:00:00+08:00"},
+          {"date": "2026-12-08", "start": "2026-12-07T22:00:00+08:00", "end": null}
+        ],
+        "now": "2026-12-08T21:00:00+08:00",
+        "target": "2026-12-08",
+        "answersOnPage": {"sleep": "yes", "meals": null, "tasks": null},
+        "saveAt": "2026-12-08T21:00:00+08:00"
+      },
+      "expected": {
+        "todayDate": "2026-12-08",
+        "homeBarVisible": true,
+        "fillButton": {"2026-12-08": true},
+        "canSave": true,
+        "afterSave": {
+          "days": [
+            {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-07T22:00:00+08:00", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-07T22:00:00+08:00"},
+            {"date": "2026-12-08", "start": "2026-12-07T22:00:00+08:00", "end": "2026-12-08T21:00:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": null, "tasks": null}, "filledAt": "2026-12-08T21:00:00+08:00"},
+            {"date": "2026-12-09", "start": "2026-12-08T21:00:00+08:00", "end": null}
+          ],
+          "todayDate": "2026-12-09",
+          "homeBarVisible": false
+        }
+      }
+    },
+    {
+      "id": "no_answer_cannot_save",
+      "description": "睡前三題一題都沒點時「記下來」按不了",
+      "source": "計劃步驟 3 的細節「睡前三題」（至少點一題才能按）",
+      "input": {
+        "days": [
+          {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-07T22:00:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-07T22:00:00+08:00"},
+          {"date": "2026-12-08", "start": "2026-12-07T22:00:00+08:00", "end": null}
+        ],
+        "now": "2026-12-08T21:30:00+08:00",
+        "target": "2026-12-08",
+        "answersOnPage": {"sleep": null, "meals": null, "tasks": null}
+      },
+      "expected": {
+        "todayDate": "2026-12-08",
+        "homeBarVisible": true,
+        "fillButton": {"2026-12-08": true},
+        "canSave": false
+      }
+    },
+    {
+      "id": "fill_today_backup_due",
+      "description": "填完今天的睡前三題，上次備份剛好滿 20 小時，要存一份備份",
+      "source": "計劃步驟 3 的細節「睡前三題」（照 2-2 的條件檢查要不要備份）；步驟 2 出題後主對話補的決定（每天自動備份 ≥ 20 小時）",
+      "input": {
+        "days": [
+          {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-07T22:00:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-07T22:00:00+08:00"},
+          {"date": "2026-12-08", "start": "2026-12-07T22:00:00+08:00", "end": null}
+        ],
+        "now": "2026-12-08T21:40:00+08:00",
+        "lastBackupAt": "2026-12-08T01:40:00+08:00",
+        "target": "2026-12-08",
+        "answersOnPage": {"sleep": "yes", "meals": "yes", "tasks": "yes"},
+        "saveAt": "2026-12-08T21:40:00+08:00"
+      },
+      "expected": {
+        "todayDate": "2026-12-08",
+        "homeBarVisible": true,
+        "canSave": true,
+        "afterSave": {
+          "days": [
+            {"date": "2026-12-08", "start": "2026-12-07T22:00:00+08:00", "end": "2026-12-08T21:40:00+08:00", "endedBy": "filled", "filledAt": "2026-12-08T21:40:00+08:00"},
+            {"date": "2026-12-09", "start": "2026-12-08T21:40:00+08:00", "end": null}
+          ],
+          "todayDate": "2026-12-09",
+          "homeBarVisible": false,
+          "backupCreated": true
+        }
+      }
+    },
+    {
+      "id": "fill_today_backup_not_due",
+      "description": "填完今天的睡前三題，上次備份未滿 20 小時，不存備份",
+      "source": "計劃步驟 3 的細節「睡前三題」；步驟 2 出題後主對話補的決定（每天自動備份 ≥ 20 小時）",
+      "input": {
+        "days": [
+          {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-07T22:00:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-07T22:00:00+08:00"},
+          {"date": "2026-12-08", "start": "2026-12-07T22:00:00+08:00", "end": null}
+        ],
+        "now": "2026-12-08T21:40:00+08:00",
+        "lastBackupAt": "2026-12-08T01:40:01+08:00",
+        "target": "2026-12-08",
+        "answersOnPage": {"sleep": "no", "meals": null, "tasks": null},
+        "saveAt": "2026-12-08T21:40:00+08:00"
+      },
+      "expected": {
+        "canSave": true,
+        "afterSave": {"todayDate": "2026-12-09", "backupCreated": false}
+      }
+    },
+    {
+      "id": "filled_late_evening_no_new_bar",
+      "description": "前一天 22:00 填完後，同一個晚上 23:00 首頁不會又出現那條，新的一天的「填」也不出現",
+      "source": "計劃「資料結構」換日例子 1；步驟 3 的細節「睡前三題」",
+      "input": {
+        "days": [
+          {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-07T22:00:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-07T22:00:00+08:00"},
+          {"date": "2026-12-08", "start": "2026-12-07T22:00:00+08:00", "end": null}
+        ],
+        "now": "2026-12-07T23:00:00+08:00"
+      },
+      "expected": {
+        "todayDate": "2026-12-08",
+        "homeBarVisible": false,
+        "fillButton": {"2026-12-07": false, "2026-12-08": false}
+      }
+    },
+    {
+      "id": "fill_in_ended_day",
+      "description": "補填已自動結束的天：那天的紀錄頁有「填」，存了之後區間不變、填的時刻是補填的時刻、今天不變",
+      "source": "計劃步驟 3 的細節「睡前三題」「那一天的紀錄頁的睡前三題」；「資料結構」換日例子 6",
+      "input": {
+        "days": [
+          {"date": "2026-12-06", "start": "2026-12-06T09:00:00+08:00", "end": "2026-12-07T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-07", "start": "2026-12-07T06:00:00+08:00", "end": "2026-12-08T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": null}
+        ],
+        "now": "2026-12-08T12:00:00+08:00",
+        "lastBackupAt": "2026-12-07T16:00:00+08:00",
+        "target": "2026-12-07",
+        "answersOnPage": {"sleep": "yes", "meals": "no", "tasks": "yes"},
+        "saveAt": "2026-12-08T12:00:00+08:00"
+      },
+      "expected": {
+        "todayDate": "2026-12-08",
+        "homeBarVisible": false,
+        "fillButton": {"2026-12-06": true, "2026-12-07": true, "2026-12-08": false},
+        "canSave": true,
+        "afterSave": {
+          "days": [
+            {"date": "2026-12-06", "start": "2026-12-06T09:00:00+08:00", "end": "2026-12-07T06:00:00+08:00", "bedtime": null},
+            {"date": "2026-12-07", "start": "2026-12-07T06:00:00+08:00", "end": "2026-12-08T06:00:00+08:00", "endedBy": "auto", "bedtime": {"sleep": "yes", "meals": "no", "tasks": "yes"}, "filledAt": "2026-12-08T12:00:00+08:00"},
+            {"date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": null}
+          ],
+          "todayDate": "2026-12-08",
+          "homeBarVisible": false,
+          "backupCreated": true
+        }
+      }
+    },
+    {
+      "id": "change_filled_answers",
+      "description": "改已填過的睡前三題：答案更新，填的時刻和天的區間不變，那天沒有「填」",
+      "source": "計劃步驟 3 的細節「那一天的紀錄頁的睡前三題」；「資料結構」換日（填完之後可以改答案，不撤回換日）",
+      "input": {
+        "days": [
+          {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-07T22:30:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-07T22:30:00+08:00"},
+          {"date": "2026-12-08", "start": "2026-12-07T22:30:00+08:00", "end": null}
+        ],
+        "now": "2026-12-08T10:00:00+08:00",
+        "lastBackupAt": "2026-12-08T08:00:00+08:00",
+        "target": "2026-12-07",
+        "answersOnPage": {"sleep": "yes", "meals": "no", "tasks": "yes"},
+        "saveAt": "2026-12-08T10:00:00+08:00"
+      },
+      "expected": {
+        "todayDate": "2026-12-08",
+        "fillButton": {"2026-12-07": false},
+        "canSave": true,
+        "afterSave": {
+          "days": [
+            {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-07T22:30:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": "no", "tasks": "yes"}, "filledAt": "2026-12-07T22:30:00+08:00"},
+            {"date": "2026-12-08", "start": "2026-12-07T22:30:00+08:00", "end": null}
+          ],
+          "todayDate": "2026-12-08",
+          "backupCreated": false
+        }
+      }
+    },
+    {
+      "id": "page_open_past_six",
+      "description": "睡前三題頁開著拖過 6:00 才按記下來：當成補填，那天仍在 6:00 結束，答案存到那天，今天是下一天",
+      "source": "計劃步驟 3 的細節「睡前三題」（按的時候那一天已經自動結束就當補填）；「資料結構」換日例子 3",
+      "input": {
+        "days": [
+          {"date": "2026-12-07", "start": "2026-12-07T08:00:00+08:00", "end": "2026-12-08T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": null}
+        ],
+        "now": "2026-12-09T05:50:00+08:00",
+        "lastBackupAt": "2026-12-08T10:00:00+08:00",
+        "target": "2026-12-08",
+        "answersOnPage": {"sleep": "yes", "meals": "yes", "tasks": "yes"},
+        "saveAt": "2026-12-09T06:05:00+08:00"
+      },
+      "expected": {
+        "todayDate": "2026-12-08",
+        "homeBarVisible": true,
+        "fillButton": {"2026-12-08": true},
+        "canSave": true,
+        "afterSave": {
+          "days": [
+            {"date": "2026-12-07", "start": "2026-12-07T08:00:00+08:00", "end": "2026-12-08T06:00:00+08:00", "bedtime": null},
+            {"date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": "2026-12-09T06:00:00+08:00", "endedBy": "auto", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-09T06:05:00+08:00"},
+            {"date": "2026-12-09", "start": "2026-12-09T06:00:00+08:00", "end": null}
+          ],
+          "todayDate": "2026-12-09",
+          "homeBarVisible": false,
+          "backupCreated": true
+        }
+      }
+    },
+    {
+      "id": "bar_just_before_auto_end",
+      "description": "沒填的那天到隔天 5:59:59 首頁那條還在",
+      "source": "計劃步驟 3 的細節「睡前三題」（填完或那一天結束就消失）；「資料結構」換日（隔天早上 6:00 自動結束）",
+      "input": {
+        "days": [
+          {"date": "2026-12-07", "start": "2026-12-07T08:00:00+08:00", "end": "2026-12-08T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": null}
+        ],
+        "now": "2026-12-09T05:59:59+08:00"
+      },
+      "expected": {
+        "todayDate": "2026-12-08",
+        "homeBarVisible": true,
+        "fillButton": {"2026-12-08": true}
+      }
+    },
+    {
+      "id": "bar_gone_at_auto_end",
+      "description": "隔天 6:00 整那天自動結束，首頁那條消失，那天的紀錄頁改成可以補填",
+      "source": "計劃步驟 3 的細節「睡前三題」；「資料結構」換日；步驟 2「自動化測試」6:00 整的邊界",
+      "input": {
+        "days": [
+          {"date": "2026-12-07", "start": "2026-12-07T08:00:00+08:00", "end": "2026-12-08T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": null}
+        ],
+        "now": "2026-12-09T06:00:00+08:00"
+      },
+      "expected": {
+        "todayDate": "2026-12-09",
+        "homeBarVisible": false,
+        "fillButton": {"2026-12-08": true, "2026-12-09": false}
+      }
+    }
+  ]
+}

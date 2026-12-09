@@ -1,0 +1,69 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 15000
+# 記下一段
+- tapOn: "被動娛樂"
+- tapOn: "開始 90 分鐘・被動娛樂"
+- extendedWaitUntil:
+    visible: "我停下來了"
+    timeout: 10000
+- tapOn: "我停下來了"
+- extendedWaitUntil:
+    visible: "記下來"
+    timeout: 10000
+- tapOn:
+    text: "✓"
+    index: 0
+- tapOn: "記下來"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+# 一週分頁預設是總覽
+- tapOn: "一週"
+- extendedWaitUntil:
+    visible: "總覽"
+    timeout: 10000
+- assertVisible: "詳細"
+- assertVisible: "今天"
+- assertVisible: "被動娛樂"
+- assertVisible:
+    text: "‹"
+    enabled: false
+- assertVisible:
+    text: "›"
+    enabled: false
+- takeScreenshot: week_overview_first_week
+# 切到詳細，看得到今天那張卡
+- tapOn: "詳細"
+- extendedWaitUntil:
+    visible: "[0-9]{1,2}/[0-9]{1,2} 今天"
+    timeout: 10000
+- assertVisible: "睡前三題還沒填"
+- assertVisible: ".*多 0 分.*"
+- takeScreenshot: week_detail_today_card
+# 點今天那張卡開那一天的紀錄頁
+- tapOn: "[0-9]{1,2}/[0-9]{1,2} 今天"
+- extendedWaitUntil:
+    visible: "[0-9]{1,2}月[0-9]{1,2}日（.）"
+    timeout: 10000
+- assertVisible: "被動娛樂"
+- takeScreenshot: day_record_opened_from_week_detail
+# 返回後仍是詳細
+- back
+- extendedWaitUntil:
+    visible: "[0-9]{1,2}/[0-9]{1,2} 今天"
+    timeout: 10000
+- assertVisible: "睡前三題還沒填"
+- takeScreenshot: week_detail_after_back

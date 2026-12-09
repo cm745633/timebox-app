@@ -15,7 +15,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -61,20 +67,23 @@ private fun Modifier.choice(label: String, selected: Boolean, onClick: () -> Uni
         this.onClick { onClick(); true }
     }
 
+/**
+ * One choice out of a few, as Material segmented buttons. Selection is
+ * reported as checked to accessibility (radio button role).
+ */
 @Composable
-fun LengthChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(if (selected) colors.primary else Color.Transparent)
-            .border(1.dp, if (selected) colors.primary else Quiet.copy(alpha = 0.5f), RoundedCornerShape(50))
-            .choice(label, selected, onClick)
-            .heightIn(min = 40.dp)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(label, color = if (selected) colors.onPrimary else colors.onSurface, fontSize = 16.sp)
+fun <T> ChoiceRow(options: List<Pair<T, String>>, selected: T?, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
+    SingleChoiceSegmentedButtonRow(modifier) {
+        options.forEachIndexed { i, (value, label) ->
+            SegmentedButton(
+                selected = value == selected,
+                onClick = { onSelect(value) },
+                shape = SegmentedButtonDefaults.itemShape(index = i, count = options.size),
+                icon = {},
+            ) {
+                Text(label, maxLines = 1)
+            }
+        }
     }
 }
 
@@ -134,18 +143,20 @@ fun ActionButton(text: String, onClick: () -> Unit, enabled: Boolean = true, fil
     }
 }
 
-/** A grey line that opens a settings page when tapped. */
+/** A grey line that opens a settings page or retries when tapped; the arrow shows it can be tapped. */
 @Composable
 fun HintLine(text: String, onClick: () -> Unit) {
-    Text(
-        text,
-        color = Quiet,
-        style = MaterialTheme.typography.bodyMedium,
+    Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
-            .padding(vertical = 6.dp),
-    )
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text, color = Quiet, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Quiet)
+    }
 }
 
 /**
@@ -153,7 +164,13 @@ fun HintLine(text: String, onClick: () -> Unit) {
  * tapping it focuses the field.
  */
 @Composable
-fun NoteField(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
+fun NoteField(
+    value: String,
+    onChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = "備註（可以不填）",
+    singleLine: Boolean = false,
+) {
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val colors = MaterialTheme.colorScheme
@@ -165,7 +182,8 @@ fun NoteField(value: String, onChange: (String) -> Unit, modifier: Modifier = Mo
     ) {
         BasicTextField(
             value = value,
-            onValueChange = onChange,
+            onValueChange = { onChange(if (singleLine) it.replace('\n', ' ') else it) },
+            singleLine = singleLine,
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
             cursorBrush = SolidColor(colors.primary),
             modifier = Modifier.fillMaxWidth().focusRequester(focus),
@@ -173,7 +191,7 @@ fun NoteField(value: String, onChange: (String) -> Unit, modifier: Modifier = Mo
         if (value.isEmpty()) {
             val currentKeyboard by rememberUpdatedState(keyboard)
             Text(
-                "備註（可以不填）",
+                placeholder,
                 color = Quiet,
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.pointerInput(Unit) {

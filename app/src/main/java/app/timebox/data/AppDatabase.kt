@@ -67,6 +67,16 @@ interface SessionDao {
 
     @Query("SELECT * FROM session WHERE id = :id")
     fun observe(id: Long): Flow<SessionEntity?>
+
+    /** All real sessions, in start order. */
+    @Query("SELECT * FROM session WHERE isTest = 0 ORDER BY startAt, id")
+    fun observeAllReal(): Flow<List<SessionEntity>>
+
+    @Query("SELECT * FROM session WHERE isTest = 0 ORDER BY startAt, id")
+    suspend fun allReal(): List<SessionEntity>
+
+    @Query("DELETE FROM session WHERE id = :id")
+    suspend fun delete(id: Long): Int
 }
 
 @Dao
@@ -76,6 +86,9 @@ interface DayDao {
 
     @Query("SELECT * FROM day ORDER BY startAt DESC LIMIT 1")
     fun observeLast(): Flow<DayEntity?>
+
+    @Query("SELECT * FROM day ORDER BY startAt")
+    fun observeAll(): Flow<List<DayEntity>>
 
     @Upsert
     suspend fun upsert(items: List<DayEntity>)

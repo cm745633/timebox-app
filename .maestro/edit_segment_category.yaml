@@ -1,0 +1,75 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 15000
+# 記下一段被動娛樂
+- tapOn: "被動娛樂"
+- tapOn: "開始 90 分鐘・被動娛樂"
+- extendedWaitUntil:
+    visible: "我停下來了"
+    timeout: 10000
+- tapOn: "我停下來了"
+- extendedWaitUntil:
+    visible: "記下來"
+    timeout: 10000
+- tapOn:
+    text: "✓"
+    index: 0
+- tapOn: "記下來"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+# 進今天的紀錄頁
+- tapOn: "一週"
+- extendedWaitUntil:
+    visible: "總覽"
+    timeout: 10000
+- tapOn: "今天"
+- extendedWaitUntil:
+    visible: "[0-9]{1,2}月[0-9]{1,2}日（.）"
+    timeout: 10000
+- takeScreenshot: day_record_before_category_edit
+# 點已記下的那一列，開改一段的畫面
+- tapOn: "被動娛樂"
+- extendedWaitUntil:
+    visible: "記下來"
+    timeout: 10000
+- takeScreenshot: edit_segment_opened
+# 打開分類欄（第 0 個「被動娛樂」可能是上方標題，分類欄用第 1 個；找元件的方式可改）
+- runFlow:
+    when:
+      notVisible: "興趣創作"
+    commands:
+      - tapOn:
+          text: "被動娛樂"
+          index: 1
+- tapOn: "興趣創作"
+- assertVisible:
+    text: "記下來"
+    enabled: true
+- tapOn: "記下來"
+# 回到那一天的紀錄頁，分類已換
+- extendedWaitUntil:
+    visible: "興趣創作"
+    timeout: 10000
+- assertNotVisible: "被動娛樂"
+- takeScreenshot: day_record_after_category_edit
+# 一週檢視跟著變
+- back
+- extendedWaitUntil:
+    visible: "總覽"
+    timeout: 10000
+- assertVisible: "興趣創作"
+- assertNotVisible: "被動娛樂"
+- takeScreenshot: week_overview_after_category_edit

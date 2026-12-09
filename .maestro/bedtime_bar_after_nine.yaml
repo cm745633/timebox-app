@@ -1,0 +1,60 @@
+# 需要模擬器時鐘：21:00 到 23:50 之間
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 15000
+# 首頁上方有睡前三題那一條
+- assertVisible: "睡前三題.*"
+- takeScreenshot: home_with_bedtime_bar
+# 今天的紀錄頁有「填」
+- tapOn: "一週"
+- extendedWaitUntil:
+    visible: "總覽"
+    timeout: 10000
+- tapOn: "今天"
+- extendedWaitUntil:
+    visible: "[0-9]{1,2}月[0-9]{1,2}日（.）"
+    timeout: 10000
+- assertVisible: "填"
+- takeScreenshot: day_record_fill_bedtime_visible
+- tapOn: "計時"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+# 點那一條進睡前三題頁
+- tapOn: "睡前三題.*"
+- extendedWaitUntil:
+    visible: "有在固定時間睡、睡得夠嗎？"
+    timeout: 10000
+- assertVisible: "三餐有吃嗎？"
+- assertVisible: "都照常嗎？"
+- assertVisible: "一行備註（可以不填）"
+- assertVisible:
+    text: "記下來"
+    enabled: false
+- takeScreenshot: bedtime_page_no_answer
+- tapOn:
+    text: "✓"
+    index: 0
+- assertVisible:
+    text: "記下來"
+    enabled: true
+- takeScreenshot: bedtime_page_one_answer
+- tapOn: "記下來"
+# 回首頁，那一條不見了
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- assertNotVisible: "睡前三題.*"
+- takeScreenshot: home_after_bedtime_saved

@@ -17,6 +17,7 @@ appId: app.timebox
     notVisible: "復原"
     timeout: 20000
 - tapOn: "一週"
+- tapOn: "今天"
 - assertVisible: "遊戲"
 - assertVisible: ".*還沒回答.*"
 - assertVisible: "補記"

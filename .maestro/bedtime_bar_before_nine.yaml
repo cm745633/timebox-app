@@ -1,0 +1,30 @@
+# 需要模擬器時鐘：06:05 到 20:50 之間
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 15000
+# 首頁沒有睡前三題那一條
+- assertNotVisible: "睡前三題.*"
+- takeScreenshot: home_without_bedtime_bar
+# 今天的紀錄頁沒有「填」
+- tapOn: "一週"
+- extendedWaitUntil:
+    visible: "總覽"
+    timeout: 10000
+- tapOn: "今天"
+- extendedWaitUntil:
+    visible: "[0-9]{1,2}月[0-9]{1,2}日（.）"
+    timeout: 10000
+- assertNotVisible: "填"
+- takeScreenshot: day_record_without_fill_bedtime

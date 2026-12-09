@@ -26,7 +26,9 @@ import app.timebox.logic.CategoryDefaults
 import app.timebox.logic.Mark
 import app.timebox.ui.AnswerScreen
 import app.timebox.ui.CategoryItem
-import app.timebox.ui.DayRecordScreen
+import app.timebox.ui.BedtimePage
+import app.timebox.ui.BedtimeRow
+import app.timebox.ui.DayRecordPage
 import app.timebox.ui.GateIntro
 import app.timebox.ui.GateQuestions
 import app.timebox.ui.GateWaiting
@@ -41,7 +43,37 @@ import app.timebox.ui.SettingsTab
 import app.timebox.ui.Tab
 import app.timebox.ui.TimeUpScreen
 import app.timebox.ui.TimingScreen
-import app.timebox.ui.UndoBar
+import app.timebox.ui.SegmentEditor
+import app.timebox.ui.WeekMode
+import app.timebox.ui.WeekScreen
+import app.timebox.ui.bedtimeStatus
+import app.timebox.data.AppDatabase
+import app.timebox.data.CategoryEntity
+import app.timebox.data.Repository
+import app.timebox.data.SessionEntity
+import app.timebox.log.EventLog
+import app.timebox.logic.BedtimeAnswers
+import app.timebox.logic.DayRules
+import app.timebox.logic.Segment
+import app.timebox.logic.SegmentDraft
+import app.timebox.logic.SegmentEdit
+import app.timebox.logic.WeekCategory
+import app.timebox.logic.WeekPage
+import app.timebox.logic.WeekSummary
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.test.core.app.ApplicationProvider
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import kotlinx.coroutines.runBlocking
+import java.io.File
+import java.time.LocalDate
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -91,16 +123,22 @@ class ScreensTest(private val dark: Boolean) {
 
     @Composable
     private fun WithNav(tab: Tab, undo: Boolean = false, content: @Composable () -> Unit) {
-        Column(Modifier.fillMaxSize()) {
-            Box(Modifier.weight(1f)) { content() }
-            if (undo) UndoBar(onUndo = {})
-            NavBar(tab, onSelect = {})
+        val snackbars = remember { SnackbarHostState() }
+        if (undo) {
+            LaunchedEffect(Unit) { snackbars.showSnackbar("跳過了", actionLabel = "復原", duration = SnackbarDuration.Indefinite) }
+        }
+        Scaffold(
+            snackbarHost = { SnackbarHost(snackbars) },
+            bottomBar = { NavBar(tab, onSelect = {}) },
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        ) { padding ->
+            Box(Modifier.padding(padding).fillMaxSize()) { content() }
         }
     }
 
     @Composable
-    private fun Home(choice: HomeChoice, hints: List<Hint> = emptyList(), customOpen: Boolean = false) {
-        HomeScreen(categories, choice, hints, {}, {}, {}, {}, customOpenAtStart = customOpen)
+    private fun Home(choice: HomeChoice, hints: List<Hint> = emptyList(), customOpen: Boolean = false, bedtime: Boolean = false) {
+        HomeScreen(categories, choice, hints, {}, {}, {}, {}, customOpenAtStart = customOpen, onBedtime = if (bedtime) ({}) else null)
     }
 
     @Test
@@ -142,7 +180,15 @@ class ScreensTest(private val dark: Boolean) {
             }
         }
         compose.onNodeWithText("自訂").assertIsSelected()
+        compose.onNodeWithText("跳過了").assertIsDisplayed()
         compose.onNodeWithText("復原").assertIsDisplayed()
+    }
+
+    @Test
+    fun homeBedtimeBar() {
+        show("home_bedtime_bar") { WithNav(Tab.TIMER) { Home(HomeChoice.initial(90), bedtime = true) } }
+        compose.onNodeWithText("睡前三題").assertIsDisplayed()
+        compose.onNodeWithText("多久（分鐘）").assertIsDisplayed()
     }
 
     @Test
@@ -200,31 +246,203 @@ class ScreensTest(private val dark: Boolean) {
         compose.onNodeWithText("記下來").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Disabled))
     }
 
-    @Test
-    fun dayRecord() {
-        show("day_record") {
-            WithNav(Tab.DAY) {
-                DayRecordScreen(
-                    "12月9日（三）",
-                    listOf(
-                        RecordRow(1, "基本生活", Color(CategoryDefaults.PALETTE[2]), "09:30–10:15・45 分・輕鬆 ✓・小事 ✓", false),
-                        RecordRow(2, "被動娛樂", Color(CategoryDefaults.PALETTE[0]), "14:00–15:35・1 小時 35 分（多 5 分）・輕鬆 ×・小事 還沒答", false),
-                        RecordRow(3, "遊戲", Color(CategoryDefaults.PALETTE[3]), "20:00–21:00・1 小時・還沒回答", true),
+    /** A week of sample records, written to an in-memory database and read back. */
+    private class Sample(val rules: DayRules, val categories: List<CategoryEntity>, val days: List<app.timebox.logic.Day>, val sessions: List<SessionEntity>) {
+        val segments = sessions.map { Segment(it.id, it.toSession(), it.isTest) }
+        fun page(now: Long): WeekPage = WeekSummary.page(
+            rules,
+            days,
+            categories.map { WeekCategory(it.id, it.name, it.color, it.position) },
+            segments,
+            now,
+            0,
+        )
+        val colors = categories.associate { it.id to Color(it.color) }
+        val names = categories.associate { it.id to it.name }
+    }
+
+    private val zone = ZoneId.of("Asia/Taipei")
+    private fun t(day: Int, h: Int, m: Int) = LocalDateTime.of(2026, 12, day, h, m).atZone(zone).toInstant().toEpochMilli()
+    private val sampleNow get() = t(9, 15, 0)
+
+    private fun sample(): Sample = runBlocking {
+        val db = AppDatabase.open(ApplicationProvider.getApplicationContext(), name = null)
+        try {
+            val repo = Repository(db, EventLog(File.createTempFile("log", ".jsonl")), { zone })
+            repo.initialize(t(3, 9, 0))
+            val cats = db.categories().all()
+            suspend fun add(name: String, day: Int, h: Int, m: Int, length: Int, used: Int?, q1: Mark?, q2: Mark?) {
+                val start = t(day, h, m)
+                val scheduled = start + length * 60_000L
+                db.sessions().insert(
+                    SessionEntity(
+                        categoryId = cats.first { it.name == name }.id,
+                        lengthMinutes = length,
+                        startAt = start,
+                        scheduledAt = scheduled,
+                        status = if (used != null) "recorded" else "skipped",
+                        endAt = used?.let { start + it * 60_000L },
+                        endMethod = if (used != null) "answer" else "skip",
+                        q1 = q1?.code,
+                        q2 = q2?.code,
+                        skippedAt = if (used == null) scheduled + 60_000L else null,
                     ),
-                    {},
                 )
             }
+            add("基本生活", 3, 9, 30, 30, 30, Mark.YES, Mark.YES)
+            add("被動娛樂", 3, 14, 0, 90, 100, Mark.NO, Mark.YES)
+            add("興趣創作", 3, 20, 0, 60, 55, Mark.YES, null)
+            repo.saveBedtime(LocalDate.of(2026, 12, 3), BedtimeAnswers(Mark.YES, Mark.YES, Mark.YES), t(3, 22, 30))
+            add("遊戲", 4, 10, 0, 120, 120, Mark.YES, Mark.NO)
+            add("被動娛樂", 4, 15, 0, 60, null, null, null)
+            repo.saveBedtime(LocalDate.of(2026, 12, 4), BedtimeAnswers(Mark.NO, Mark.YES, null), t(4, 23, 0))
+            add("基本生活", 6, 11, 0, 30, 40, Mark.YES, Mark.YES)
+            add("興趣創作", 6, 13, 0, 90, 90, Mark.YES, Mark.YES)
+            add("被動娛樂", 7, 21, 0, 60, 75, Mark.NO, Mark.NO)
+            add("遊戲", 8, 19, 0, 90, null, null, null)
+            add("基本生活", 8, 12, 0, 30, 30, Mark.YES, Mark.YES)
+            repo.saveBedtime(LocalDate.of(2026, 12, 8), BedtimeAnswers(Mark.YES, Mark.NO, Mark.YES), t(8, 23, 30))
+            add("基本生活", 9, 9, 30, 30, 35, Mark.YES, Mark.YES)
+            add("被動娛樂", 9, 13, 0, 60, 62, Mark.YES, null)
+            repo.days(sampleNow)
+            Sample(DayRules(zone), cats, db.days().all().map { it.toDay() }, db.sessions().allReal())
+        } finally {
+            db.close()
         }
-        compose.onNodeWithText("遊戲").assertIsDisplayed()
-        compose.onNodeWithText("補記").assertIsDisplayed()
     }
 
     @Test
-    fun editor() {
-        show("record_editor") {
-            AnswerScreen("遊戲", at(20, 0), at(21, 0), at(22, 0), null, null, "", { _, _ -> }, {}, {}, null)
+    fun weekOverview() {
+        val s = sample()
+        val page = s.page(sampleNow)
+        show("week_overview") {
+            WithNav(Tab.WEEK) { WeekScreen(page, s.colors, s.names, WeekMode.OVERVIEW, {}, {}, {}, {}) }
         }
-        compose.onNodeWithText("20:00–21:00　1 小時").assertIsDisplayed()
+        compose.onNodeWithText("今天").assertIsDisplayed()
+        compose.onNodeWithText("‹").assertIsNotEnabled()
+        compose.onNodeWithText("›").assertIsNotEnabled()
+        compose.onNodeWithText("總覽").assertIsSelected()
+    }
+
+    @Test
+    fun weekDetail() {
+        val s = sample()
+        val page = s.page(sampleNow)
+        show("week_detail") {
+            WithNav(Tab.WEEK) { WeekScreen(page, s.colors, s.names, WeekMode.DETAIL, {}, {}, {}, {}) }
+        }
+        compose.onNodeWithText("12/9 今天").assertIsDisplayed()
+        compose.onAllNodesWithText("睡前三題還沒填")[0].assertIsDisplayed()
+    }
+
+    private fun recordRows(s: Sample, date: LocalDate): List<RecordRow> {
+        val days = s.rules.advance(s.days, sampleNow)
+        val day = days.first { it.date == date }
+        return WeekSummary.sessionsOf(s.rules, days, day, s.segments).map { seg ->
+            val c = s.categories.first { it.id == seg.session.categoryId }
+            RecordRow(
+                seg.id,
+                c.name,
+                Color(c.color),
+                app.timebox.ui.RecordText.detail(seg.session, zone),
+                seg.session.status == app.timebox.logic.SessionStatus.SKIPPED,
+            )
+        }
+    }
+
+    @Test
+    fun dayRecordFilled() {
+        val s = sample()
+        val date = LocalDate.of(2026, 12, 4)
+        val day = s.days.first { it.date == date }
+        show("day_record_filled") {
+            WithNav(Tab.WEEK) {
+                DayRecordPage(
+                    app.timebox.ui.Format.date(date),
+                    recordRows(s, date),
+                    BedtimeRow(bedtimeStatus(day.bedtime, day.filled), canFill = false, canChange = true),
+                    {}, {}, {},
+                )
+            }
+        }
+        compose.onNodeWithText("補記").assertIsDisplayed()
+        compose.onNodeWithText("睡眠 ×　三餐 ✓　該做的事 還沒答").assertIsDisplayed()
+    }
+
+    @Test
+    fun dayRecordToday() {
+        val s = sample()
+        val date = LocalDate.of(2026, 12, 9)
+        show("day_record_today") {
+            WithNav(Tab.WEEK) {
+                DayRecordPage(
+                    app.timebox.ui.Format.date(date),
+                    recordRows(s, date),
+                    BedtimeRow(bedtimeStatus(null, false), canFill = true, canChange = false),
+                    {}, {}, {},
+                )
+            }
+        }
+        compose.onNodeWithText("12月9日（三）").assertIsDisplayed()
+        compose.onNodeWithText("還沒填").assertIsDisplayed()
+        compose.onNodeWithText("填").assertIsDisplayed()
+    }
+
+    private val editorChoices get() = categories
+
+    @Test
+    fun segmentEditor() {
+        val draft = SegmentDraft(1, t(9, 13, 0), t(9, 14, 2), Mark.YES, null, "")
+        show("segment_editor") {
+            SegmentEditor(editorChoices, draft, SegmentEdit.hint(draft, sampleNow, t(3, 9, 0)), true, zone, {}, {}, {}, {})
+        }
+        compose.onNodeWithText("13:00").assertIsDisplayed()
+        compose.onNodeWithText("14:02").assertIsDisplayed()
+        compose.onNodeWithText("記下來").assertIsEnabled()
+        compose.onNodeWithText("興趣創作").assertIsDisplayed()
+    }
+
+    @Test
+    fun segmentEditorEndBeforeStart() {
+        val draft = SegmentDraft(1, t(9, 13, 0), t(9, 0, 0), Mark.YES, null, "")
+        val hint = SegmentEdit.hint(draft, sampleNow, t(3, 9, 0))
+        show("segment_editor_end_before_start") {
+            SegmentEditor(editorChoices, draft, hint, SegmentEdit.canSave(draft, sampleNow, t(3, 9, 0)), zone, {}, {}, {}, {})
+        }
+        compose.onNodeWithText("開始要早於結束").assertIsDisplayed()
+        compose.onNodeWithText("記下來").assertIsNotEnabled()
+    }
+
+    @OptIn(ExperimentalRoborazziApi::class)
+    @Test
+    fun deleteDialog() {
+        val draft = SegmentDraft(1, t(9, 13, 0), t(9, 14, 2), Mark.YES, null, "")
+        compose.setContent {
+            TimeboxTheme(darkTheme = dark) {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    SegmentEditor(editorChoices, draft, null, true, zone, {}, {}, {}, {}, dialogOpen = true)
+                }
+            }
+        }
+        compose.onNodeWithText("刪除這一段？").assertIsDisplayed()
+        compose.onNodeWithText("取消").assertIsDisplayed()
+        compose.waitForIdle()
+        captureScreenRoboImage("$SHOTS/delete_dialog_$mode.png")
+    }
+
+    @Test
+    fun bedtimeEmpty() {
+        show("bedtime_page") { BedtimePage(LocalDate.of(2026, 12, 9), BedtimeAnswers(), {}, {}, {}) }
+        compose.onNodeWithText("一行備註（可以不填）").assertIsDisplayed()
+        compose.onNodeWithText("記下來").assertIsNotEnabled()
+    }
+
+    @Test
+    fun bedtimeAnswered() {
+        show("bedtime_page_answered") {
+            BedtimePage(LocalDate.of(2026, 12, 9), BedtimeAnswers(Mark.YES, null, Mark.NO, "abc"), {}, {}, {})
+        }
+        compose.onNodeWithText("記下來").assertIsEnabled()
     }
 
     @Test

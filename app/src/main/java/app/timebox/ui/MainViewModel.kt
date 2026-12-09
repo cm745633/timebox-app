@@ -6,7 +6,8 @@ import androidx.lifecycle.viewModelScope
 import app.timebox.alarm.DeviceInfo
 import app.timebox.data.GateStage
 import app.timebox.data.SessionEntity
-import app.timebox.logic.Day
+import app.timebox.logic.BedtimeAnswers
+import app.timebox.logic.SegmentDraft
 import app.timebox.logic.Mark
 import app.timebox.logic.Question
 import app.timebox.logic.ReminderTrigger
@@ -29,6 +30,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.ZoneId
 
 /** What the screens show and what they can do. All changes go through the repository. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -47,9 +50,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val active = dao.observeActive().map { Loaded(it) }.state(null)
     val activeTest = dao.observeActiveTest().map { Loaded(it) }.state(null)
 
-    private val _today = MutableStateFlow<Day?>(null)
-    val today: StateFlow<Day?> = _today
-    val todaySessions = _today.filterNotNull().flatMapLatest { dao.observeBetween(it.start, it.end) }.state(emptyList())
+    /** Stored days; screens advance them to the current time. */
+    val days = app.db.days().observeAll().map { list -> list.map { it.toDay() } }.state(emptyList())
+
+    /** Every session that is not the first-day test. */
+    val sessions = dao.observeAllReal().state(emptyList())
 
     /** Length and selected category on the home screen; lives as long as the process. */
     val home = MutableStateFlow(HomeChoice.initial(90))
@@ -58,17 +63,58 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val undo = MutableStateFlow<Long?>(null)
     private var undoJob: Job? = null
 
-    /** Kept here so it survives the editor and the session screens replacing the tabs. */
-    val tab = MutableStateFlow(Tab.TIMER)
+    /** Kept here so it survives the session screens replacing the tabs. */
+    val nav = MutableStateFlow(Navigation())
 
     fun selectTab(t: Tab) {
-        if (t != tab.value) home.value = home.value.left()
-        tab.value = t
+        if (t != nav.value.tab) home.value = home.value.left()
+        nav.value = nav.value.select(t)
         app.events.log("tab", "tab" to t.name)
     }
 
-    /** The record open in the editor on the day record page. */
-    val editing = MutableStateFlow<Long?>(null)
+    fun weekMode(m: WeekMode) {
+        nav.value = nav.value.mode(m)
+        app.events.log("week_mode", "mode" to m.name)
+    }
+
+    fun weekOlder() {
+        nav.value = nav.value.older()
+        app.events.log("week_page", "back" to nav.value.pagesBack)
+    }
+
+    fun weekNewer() {
+        nav.value = nav.value.newer()
+        app.events.log("week_page", "back" to nav.value.pagesBack)
+    }
+
+    fun openRecord(date: LocalDate) {
+        nav.value = nav.value.openRecord(date)
+        app.events.log("record_open", "date" to date.toString())
+    }
+
+    fun closeRecord() {
+        nav.value = nav.value.closeRecord()
+    }
+
+    fun openBedtime(date: LocalDate) {
+        nav.value = nav.value.openBedtime(date)
+        app.events.log("bedtime_open", "date" to date.toString(), "tab" to nav.value.tab.name)
+    }
+
+    fun closeBedtime() {
+        nav.value = nav.value.closeBedtime()
+    }
+
+    /** "記下來" on the bedtime page: saves, goes back, and makes the daily backup if it is due. */
+    fun saveBedtime(date: LocalDate, answers: BedtimeAnswers) {
+        nav.value = nav.value.closeBedtime()
+        act("bedtime_save") {
+            repo.saveBedtime(date, answers, now())
+            app.scope.launch { Backup.runIfDue(app) }
+        }
+    }
+
+    fun zone(): ZoneId = repo.dayRules().zone
 
     data class Device(val notifications: Boolean, val fullScreen: Boolean, val volumeZero: Boolean)
 
@@ -118,7 +164,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         )
         act("resume") {
             repo.initialize(now())
-            _today.value = repo.today(now())
         }
         act("reminder_check") { app.checkReminders(ReminderTrigger.APP_OPENED) }
         // Runs on the app scope, so leaving the screen does not cut a backup short.
@@ -168,7 +213,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         home.value = choice.left()
         act("start") {
             clearUndo()
-            tab.value = Tab.TIMER
+            nav.value = nav.value.select(Tab.TIMER)
             repo.start(categoryId, choice.length.minutes, now())
         }
     }
@@ -231,17 +276,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun openEditor(id: Long) {
-        editing.value = id
+        nav.value = nav.value.openEditor(id)
         app.events.log("editor_open", "session" to id)
     }
 
     fun closeEditor() {
-        editing.value = null
+        nav.value = nav.value.closeEditor()
     }
 
-    fun saveEdit(id: Long, q1: Mark?, q2: Mark?, note: String?) {
-        editing.value = null
-        act("edit") { repo.editRecord(id, q1, q2, note) }
+    /** "記下來" in the segment editor; back to the record page once it is saved. */
+    fun saveSegment(id: Long, draft: SegmentDraft) = act("segment_save") {
+        if (repo.saveSegment(id, draft, now()) != null && nav.value.editing == id) {
+            nav.value = nav.value.closeEditor()
+        }
+    }
+
+    fun deleteSegment(id: Long) {
+        nav.value = nav.value.closeEditor()
+        act("segment_delete") { repo.deleteSegment(id) }
     }
 
     fun observe(id: Long) = dao.observe(id)

@@ -1,0 +1,29 @@
+# 需要模擬器時鐘：06:05 到 20:50 之間
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 15000
+- tapOn: "一週"
+- extendedWaitUntil:
+    visible: "總覽"
+    timeout: 10000
+- tapOn: "今天"
+- extendedWaitUntil:
+    visible: "[0-9]{1,2}月[0-9]{1,2}日（.）"
+    timeout: 10000
+# 21:00 前「睡前三題」那一列照樣出現、寫「還沒填」，沒有「填」
+- assertVisible: "睡前三題.*"
+- assertVisible: ".*還沒填.*"
+- assertNotVisible: "填"
+- takeScreenshot: day_record_bedtime_row_not_filled

@@ -1,0 +1,50 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 15000
+# 全新安裝，今天就是第一天；這 7 天裡今天以外的 6 個日期都在第一天之前
+- tapOn: "一週"
+- extendedWaitUntil:
+    visible: "總覽"
+    timeout: 10000
+# 總覽：點第一天之前的空白日期那一欄，不開紀錄頁
+- tapOn:
+    text: "[一二三四五六日]"
+    index: 0
+- waitForAnimationToEnd
+- assertNotVisible: "[0-9]{1,2}月[0-9]{1,2}日（.）"
+- assertVisible: "今天"
+- takeScreenshot: week_overview_blank_column_tapped
+# 詳細：點第一天之前的空白日期那張卡，不開紀錄頁
+- tapOn: "詳細"
+- extendedWaitUntil:
+    visible: "[0-9]{1,2}/[0-9]{1,2} 今天"
+    timeout: 10000
+- tapOn:
+    text: "[0-9]{1,2}/[0-9]{1,2} [一二三四五六日]"
+    index: 0
+- waitForAnimationToEnd
+- assertNotVisible: "[0-9]{1,2}月[0-9]{1,2}日（.）"
+- assertVisible: "[0-9]{1,2}/[0-9]{1,2} 今天"
+- takeScreenshot: week_detail_blank_card_tapped
+# 換到計時分頁再回一週，仍是詳細
+- tapOn: "計時"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- tapOn: "一週"
+- extendedWaitUntil:
+    visible: "[0-9]{1,2}/[0-9]{1,2} 今天"
+    timeout: 10000
+- takeScreenshot: week_detail_kept_after_tab_switch

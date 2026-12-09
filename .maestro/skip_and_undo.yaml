@@ -58,6 +58,7 @@ appId: app.timebox
 - assertNotVisible: "我做完的感覺是輕鬆？"
 # 進當天的紀錄頁（入口找法屬技術細節，照實際介面調整）
 - tapOn: "一週"
+- tapOn: "今天"
 - waitForAnimationToEnd
 - assertNotVisible: "多久（分鐘）"
 - assertVisible: "被動娛樂"

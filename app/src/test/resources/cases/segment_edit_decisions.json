@@ -1,0 +1,259 @@
+{
+  "topic": "改一段（審查後補的題）：灰字的順序、沒答題又有時間錯誤、時間選擇器的秒數、分類選項的順序、答案不能清掉、改到別天後回哪裡和兩天重算",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "hint_order_two_conditions",
+      "description": "兩個時間條件同時不成立時只顯示一行，順序是「開始要早於結束」「結束不能晚於現在」「不能早於開始使用的那天」；三種兩兩組合都走一次，最後改回合法就能存",
+      "source": "計劃步驟 3「步驟 3 出題時列出的」第 7 條（只顯示一行、固定順序）；步驟 3 的細節「改一段」",
+      "input": {
+        "categories": [
+          {"name": "被動娛樂", "color": "#257de0", "order": 1, "onHome": true},
+          {"name": "興趣創作", "color": "#f47230", "order": 2, "onHome": true},
+          {"name": "基本生活", "color": "#00b894", "order": 3, "onHome": true},
+          {"name": "遊戲", "color": "#f2a600", "order": 4, "onHome": true}
+        ],
+        "days": [
+          {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-07T22:30:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-07T22:30:00+08:00"},
+          {"date": "2026-12-08", "start": "2026-12-07T22:30:00+08:00", "end": "2026-12-09T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-09", "start": "2026-12-09T06:00:00+08:00", "end": null}
+        ],
+        "now": "2026-12-09T15:00:00+08:00",
+        "segment": {"category": "基本生活", "start": "2026-12-07T10:00:00+08:00", "scheduled": "2026-12-07T10:20:00+08:00", "end": "2026-12-07T10:30:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes"},
+        "steps": [
+          {"field": "start", "value": "2026-12-07T08:00:00+08:00"},
+          {"field": "end", "value": "2026-12-09T15:30:00+08:00"},
+          {"field": "start", "value": "2026-12-09T16:00:00+08:00"},
+          {"field": "end", "value": "2026-12-07T07:00:00+08:00"},
+          {"field": "start", "value": "2026-12-07T08:00:00+08:00"},
+          {"field": "end", "value": "2026-12-07T10:30:00+08:00"},
+          {"field": "start", "value": "2026-12-07T09:00:00+08:00"}
+        ]
+      },
+      "expected": {
+        "dateBefore": "2026-12-07",
+        "states": [
+          {"canSave": true, "hint": null},
+          {"canSave": false, "hint": "不能早於開始使用的那天"},
+          {"canSave": false, "hint": "結束不能晚於現在"},
+          {"canSave": false, "hint": "開始要早於結束"},
+          {"canSave": false, "hint": "開始要早於結束"},
+          {"canSave": false, "hint": "開始要早於結束"},
+          {"canSave": false, "hint": "不能早於開始使用的那天"},
+          {"canSave": true, "hint": null}
+        ],
+        "afterSave": {"date": "2026-12-07", "category": "基本生活", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-07T10:30:00+08:00", "status": "recorded", "overtimeMinutes": 10}
+      }
+    },
+    {
+      "id": "no_answer_with_time_error",
+      "description": "已跳過、還沒答題的段：只是沒答題時沒有灰字；沒答題又有時間錯誤時照樣顯示時間那一行；答了一題後時間錯誤仍擋住；時間改回合法才能存",
+      "source": "計劃步驟 3「步驟 3 出題時列出的」第 7 條後半（沒答題不出灰字；沒答題又有時間錯誤時照樣顯示時間的那行）；步驟 3 的細節「改一段」（已跳過的段要先答至少一題）",
+      "input": {
+        "categories": [
+          {"name": "被動娛樂", "color": "#257de0", "order": 1, "onHome": true},
+          {"name": "興趣創作", "color": "#f47230", "order": 2, "onHome": true},
+          {"name": "基本生活", "color": "#00b894", "order": 3, "onHome": true},
+          {"name": "遊戲", "color": "#f2a600", "order": 4, "onHome": true}
+        ],
+        "days": [
+          {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-07T22:30:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-07T22:30:00+08:00"},
+          {"date": "2026-12-08", "start": "2026-12-07T22:30:00+08:00", "end": "2026-12-09T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-09", "start": "2026-12-09T06:00:00+08:00", "end": null}
+        ],
+        "now": "2026-12-09T15:00:00+08:00",
+        "segment": {"category": "遊戲", "start": "2026-12-09T12:00:00+08:00", "scheduled": "2026-12-09T13:00:00+08:00", "end": "2026-12-09T13:05:00+08:00", "status": "skipped", "endMethod": "skip"},
+        "steps": [
+          {"field": "end", "value": "2026-12-09T11:00:00+08:00"},
+          {"field": "end", "value": "2026-12-09T15:10:00+08:00"},
+          {"field": "relaxed", "value": "yes"},
+          {"field": "end", "value": "2026-12-09T13:05:00+08:00"}
+        ]
+      },
+      "expected": {
+        "dateBefore": "2026-12-09",
+        "states": [
+          {"canSave": false, "hint": null},
+          {"canSave": false, "hint": "開始要早於結束"},
+          {"canSave": false, "hint": "結束不能晚於現在"},
+          {"canSave": false, "hint": "結束不能晚於現在"},
+          {"canSave": true, "hint": null}
+        ],
+        "afterSave": {"date": "2026-12-09", "category": "遊戲", "start": "2026-12-09T12:00:00+08:00", "end": "2026-12-09T13:05:00+08:00", "status": "recorded", "overtimeMinutes": 5}
+      }
+    },
+    {
+      "id": "picker_ok_same_minute_start",
+      "description": "開始帶秒數，在時間選擇器選同一分按確定，開始變成那一分整；結束的選擇器按取消，結束保留原本的秒數；排定的提醒時間不變，多用分鐘照原本的排定時間算",
+      "source": "計劃步驟 3「步驟 3 出題時列出的」第 9 條（按確定秒歸零，即使選的是同一分；按取消或沒動的欄位保留原值）；步驟 3 的細節「改一段」（排定的提醒時間不能改）",
+      "input": {
+        "categories": [
+          {"name": "被動娛樂", "color": "#257de0", "order": 1, "onHome": true},
+          {"name": "興趣創作", "color": "#f47230", "order": 2, "onHome": true},
+          {"name": "基本生活", "color": "#00b894", "order": 3, "onHome": true},
+          {"name": "遊戲", "color": "#f2a600", "order": 4, "onHome": true}
+        ],
+        "days": [
+          {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-07T22:30:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-07T22:30:00+08:00"},
+          {"date": "2026-12-08", "start": "2026-12-07T22:30:00+08:00", "end": "2026-12-09T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-09", "start": "2026-12-09T06:00:00+08:00", "end": null}
+        ],
+        "now": "2026-12-09T15:00:00+08:00",
+        "segment": {"category": "被動娛樂", "start": "2026-12-09T10:00:25+08:00", "scheduled": "2026-12-09T11:30:25+08:00", "end": "2026-12-09T11:40:50+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes"},
+        "steps": [
+          {"field": "start", "picker": "ok", "value": "2026-12-09T10:00:00+08:00"},
+          {"field": "end", "picker": "cancel"}
+        ]
+      },
+      "expected": {
+        "dateBefore": "2026-12-09",
+        "states": [
+          {"canSave": true, "hint": null},
+          {"canSave": true, "hint": null},
+          {"canSave": true, "hint": null}
+        ],
+        "afterSave": {"date": "2026-12-09", "category": "被動娛樂", "start": "2026-12-09T10:00:00+08:00", "end": "2026-12-09T11:40:50+08:00", "scheduled": "2026-12-09T11:30:25+08:00", "status": "recorded", "overtimeMinutes": 10}
+      }
+    },
+    {
+      "id": "picker_ok_same_minute_end",
+      "description": "結束帶秒數，在時間選擇器選同一分按確定，結束變成那一分整，多用分鐘跟著少 1；開始的選擇器按取消，開始保留原本的秒數",
+      "source": "計劃步驟 3「步驟 3 出題時列出的」第 9 條；「一週檢視」多用分鐘（結束減排定的提醒時間，捨去到分）",
+      "input": {
+        "categories": [
+          {"name": "被動娛樂", "color": "#257de0", "order": 1, "onHome": true},
+          {"name": "興趣創作", "color": "#f47230", "order": 2, "onHome": true},
+          {"name": "基本生活", "color": "#00b894", "order": 3, "onHome": true},
+          {"name": "遊戲", "color": "#f2a600", "order": 4, "onHome": true}
+        ],
+        "days": [
+          {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-07T22:30:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-07T22:30:00+08:00"},
+          {"date": "2026-12-08", "start": "2026-12-07T22:30:00+08:00", "end": "2026-12-09T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-09", "start": "2026-12-09T06:00:00+08:00", "end": null}
+        ],
+        "now": "2026-12-09T15:00:00+08:00",
+        "segment": {"category": "被動娛樂", "start": "2026-12-09T10:00:25+08:00", "scheduled": "2026-12-09T11:30:25+08:00", "end": "2026-12-09T11:40:50+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes"},
+        "steps": [
+          {"field": "start", "picker": "cancel"},
+          {"field": "end", "picker": "ok", "value": "2026-12-09T11:40:00+08:00"}
+        ]
+      },
+      "expected": {
+        "dateBefore": "2026-12-09",
+        "states": [
+          {"canSave": true, "hint": null},
+          {"canSave": true, "hint": null},
+          {"canSave": true, "hint": null}
+        ],
+        "afterSave": {"date": "2026-12-09", "category": "被動娛樂", "start": "2026-12-09T10:00:25+08:00", "end": "2026-12-09T11:40:00+08:00", "scheduled": "2026-12-09T11:30:25+08:00", "status": "recorded", "overtimeMinutes": 9}
+      }
+    },
+    {
+      "id": "category_choices_order",
+      "description": "分類選項的順序：首頁上的分類照首頁順序，那一段原本的分類不在首頁時接在最後（不是照它的排序值插在中間）",
+      "source": "計劃步驟 3「步驟 3 出題時列出的」第 8 條；步驟 3 的細節「改一段」（分類從首頁上的分類挑，原本的分類不在首頁時也列出來）",
+      "input": {
+        "categories": [
+          {"name": "被動娛樂", "color": "#257de0", "order": 1, "onHome": true},
+          {"name": "興趣創作", "color": "#f47230", "order": 2, "onHome": false},
+          {"name": "基本生活", "color": "#00b894", "order": 3, "onHome": true},
+          {"name": "遊戲", "color": "#f2a600", "order": 4, "onHome": true}
+        ],
+        "days": [
+          {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-07T22:30:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-07T22:30:00+08:00"},
+          {"date": "2026-12-08", "start": "2026-12-07T22:30:00+08:00", "end": "2026-12-09T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-09", "start": "2026-12-09T06:00:00+08:00", "end": null}
+        ],
+        "now": "2026-12-09T15:00:00+08:00",
+        "segment": {"category": "興趣創作", "start": "2026-12-09T13:00:00+08:00", "scheduled": "2026-12-09T14:00:00+08:00", "end": "2026-12-09T14:10:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes"},
+        "steps": []
+      },
+      "expected": {
+        "dateBefore": "2026-12-09",
+        "categoryChoicesOrdered": ["被動娛樂", "基本生活", "遊戲", "興趣創作"],
+        "states": [{"canSave": true, "hint": null}],
+        "afterSave": null
+      }
+    },
+    {
+      "id": "answers_cannot_be_cleared",
+      "description": "已記下的段，再點已選的答案不會變回沒答；改成另一個答案可以；存後狀態仍是已記下，沒答的那題維持沒答",
+      "source": "計劃步驟 3「步驟 3 出題時列出的」第 11 條（點答案只會設成 ✓ 或 ×，已記下的段至少留一個答案，狀態不會變回去）",
+      "input": {
+        "categories": [
+          {"name": "被動娛樂", "color": "#257de0", "order": 1, "onHome": true},
+          {"name": "興趣創作", "color": "#f47230", "order": 2, "onHome": true},
+          {"name": "基本生活", "color": "#00b894", "order": 3, "onHome": true},
+          {"name": "遊戲", "color": "#f2a600", "order": 4, "onHome": true}
+        ],
+        "days": [
+          {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-07T22:30:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-07T22:30:00+08:00"},
+          {"date": "2026-12-08", "start": "2026-12-07T22:30:00+08:00", "end": "2026-12-09T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-09", "start": "2026-12-09T06:00:00+08:00", "end": null}
+        ],
+        "now": "2026-12-09T15:00:00+08:00",
+        "segment": {"category": "興趣創作", "start": "2026-12-09T09:00:00+08:00", "scheduled": "2026-12-09T09:30:00+08:00", "end": "2026-12-09T09:35:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes"},
+        "steps": [
+          {"field": "relaxed", "value": "yes"},
+          {"field": "relaxed", "value": "no"},
+          {"field": "relaxed", "value": "no"}
+        ]
+      },
+      "expected": {
+        "dateBefore": "2026-12-09",
+        "states": [
+          {"canSave": true, "hint": null},
+          {"canSave": true, "hint": null},
+          {"canSave": true, "hint": null},
+          {"canSave": true, "hint": null}
+        ],
+        "afterSave": {"date": "2026-12-09", "category": "興趣創作", "start": "2026-12-09T09:00:00+08:00", "end": "2026-12-09T09:35:00+08:00", "status": "recorded", "overtimeMinutes": 5, "relaxed": "no", "smallTask": null}
+      }
+    },
+    {
+      "id": "moved_to_other_day_return_and_recompute",
+      "description": "從 12/9 的紀錄頁把一段的開始改到 6:00 前，那一段改屬 12/8；存後回到 12/9 的紀錄頁；一週彙整的 12/8、12/9 兩天都跟著重算",
+      "source": "計劃步驟 3「步驟 3 出題時列出的」第 16 條（改完回到原本那一天的紀錄頁）；步驟 3「自動測試」（改時間後重算，包括改到跨過換日）；「資料結構」換日例子 3、7；步驟 3 的細節「每段的長度」「多用分鐘」「總覽」「詳細」",
+      "input": {
+        "categories": [
+          {"name": "被動娛樂", "color": "#257de0", "order": 1, "onHome": true},
+          {"name": "興趣創作", "color": "#f47230", "order": 2, "onHome": true},
+          {"name": "基本生活", "color": "#00b894", "order": 3, "onHome": true},
+          {"name": "遊戲", "color": "#f2a600", "order": 4, "onHome": true}
+        ],
+        "days": [
+          {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-07T22:30:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-07T22:30:00+08:00"},
+          {"date": "2026-12-08", "start": "2026-12-07T22:30:00+08:00", "end": "2026-12-09T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-09", "start": "2026-12-09T06:00:00+08:00", "end": null}
+        ],
+        "now": "2026-12-09T15:00:00+08:00",
+        "openedFromDate": "2026-12-09",
+        "segment": {"id": "m", "category": "被動娛樂", "start": "2026-12-09T07:00:00+08:00", "scheduled": "2026-12-09T08:30:00+08:00", "end": "2026-12-09T08:40:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes"},
+        "otherSegments": [
+          {"id": "o1", "category": "基本生活", "start": "2026-12-08T10:00:00+08:00", "scheduled": "2026-12-08T10:30:00+08:00", "end": "2026-12-08T10:30:00+08:00", "status": "recorded", "endMethod": "answer", "smallTask": "yes"}
+        ],
+        "steps": [{"field": "start", "value": "2026-12-09T05:00:00+08:00"}]
+      },
+      "expected": {
+        "dateBefore": "2026-12-09",
+        "states": [{"canSave": true, "hint": null}, {"canSave": true, "hint": null}],
+        "afterSave": {"date": "2026-12-08", "category": "被動娛樂", "start": "2026-12-09T05:00:00+08:00", "end": "2026-12-09T08:40:00+08:00", "status": "recorded", "overtimeMinutes": 10},
+        "returnToDate": "2026-12-09",
+        "daysAfterSave": [
+          {"date": "2026-12-08", "start": "2026-12-07T22:30:00+08:00", "end": "2026-12-09T06:00:00+08:00"},
+          {"date": "2026-12-09", "start": "2026-12-09T06:00:00+08:00", "end": null}
+        ],
+        "weekAfterSave": {
+          "pagesBack": 0,
+          "days": [
+            {"date": "2026-12-08", "totalMinutes": 250, "barLabel": "4.2", "totalText": "4 小時 10 分",
+             "stack": [{"category": "被動娛樂", "knownMinutes": 220, "unknownMinutes": 0}, {"category": "基本生活", "knownMinutes": 30, "unknownMinutes": 0}],
+             "overtime": "10", "relaxed": "✓", "smallTask": "✓"},
+            {"date": "2026-12-09", "totalMinutes": 0, "barLabel": "", "totalText": "", "stack": [],
+             "overtime": "", "relaxed": "", "smallTask": ""}
+          ]
+        }
+      }
+    }
+  ]
+}

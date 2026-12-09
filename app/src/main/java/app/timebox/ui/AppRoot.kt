@@ -10,7 +10,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -29,13 +34,22 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.timebox.alarm.AppEffects
+import app.timebox.data.CategoryEntity
 import app.timebox.data.GateStage
 import app.timebox.data.SessionEntity
+import app.timebox.logic.BedtimeAnswers
 import app.timebox.logic.CategoryDefaults
+import app.timebox.logic.Day
+import app.timebox.logic.DayRules
+import app.timebox.logic.SegmentEdit
+import app.timebox.logic.Segment
+import app.timebox.logic.WeekCategory
+import app.timebox.logic.WeekSummary
 import app.timebox.logic.Mark
 import app.timebox.logic.SessionStatus
 import app.timebox.timebox
 import kotlinx.coroutines.delay
+import java.time.LocalDate
 
 /** Which screen a session that is timing or waiting for answers shows. */
 enum class SessionView { TIMING, TIME_UP, ANSWER }
@@ -73,15 +87,40 @@ fun AppRoot(vm: MainViewModel, waiting: Boolean) {
 
         val snackbars = remember { SnackbarHostState() }
         LaunchedEffect(Unit) { vm.snackbar.collect { snackbars.showSnackbar(it) } }
-        Box(Modifier.fillMaxSize()) {
-            Screens(vm, s.gateStage, a.value, t.value, now, hints)
-            SnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter))
-        }
+        Screens(vm, s.gateStage, a.value, t.value, now, hints, snackbars)
     }
 }
 
 @Composable
-private fun Screens(vm: MainViewModel, gateStage: GateStage, active: SessionEntity?, activeTest: SessionEntity?, now: Long, hints: List<Hint>) {
+private fun Screens(
+    vm: MainViewModel,
+    gateStage: GateStage,
+    active: SessionEntity?,
+    activeTest: SessionEntity?,
+    now: Long,
+    hints: List<Hint>,
+    snackbars: SnackbarHostState,
+) {
+    if (gateStage == GateStage.DONE || gateStage == GateStage.SKIPPED) {
+        Main(vm, active, now, hints, snackbars)
+        return
+    }
+    WithSnackbars(snackbars) {
+        Gate(vm, gateStage, activeTest, now, hints)
+    }
+}
+
+/** Screens without a navigation bar show messages at the bottom of the screen. */
+@Composable
+private fun WithSnackbars(snackbars: SnackbarHostState, content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize()) {
+        content()
+        SnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+@Composable
+private fun Gate(vm: MainViewModel, gateStage: GateStage, activeTest: SessionEntity?, now: Long, hints: List<Hint>) {
     when (gateStage) {
         GateStage.INTRO -> GateIntro(onStart = vm::gateStart, onSkip = vm::gateSkip)
         GateStage.WAITING -> {
@@ -101,40 +140,43 @@ private fun Screens(vm: MainViewModel, gateStage: GateStage, active: SessionEnti
             val answers by vm.gateAnswers.collectAsStateWithLifecycle()
             GateQuestions(answers.first, answers.second, vm::gateSaw, vm::gateReached, vm::gateDone)
         }
-        GateStage.DONE, GateStage.SKIPPED -> Main(vm, active, now, hints)
+        GateStage.DONE, GateStage.SKIPPED -> Unit
     }
 }
 
 @Composable
-private fun Main(vm: MainViewModel, active: SessionEntity?, now: Long, hints: List<Hint>) {
+private fun Main(vm: MainViewModel, active: SessionEntity?, now: Long, hints: List<Hint>, snackbars: SnackbarHostState) {
     val categories by vm.categories.collectAsStateWithLifecycle()
-    val editing by vm.editing.collectAsStateWithLifecycle()
+    val nav by vm.nav.collectAsStateWithLifecycle()
     val unscheduled by vm.unscheduled.collectAsStateWithLifecycle()
     if (active != null) {
         val label = categories.firstOrNull { it.id == active.categoryId }?.name.orEmpty()
         val timingHints = listOfNotNull(
             ReminderTexts.hint(active.id, unscheduled)?.let { Hint(it) { vm.retrySchedule(active.id) } },
         ) + hints
-        SessionFlow(
-            vm, active, label, now,
-            timeUp = {
-                TimingScreen(label, active.startAt, active.scheduledAt, now, hints, timeUp = true, onButton = { vm.acknowledge(active.id) })
-            },
-        ) {
-            TimingScreen(label, active.startAt, active.scheduledAt, now, timingHints, timeUp = false, onButton = { vm.stop(active.id) })
+        WithSnackbars(snackbars) {
+            SessionFlow(
+                vm, active, label, now,
+                timeUp = {
+                    TimingScreen(label, active.startAt, active.scheduledAt, now, hints, timeUp = true, onButton = { vm.acknowledge(active.id) })
+                },
+            ) {
+                TimingScreen(label, active.startAt, active.scheduledAt, now, timingHints, timeUp = false, onButton = { vm.stop(active.id) })
+            }
         }
         return
     }
-    val editId = editing
+    val editId = nav.editing
     if (editId != null) {
-        val record by remember(editId) { vm.observe(editId) }.collectAsStateWithLifecycle(null)
-        BackHandler { vm.closeEditor() }
-        record?.let { r ->
-            RecordEditor(r, categories.firstOrNull { it.id == r.categoryId }?.name.orEmpty(), now, vm)
-        }
+        WithSnackbars(snackbars) { EditorScreen(vm, editId, now, categories) }
         return
     }
-    Tabs(vm, now, hints)
+    val bedtimeDate = nav.bedtimeDate
+    if (bedtimeDate != null) {
+        WithSnackbars(snackbars) { BedtimeScreen(vm, bedtimeDate) }
+        return
+    }
+    Tabs(vm, nav, now, hints, snackbars)
 }
 
 @Composable
@@ -178,67 +220,108 @@ private fun SessionFlow(
 }
 
 @Composable
-private fun RecordEditor(r: SessionEntity, label: String, now: Long, vm: MainViewModel) {
-    var q1 by remember(r.id) { mutableStateOf(Mark.of(r.q1)) }
-    var q2 by remember(r.id) { mutableStateOf(Mark.of(r.q2)) }
-    var note by remember(r.id) { mutableStateOf(r.note.orEmpty()) }
-    AnswerScreen(
-        label = label,
-        startAt = r.startAt,
-        endAt = r.endAt ?: r.skippedAt ?: r.scheduledAt,
-        now = now,
-        q1 = q1,
-        q2 = q2,
-        note = note,
-        onMark = { q, m -> if (q == app.timebox.logic.Question.Q1) q1 = m else q2 = m },
-        onNote = { note = it },
-        onSave = {
-            val c = RecordEdit.changes(r, q1, q2, note)
-            vm.saveEdit(r.id, c.q1, c.q2, c.note)
-        },
-        onSkip = null,
+private fun EditorScreen(vm: MainViewModel, id: Long, now: Long, categories: List<CategoryEntity>) {
+    val record by remember(id) { vm.observe(id) }.collectAsStateWithLifecycle(null)
+    val days by vm.days.collectAsStateWithLifecycle()
+    BackHandler { vm.closeEditor() }
+    val r = record ?: return
+    var draft by remember(id) { mutableStateOf(SegmentEdit.draft(r.toSession())) }
+    val firstStart = days.minOfOrNull { it.start } ?: return
+    val choices = SegmentEdit.choices(categories, { it.onHome }, { it.position }, { it.id }, r.categoryId)
+        .map { CategoryItem(it.id, it.name, "", Color(it.color)) }
+    SegmentEditor(
+        choices = choices,
+        draft = draft,
+        hint = SegmentEdit.hint(draft, now, firstStart),
+        canSave = SegmentEdit.canSave(draft, now, firstStart),
+        zone = vm.zone(),
+        onDraft = { draft = it },
+        onSave = { vm.saveSegment(id, draft) },
+        onBack = vm::closeEditor,
+        onDelete = { vm.deleteSegment(id) },
+    )
+}
+
+/** The page keeps its answers to itself until "記下來". */
+@Composable
+private fun BedtimeScreen(vm: MainViewModel, date: LocalDate) {
+    val days by vm.days.collectAsStateWithLifecycle()
+    BackHandler { vm.closeBedtime() }
+    var answers by remember(date) { mutableStateOf(days.firstOrNull { it.date == date }?.bedtime ?: BedtimeAnswers()) }
+    BedtimePage(
+        date = date,
+        answers = answers,
+        onAnswers = { answers = it },
+        onSave = { vm.saveBedtime(date, answers) },
+        onBack = vm::closeBedtime,
     )
 }
 
 @Composable
-private fun Tabs(vm: MainViewModel, now: Long, hints: List<Hint>) {
-    val tab by vm.tab.collectAsStateWithLifecycle()
+private fun Tabs(vm: MainViewModel, nav: Navigation, now: Long, hints: List<Hint>, snackbars: SnackbarHostState) {
     val categories by vm.categories.collectAsStateWithLifecycle()
     val home by vm.home.collectAsStateWithLifecycle()
     val undo by vm.undo.collectAsStateWithLifecycle()
-    val today by vm.today.collectAsStateWithLifecycle()
-    val sessions by vm.todaySessions.collectAsStateWithLifecycle()
+    val days by vm.days.collectAsStateWithLifecycle()
+    val sessions by vm.sessions.collectAsStateWithLifecycle()
     val message by vm.exportMessage.collectAsStateWithLifecycle()
-    Column(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f)) {
-            when (tab) {
-                Tab.TIMER -> HomeScreen(
-                    categories = categories.filter { it.onHome }.sortedBy { it.position }.map {
-                        CategoryItem(it.id, it.name, CategoryDefaults.shownNote(it.name, it.isDefault, it.note), Color(it.color))
-                    },
-                    choice = home,
-                    hints = hints,
-                    onPreset = vm::pickPreset,
-                    onCustom = vm::pickCustom,
-                    onSelect = vm::selectCategory,
-                    onStart = vm::start,
-                )
-                Tab.DAY -> DayRecordScreen(
-                    title = today?.let { Format.date(it.date) }.orEmpty(),
-                    rows = sessions
-                        .filter { it.status == SessionStatus.RECORDED.code || it.status == SessionStatus.SKIPPED.code }
-                        .map { s ->
-                            val c = categories.firstOrNull { it.id == s.categoryId }
-                            RecordRow(
-                                id = s.id,
-                                name = c?.name.orEmpty(),
-                                color = c?.let { Color(it.color) } ?: Quiet,
-                                detail = RecordText.detail(s.toSession()),
-                                unanswered = s.status == SessionStatus.SKIPPED.code,
-                            )
+    val rules = remember { DayRules(vm.zone()) }
+
+    // "跳過了" with "復原" while the skipped session can still come back.
+    LaunchedEffect(undo, nav.tab) {
+        if (undo != null && nav.tab == Tab.TIMER) {
+            val result = snackbars.showSnackbar("跳過了", actionLabel = "復原", duration = SnackbarDuration.Indefinite)
+            if (result == SnackbarResult.ActionPerformed) vm.undoSkip()
+        }
+    }
+
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbars) },
+        bottomBar = { NavBar(nav.tab, onSelect = vm::selectTab) },
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+    ) { padding ->
+        Box(Modifier.padding(padding).fillMaxSize()) {
+            when (nav.tab) {
+                Tab.TIMER -> {
+                    val bar = if (days.isEmpty()) null else rules.bedtimeBar(days, now)
+                    HomeScreen(
+                        categories = categories.filter { it.onHome }.sortedBy { it.position }.map {
+                            CategoryItem(it.id, it.name, CategoryDefaults.shownNote(it.name, it.isDefault, it.note), Color(it.color))
                         },
-                    onOpen = vm::openEditor,
-                )
+                        choice = home,
+                        hints = hints,
+                        onPreset = vm::pickPreset,
+                        onCustom = vm::pickCustom,
+                        onSelect = vm::selectCategory,
+                        onStart = vm::start,
+                        onBedtime = bar?.let { d -> { vm.openBedtime(d.date) } },
+                    )
+                }
+                Tab.WEEK -> if (days.isNotEmpty()) {
+                    val segments = sessions.map { Segment(it.id, it.toSession(), it.isTest) }
+                    val recordDate = nav.recordDate
+                    if (recordDate != null) {
+                        RecordTab(vm, rules, recordDate, days, segments, categories, now)
+                    } else {
+                        WeekScreen(
+                            page = WeekSummary.page(
+                                rules,
+                                days,
+                                categories.map { WeekCategory(it.id, it.name, it.color, it.position) },
+                                segments,
+                                now,
+                                nav.pagesBack,
+                            ),
+                            colors = categories.associate { it.id to Color(it.color) },
+                            names = categories.associate { it.id to it.name },
+                            mode = nav.weekMode,
+                            onMode = vm::weekMode,
+                            onOlder = vm::weekOlder,
+                            onNewer = vm::weekNewer,
+                            onOpen = vm::openRecord,
+                        )
+                    }
+                }
                 Tab.SETTINGS -> SettingsTab(
                     onExport = vm::exportToDownloads,
                     onShare = vm::share,
@@ -247,9 +330,50 @@ private fun Tabs(vm: MainViewModel, now: Long, hints: List<Hint>) {
                 )
             }
         }
-        if (undo != null && tab == Tab.TIMER) UndoBar(onUndo = vm::undoSkip)
-        NavBar(tab, onSelect = vm::selectTab)
     }
+}
+
+@Composable
+private fun RecordTab(
+    vm: MainViewModel,
+    rules: DayRules,
+    date: LocalDate,
+    stored: List<Day>,
+    segments: List<Segment>,
+    categories: List<CategoryEntity>,
+    now: Long,
+) {
+    BackHandler { vm.closeRecord() }
+    val days = rules.advance(stored, now)
+    val day = days.firstOrNull { it.date == date }
+    val rows = if (day == null) {
+        emptyList()
+    } else {
+        WeekSummary.sessionsOf(rules, days, day, segments)
+            .filter { it.session.status == SessionStatus.RECORDED || it.session.status == SessionStatus.SKIPPED }
+            .map { seg ->
+                val c = categories.firstOrNull { it.id == seg.session.categoryId }
+                RecordRow(
+                    id = seg.id,
+                    name = c?.name.orEmpty(),
+                    color = c?.let { Color(it.color) } ?: Quiet,
+                    detail = RecordText.detail(seg.session, rules.zone),
+                    unanswered = seg.session.status == SessionStatus.SKIPPED,
+                )
+            }
+    }
+    DayRecordPage(
+        title = Format.date(date),
+        rows = rows,
+        bedtime = BedtimeRow(
+            status = bedtimeStatus(day?.bedtime, day?.filled == true),
+            canFill = rules.canFill(stored, date, now),
+            canChange = day?.filled == true,
+        ),
+        onBack = vm::closeRecord,
+        onOpen = vm::openEditor,
+        onBedtime = { vm.openBedtime(date) },
+    )
 }
 
 @Composable

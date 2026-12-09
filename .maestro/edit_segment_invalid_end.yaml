@@ -1,0 +1,68 @@
+# 需要模擬器時鐘：00:05 到 23:55 之間（避開午夜前後，結束改成當天 00:00 才會早於開始）
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 15000
+- tapOn: "被動娛樂"
+- tapOn: "開始 90 分鐘・被動娛樂"
+- extendedWaitUntil:
+    visible: "我停下來了"
+    timeout: 10000
+- tapOn: "我停下來了"
+- extendedWaitUntil:
+    visible: "記下來"
+    timeout: 10000
+- tapOn:
+    text: "✓"
+    index: 0
+- tapOn: "記下來"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- tapOn: "一週"
+- extendedWaitUntil:
+    visible: "總覽"
+    timeout: 10000
+- tapOn: "今天"
+- extendedWaitUntil:
+    visible: "[0-9]{1,2}月[0-9]{1,2}日（.）"
+    timeout: 10000
+- tapOn: "被動娛樂"
+- extendedWaitUntil:
+    visible: "記下來"
+    timeout: 10000
+# 開結束時間的時間選擇器（第 0 個時刻是開始、第 1 個是結束；找元件的方式可改）
+- tapOn:
+    text: "[0-9]{1,2}:[0-9]{2}"
+    index: 1
+- waitForAnimationToEnd
+# 把結束時間設成當天 00:00（操作時間選擇器的方式可改，結果必須是結束＝當天 00:00）
+- tapOn:
+    text: "[0-9]{1,2}"
+    index: 0
+- eraseText
+- inputText: "00"
+- tapOn:
+    text: "[0-9]{2}"
+    index: 1
+- eraseText
+- inputText: "00"
+- tapOn: "確定|OK"
+- waitForAnimationToEnd
+# 記下來按不了，看得到灰字
+- assertVisible:
+    text: "記下來"
+    enabled: false
+- assertVisible: "開始要早於結束"
+- takeScreenshot: edit_segment_end_before_start

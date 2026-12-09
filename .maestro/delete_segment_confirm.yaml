@@ -1,0 +1,77 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 15000
+- tapOn: "被動娛樂"
+- tapOn: "開始 90 分鐘・被動娛樂"
+- extendedWaitUntil:
+    visible: "我停下來了"
+    timeout: 10000
+- tapOn: "我停下來了"
+- extendedWaitUntil:
+    visible: "記下來"
+    timeout: 10000
+- tapOn:
+    text: "✓"
+    index: 0
+- tapOn: "記下來"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- tapOn: "一週"
+- extendedWaitUntil:
+    visible: "總覽"
+    timeout: 10000
+- tapOn: "今天"
+- extendedWaitUntil:
+    visible: "[0-9]{1,2}月[0-9]{1,2}日（.）"
+    timeout: 10000
+- tapOn: "被動娛樂"
+- extendedWaitUntil:
+    visible: "記下來"
+    timeout: 10000
+# 按刪除跳出確認視窗
+- tapOn: "刪除"
+- extendedWaitUntil:
+    visible: "刪除這一段？"
+    timeout: 5000
+- assertVisible: "取消"
+- takeScreenshot: delete_confirm_dialog
+# 取消：那一段還在
+- tapOn: "取消"
+- assertNotVisible: "刪除這一段？"
+- back
+- extendedWaitUntil:
+    visible: "[0-9]{1,2}月[0-9]{1,2}日（.）"
+    timeout: 10000
+- assertVisible: "被動娛樂"
+- takeScreenshot: day_record_after_delete_cancelled
+# 再按刪除，確認刪除
+- tapOn: "被動娛樂"
+- extendedWaitUntil:
+    visible: "記下來"
+    timeout: 10000
+- tapOn: "刪除"
+- extendedWaitUntil:
+    visible: "刪除這一段？"
+    timeout: 5000
+- tapOn:
+    text: "刪除"
+    below: "刪除這一段？"
+- extendedWaitUntil:
+    visible: "[0-9]{1,2}月[0-9]{1,2}日（.）"
+    timeout: 10000
+- assertNotVisible: "刪除這一段？"
+- assertNotVisible: "被動娛樂"
+- takeScreenshot: day_record_after_delete

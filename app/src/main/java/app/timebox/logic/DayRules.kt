@@ -8,9 +8,20 @@ import java.time.ZoneId
 /** How a day ended. */
 enum class DayEnd { FILLED, AUTO }
 
+/** The three bedtime answers (null = not answered) and the one-line note. */
+data class BedtimeAnswers(
+    val sleep: Mark? = null,
+    val meals: Mark? = null,
+    val tasks: Mark? = null,
+    val note: String? = null,
+) {
+    val hasAnswer: Boolean get() = sleep != null || meals != null || tasks != null
+}
+
 /**
  * One day of records. [start] and [end] are epoch milliseconds; a day covers
- * start <= t < end. Only the last day has no [end].
+ * start <= t < end. Only the last day has no [end]. [bedtime] is null until
+ * the bedtime questions are filled in.
  */
 data class Day(
     val date: LocalDate,
@@ -18,7 +29,10 @@ data class Day(
     val end: Long? = null,
     val endReason: DayEnd? = null,
     val bedtimeFilledAt: Long? = null,
-)
+    val bedtime: BedtimeAnswers? = null,
+) {
+    val filled: Boolean get() = bedtimeFilledAt != null
+}
 
 /**
  * Day boundaries. A day ends when its bedtime questions are filled in, or at
@@ -28,7 +42,7 @@ data class Day(
  *
  * Pure functions: the clock and time zone come from the caller.
  */
-class DayRules(private val zone: ZoneId) {
+class DayRules(val zone: ZoneId) {
 
     /** 06:00 on the day after [date]: when an unfilled day ends by itself. */
     fun autoEnd(date: LocalDate): Long = at(date.plusDays(1), DAY_CHANGE)
@@ -61,21 +75,35 @@ class DayRules(private val zone: ZoneId) {
      * The bedtime questions of [date] are filled in at [at]. If [date] is the
      * open day, it ends at [at] and the next day starts. If it already ended,
      * only the fill time is recorded (a late fill moves no boundary). A second
-     * fill of the same day changes nothing.
+     * fill of the same day keeps its fill time. [answers], when given, replace
+     * the stored ones.
      */
-    fun fillBedtime(days: List<Day>, date: LocalDate, at: Long): List<Day> {
+    fun fillBedtime(days: List<Day>, date: LocalDate, at: Long, answers: BedtimeAnswers? = null): List<Day> {
         val out = advance(days, at).toMutableList()
         val i = out.indexOfFirst { it.date == date }
         if (i < 0) return out
         val day = out[i]
+        val withAnswers = if (answers != null) day.copy(bedtime = answers) else day
         when {
             day.end == null -> {
-                out[i] = day.copy(end = at, endReason = DayEnd.FILLED, bedtimeFilledAt = at)
+                out[i] = withAnswers.copy(end = at, endReason = DayEnd.FILLED, bedtimeFilledAt = at)
                 out += Day(date = nextDate(day.date, at), start = at)
             }
-            day.bedtimeFilledAt == null -> out[i] = day.copy(bedtimeFilledAt = at)
+            day.bedtimeFilledAt == null -> out[i] = withAnswers.copy(bedtimeFilledAt = at)
+            else -> out[i] = withAnswers
         }
         return out
+    }
+
+    /**
+     * Whether the day record page of [date] offers "填": an ended day that was
+     * not filled in, or the open day from its bedtime bar time.
+     */
+    fun canFill(days: List<Day>, date: LocalDate, now: Long): Boolean {
+        val all = advance(days, now)
+        val day = all.firstOrNull { it.date == date } ?: return false
+        if (day.filled) return false
+        return day.end != null || now >= bedtimeBarStart(day.date)
     }
 
     /** The day whose interval contains [t], or null if [t] is before the first day. */

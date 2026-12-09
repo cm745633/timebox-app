@@ -1,0 +1,139 @@
+{
+  "topic": "睡前三題（審查後補的題）：睡前三題頁的日期、紀錄頁那一列的寫法、拖過午夜才填、中途關掉沒存",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "today_row_before_nine",
+      "description": "今天 21:00 前，今天的紀錄頁「睡前三題」那一列照樣出現、寫「還沒填」，沒有「填」；首頁沒有那條",
+      "source": "計劃步驟 3「步驟 3 出題時列出的」第 18 條；步驟 3 的細節「那一天的紀錄頁的睡前三題」（今天到 21:00 才有「填」）",
+      "input": {
+        "days": [
+          {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-07T22:00:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-07T22:00:00+08:00"},
+          {"date": "2026-12-08", "start": "2026-12-07T22:00:00+08:00", "end": null}
+        ],
+        "now": "2026-12-08T15:00:00+08:00"
+      },
+      "expected": {
+        "todayDate": "2026-12-08",
+        "homeBarVisible": false,
+        "fillButton": {"2026-12-08": false},
+        "recordBedtime": {"2026-12-08": "還沒填"}
+      }
+    },
+    {
+      "id": "partial_fill_shows_unanswered",
+      "description": "紀錄頁的睡前三題：只填一部分的天，沒答的題寫「還沒答」、答了的寫 ✓ 或 ×，沒有「填」；已經結束又沒填的天寫「還沒填」、有「填」",
+      "source": "計劃步驟 3 的細節「那一天的紀錄頁的睡前三題」（已經結束的天沒填寫「還沒填」加「填」；只填一部分的，沒答的題寫「還沒答」）；步驟 2「當天紀錄頁的入口和寫法」（答案一律用 ✓ 和 ×）",
+      "input": {
+        "days": [
+          {"date": "2026-12-06", "start": "2026-12-06T09:00:00+08:00", "end": "2026-12-07T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-07", "start": "2026-12-07T06:00:00+08:00", "end": "2026-12-07T22:00:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": null, "tasks": "no"}, "filledAt": "2026-12-07T22:00:00+08:00"},
+          {"date": "2026-12-08", "start": "2026-12-07T22:00:00+08:00", "end": null}
+        ],
+        "now": "2026-12-08T10:00:00+08:00"
+      },
+      "expected": {
+        "todayDate": "2026-12-08",
+        "homeBarVisible": false,
+        "fillButton": {"2026-12-06": true, "2026-12-07": false, "2026-12-08": false},
+        "recordBedtime": {
+          "2026-12-06": "還沒填",
+          "2026-12-07": {"sleep": "✓", "meals": "還沒答", "tasks": "×"},
+          "2026-12-08": "還沒填"
+        }
+      }
+    },
+    {
+      "id": "example2_fill_after_midnight",
+      "description": "12/8 那天拖到 12/9 01:30 才填：填之前今天仍是 12/8、頁上日期是 12/8；填了仍是 12/8 的，那天在 01:30 結束；12/9 02:00 開始的一段屬於 12/9",
+      "source": "計劃「資料結構」換日例子 2；步驟 3「步驟 3 出題時列出的」第 17 條（睡前三題頁寫正在填的那一天的日期）；步驟 2「剛好在換日那一刻開始的一段」（開始 ≤ t < 結束）；步驟 3 的細節「那一天的紀錄頁的睡前三題」",
+      "input": {
+        "days": [
+          {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-07T22:00:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-07T22:00:00+08:00"},
+          {"date": "2026-12-08", "start": "2026-12-07T22:00:00+08:00", "end": null}
+        ],
+        "now": "2026-12-09T01:30:00+08:00",
+        "target": "2026-12-08",
+        "answersOnPage": {"sleep": "no", "meals": "yes", "tasks": null},
+        "saveAt": "2026-12-09T01:30:00+08:00"
+      },
+      "expected": {
+        "todayDate": "2026-12-08",
+        "homeBarVisible": true,
+        "fillButton": {"2026-12-08": true},
+        "pageDate": "2026-12-08",
+        "pageDateText": "12月8日（二）",
+        "canSave": true,
+        "afterSave": {
+          "days": [
+            {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-07T22:00:00+08:00"},
+            {"date": "2026-12-08", "start": "2026-12-07T22:00:00+08:00", "end": "2026-12-09T01:30:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "no", "meals": "yes", "tasks": null}, "filledAt": "2026-12-09T01:30:00+08:00"},
+            {"date": "2026-12-09", "start": "2026-12-09T01:30:00+08:00", "end": null}
+          ],
+          "todayDate": "2026-12-09",
+          "homeBarVisible": false,
+          "recordBedtime": {"2026-12-08": {"sleep": "×", "meals": "✓", "tasks": "還沒答"}},
+          "dayOf": {
+            "2026-12-09T01:00:00+08:00": "2026-12-08",
+            "2026-12-09T01:30:00+08:00": "2026-12-09",
+            "2026-12-09T02:00:00+08:00": "2026-12-09"
+          }
+        }
+      }
+    },
+    {
+      "id": "page_date_fill_in_past_day",
+      "description": "補填前兩天的睡前三題：頁上的日期寫被補填的那一天，不是今天",
+      "source": "計劃步驟 3「步驟 3 出題時列出的」第 17 條；步驟 3 的細節「那一天的紀錄頁的睡前三題」（已經結束的天沒填可以補填）",
+      "input": {
+        "days": [
+          {"date": "2026-12-06", "start": "2026-12-06T09:00:00+08:00", "end": "2026-12-07T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-07", "start": "2026-12-07T06:00:00+08:00", "end": "2026-12-08T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": null}
+        ],
+        "now": "2026-12-08T12:00:00+08:00",
+        "target": "2026-12-06",
+        "answersOnPage": {"sleep": "yes", "meals": null, "tasks": null}
+      },
+      "expected": {
+        "todayDate": "2026-12-08",
+        "fillButton": {"2026-12-06": true, "2026-12-07": true, "2026-12-08": false},
+        "pageDate": "2026-12-06",
+        "pageDateText": "12月6日（日）",
+        "canSave": true
+      }
+    },
+    {
+      "id": "closed_midway_not_saved",
+      "description": "今天的睡前三題頁點了三題但沒按「記下來」就被關掉：重新打開後那天沒有任何答案、沒結束，首頁那條和「填」都還在，再打開那一頁三題都沒選",
+      "source": "計劃步驟 3 的細節「睡前三題」（答案按「記下來」才存，中途被關掉就沒存，和作答頁不同）",
+      "input": {
+        "days": [
+          {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-07T22:00:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-07T22:00:00+08:00"},
+          {"date": "2026-12-08", "start": "2026-12-07T22:00:00+08:00", "end": null}
+        ],
+        "now": "2026-12-08T21:30:00+08:00",
+        "target": "2026-12-08",
+        "answersOnPage": {"sleep": "yes", "meals": "yes", "tasks": "no"},
+        "closeAt": "2026-12-08T21:31:00+08:00",
+        "reopenAt": "2026-12-08T21:40:00+08:00"
+      },
+      "expected": {
+        "todayDate": "2026-12-08",
+        "homeBarVisible": true,
+        "fillButton": {"2026-12-08": true},
+        "canSave": true,
+        "afterReopen": {
+          "days": [
+            {"date": "2026-12-08", "start": "2026-12-07T22:00:00+08:00", "end": null, "endedBy": null, "bedtime": null, "filledAt": null}
+          ],
+          "todayDate": "2026-12-08",
+          "homeBarVisible": true,
+          "fillButton": {"2026-12-08": true},
+          "recordBedtime": {"2026-12-08": "還沒填"},
+          "pageAnswersOnReopen": {"sleep": null, "meals": null, "tasks": null}
+        }
+      }
+    }
+  ]
+}

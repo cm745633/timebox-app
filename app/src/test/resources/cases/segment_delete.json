@@ -1,0 +1,77 @@
+{
+  "topic": "刪除一段：那一天的彙整跟著變，提醒紀錄留著",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "delete_one_of_two",
+      "description": "今天有兩段，刪掉一段後總時間、多用分鐘、勾叉串和圖例只剩另一段，兩段的提醒紀錄都還在",
+      "source": "計劃步驟 3 的細節「刪除」、「總覽」「詳細」",
+      "input": {
+        "categories": [
+          {"name": "被動娛樂", "color": "#257de0", "order": 1, "onHome": true},
+          {"name": "興趣創作", "color": "#f47230", "order": 2, "onHome": true},
+          {"name": "基本生活", "color": "#00b894", "order": 3, "onHome": true},
+          {"name": "遊戲", "color": "#f2a600", "order": 4, "onHome": true}
+        ],
+        "days": [
+          {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-08T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": null}
+        ],
+        "segments": [
+          {"id": "x", "category": "被動娛樂", "start": "2026-12-08T09:00:00+08:00", "scheduled": "2026-12-08T10:30:00+08:00", "end": "2026-12-08T10:40:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes", "smallTask": "yes"},
+          {"id": "y", "category": "基本生活", "start": "2026-12-08T13:00:00+08:00", "scheduled": "2026-12-08T13:30:00+08:00", "end": "2026-12-08T13:30:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "no", "smallTask": "yes"}
+        ],
+        "reminderRecords": [
+          {"segment": "x", "scheduled": "2026-12-08T10:30:00+08:00", "fired": "2026-12-08T10:30:01+08:00"},
+          {"segment": "y", "scheduled": "2026-12-08T13:30:00+08:00", "fired": "2026-12-08T13:30:01+08:00"}
+        ],
+        "now": "2026-12-08T15:00:00+08:00",
+        "delete": "x"
+      },
+      "expected": {
+        "segmentsRemaining": ["y"],
+        "reminderRecordsRemaining": ["x", "y"],
+        "legend": [{"category": "基本生活", "color": "#00b894"}],
+        "day": {"date": "2026-12-08", "columnTop": "今天", "columnBottom": "8", "cardTitle": "12/8 今天",
+          "totalMinutes": 30, "barLabel": "0.5", "totalText": "30 分",
+          "stack": [{"category": "基本生活", "knownMinutes": 30, "unknownMinutes": 0}],
+          "overtime": "0", "relaxed": "×", "smallTask": "✓",
+          "bedtime": {"sleep": "", "meals": "", "tasks": ""},
+          "detailLine1": "睡前三題還沒填", "detailLine2": "輕鬆 ×　小事 ✓　多 0 分"}
+      }
+    },
+    {
+      "id": "delete_only_segment_of_ended_day",
+      "description": "已結束、沒填睡前三題的那天只有一段已跳過的段，刪掉後那天變成完全空白，提醒紀錄還在",
+      "source": "計劃步驟 3 的細節「刪除」、「詳細」（沒有任何一段、睡前三題也沒填，只有標題）",
+      "input": {
+        "categories": [
+          {"name": "被動娛樂", "color": "#257de0", "order": 1, "onHome": true},
+          {"name": "興趣創作", "color": "#f47230", "order": 2, "onHome": true},
+          {"name": "基本生活", "color": "#00b894", "order": 3, "onHome": true},
+          {"name": "遊戲", "color": "#f2a600", "order": 4, "onHome": true}
+        ],
+        "days": [
+          {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-08T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": null}
+        ],
+        "segments": [
+          {"id": "z", "category": "被動娛樂", "start": "2026-12-07T20:00:00+08:00", "scheduled": "2026-12-07T21:30:00+08:00", "end": "2026-12-07T21:40:00+08:00", "status": "skipped", "endMethod": "skip"},
+          {"id": "y", "category": "基本生活", "start": "2026-12-08T13:00:00+08:00", "scheduled": "2026-12-08T13:30:00+08:00", "end": "2026-12-08T13:30:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "no", "smallTask": "yes"}
+        ],
+        "reminderRecords": [
+          {"segment": "z", "scheduled": "2026-12-07T21:30:00+08:00", "fired": "2026-12-07T21:30:00+08:00"},
+          {"segment": "y", "scheduled": "2026-12-08T13:30:00+08:00", "fired": "2026-12-08T13:30:01+08:00"}
+        ],
+        "now": "2026-12-08T15:00:00+08:00",
+        "delete": "z"
+      },
+      "expected": {
+        "segmentsRemaining": ["y"],
+        "reminderRecordsRemaining": ["z", "y"],
+        "legend": [{"category": "基本生活", "color": "#00b894"}],
+        "day": {"date": "2026-12-07", "columnTop": "一", "columnBottom": "7", "cardTitle": "12/7 一", "blank": true}
+      }
+    }
+  ]
+}

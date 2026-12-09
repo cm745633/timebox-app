@@ -1,0 +1,236 @@
+{
+  "topic": "一週檢視的彙整：每天的時間、直條、多用分鐘、勾叉串、睡前三題的顯示、標題和翻頁",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "week_mixed",
+      "description": "最近 7 天的彙整，涵蓋已記下、提早停、跨過換日的段、已跳過（含先點答案再跳過）、補記後變已記下、只填一部分的睡前三題、完全空白的天、窗外的段不算",
+      "source": "計劃「3. 看紀錄和改紀錄」步驟 3 的細節（一週分頁、哪 7 天、一段算哪一天、結束時間算不算知道、每段的長度、多用分鐘、總覽、詳細）；「資料結構」換日；草圖第 4 輪「一週：總覽和詳細」",
+      "input": {
+        "categories": [
+          {"name": "被動娛樂", "color": "#257de0", "order": 1, "onHome": true},
+          {"name": "興趣創作", "color": "#f47230", "order": 2, "onHome": true},
+          {"name": "基本生活", "color": "#00b894", "order": 3, "onHome": true},
+          {"name": "遊戲", "color": "#f2a600", "order": 4, "onHome": true}
+        ],
+        "days": [
+          {"date": "2026-12-01", "start": "2026-12-01T09:00:00+08:00", "end": "2026-12-01T22:30:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-01T22:30:00+08:00"},
+          {"date": "2026-12-02", "start": "2026-12-01T22:30:00+08:00", "end": "2026-12-02T22:30:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-02T22:30:00+08:00"},
+          {"date": "2026-12-03", "start": "2026-12-02T22:30:00+08:00", "end": "2026-12-03T22:00:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "no", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-03T22:00:00+08:00"},
+          {"date": "2026-12-04", "start": "2026-12-03T22:00:00+08:00", "end": "2026-12-05T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-05", "start": "2026-12-05T06:00:00+08:00", "end": "2026-12-06T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-06", "start": "2026-12-06T06:00:00+08:00", "end": "2026-12-06T22:00:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": null, "tasks": "no"}, "filledAt": "2026-12-06T22:00:00+08:00"},
+          {"date": "2026-12-07", "start": "2026-12-06T22:00:00+08:00", "end": "2026-12-07T23:00:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-07T23:00:00+08:00"},
+          {"date": "2026-12-08", "start": "2026-12-07T23:00:00+08:00", "end": null}
+        ],
+        "segments": [
+          {"id": "j", "category": "遊戲", "start": "2026-12-01T20:00:00+08:00", "scheduled": "2026-12-01T21:00:00+08:00", "end": "2026-12-01T21:00:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes"},
+          {"id": "a", "category": "被動娛樂", "start": "2026-12-02T10:00:00+08:00", "scheduled": "2026-12-02T11:30:00+08:00", "end": "2026-12-02T11:40:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes", "smallTask": "yes"},
+          {"id": "b", "category": "興趣創作", "start": "2026-12-02T14:00:00+08:00", "scheduled": "2026-12-02T15:00:00+08:00", "end": "2026-12-02T14:50:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes", "smallTask": "no"},
+          {"id": "c", "category": "基本生活", "start": "2026-12-03T09:00:00+08:00", "scheduled": "2026-12-03T09:30:00+08:00", "end": "2026-12-03T09:30:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes"},
+          {"id": "d", "category": "被動娛樂", "start": "2026-12-03T21:30:00+08:00", "scheduled": "2026-12-03T23:00:00+08:00", "end": "2026-12-03T23:10:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "no", "smallTask": "yes"},
+          {"id": "e", "category": "遊戲", "start": "2026-12-04T13:00:00+08:00", "scheduled": "2026-12-04T14:00:00+08:00", "end": "2026-12-04T14:20:00+08:00", "status": "skipped", "endMethod": "skip"},
+          {"id": "f", "category": "興趣創作", "start": "2026-12-04T15:00:00+08:00", "scheduled": "2026-12-04T16:30:00+08:00", "end": "2026-12-04T16:40:00+08:00", "status": "skipped", "endMethod": "answer", "relaxed": "yes"},
+          {"id": "g", "category": "基本生活", "start": "2026-12-06T08:00:00+08:00", "scheduled": "2026-12-06T09:00:00+08:00", "end": "2026-12-06T09:04:50+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes", "smallTask": "yes"},
+          {"id": "h", "category": "基本生活", "start": "2026-12-06T10:00:00+08:00", "scheduled": "2026-12-06T11:00:00+08:00", "end": "2026-12-06T11:04:50+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes", "smallTask": "no"},
+          {"id": "i", "category": "被動娛樂", "start": "2026-12-07T19:00:00+08:00", "scheduled": "2026-12-07T20:30:00+08:00", "end": "2026-12-07T20:30:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes", "smallTask": "yes"},
+          {"id": "k", "category": "被動娛樂", "start": "2026-12-08T14:00:00+08:00", "scheduled": "2026-12-08T15:30:00+08:00", "end": "2026-12-08T15:35:00+08:00", "status": "recorded", "endMethod": "skip", "relaxed": "yes", "smallTask": "yes"},
+          {"id": "m", "category": "被動娛樂", "start": "2026-12-08T17:00:00+08:00", "scheduled": "2026-12-08T17:30:00+08:00", "end": "2026-12-08T17:45:00+08:00", "status": "skipped", "endMethod": "skip"},
+          {"id": "l", "category": "興趣創作", "start": "2026-12-08T20:00:00+08:00", "scheduled": "2026-12-08T21:00:00+08:00", "end": "2026-12-08T21:02:00+08:00", "status": "skipped", "endMethod": "skip"}
+        ],
+        "now": "2026-12-08T21:45:00+08:00",
+        "pagesBack": 0
+      },
+      "expected": {
+        "title": "12/2 – 12/8",
+        "prevEnabled": true,
+        "nextEnabled": false,
+        "todayDate": "2026-12-08",
+        "legend": [
+          {"category": "被動娛樂", "color": "#257de0"},
+          {"category": "興趣創作", "color": "#f47230"},
+          {"category": "基本生活", "color": "#00b894"},
+          {"category": "遊戲", "color": "#f2a600"}
+        ],
+        "detailCardOrder": ["2026-12-08", "2026-12-07", "2026-12-06", "2026-12-05", "2026-12-04", "2026-12-03", "2026-12-02"],
+        "days": [
+          {"date": "2026-12-02", "columnTop": "三", "columnBottom": "2", "cardTitle": "12/2 三",
+           "totalMinutes": 150, "barLabel": "2.5", "totalText": "2 小時 30 分",
+           "stack": [{"category": "被動娛樂", "knownMinutes": 100, "unknownMinutes": 0}, {"category": "興趣創作", "knownMinutes": 50, "unknownMinutes": 0}],
+           "overtime": "10", "relaxed": "✓✓", "smallTask": "✓×",
+           "bedtime": {"sleep": "✓", "meals": "✓", "tasks": "✓"},
+           "detailLine1": "睡眠 ✓　三餐 ✓　該做的事 ✓", "detailLine2": "輕鬆 ✓✓　小事 ✓×　多 10 分"},
+          {"date": "2026-12-03", "columnTop": "四", "columnBottom": "3", "cardTitle": "12/3 四",
+           "totalMinutes": 130, "barLabel": "2.2", "totalText": "2 小時 10 分",
+           "stack": [{"category": "被動娛樂", "knownMinutes": 100, "unknownMinutes": 0}, {"category": "基本生活", "knownMinutes": 30, "unknownMinutes": 0}],
+           "overtime": "10", "relaxed": "✓×", "smallTask": "✓",
+           "bedtime": {"sleep": "×", "meals": "✓", "tasks": "✓"},
+           "detailLine1": "睡眠 ×　三餐 ✓　該做的事 ✓", "detailLine2": "輕鬆 ✓×　小事 ✓　多 10 分"},
+          {"date": "2026-12-04", "columnTop": "五", "columnBottom": "4", "cardTitle": "12/4 五",
+           "totalMinutes": 150, "barLabel": "2.5", "totalText": "2 小時 30 分",
+           "stack": [{"category": "興趣創作", "knownMinutes": 0, "unknownMinutes": 90}, {"category": "遊戲", "knownMinutes": 0, "unknownMinutes": 60}],
+           "overtime": "", "relaxed": "✓", "smallTask": "",
+           "bedtime": {"sleep": "", "meals": "", "tasks": ""},
+           "detailLine1": "睡前三題還沒填", "detailLine2": "輕鬆 ✓"},
+          {"date": "2026-12-05", "columnTop": "六", "columnBottom": "5", "cardTitle": "12/5 六", "blank": true},
+          {"date": "2026-12-06", "columnTop": "日", "columnBottom": "6", "cardTitle": "12/6 日",
+           "totalMinutes": 128, "barLabel": "2.1", "totalText": "2 小時 8 分",
+           "stack": [{"category": "基本生活", "knownMinutes": 128, "unknownMinutes": 0}],
+           "overtime": "8", "relaxed": "✓✓", "smallTask": "✓×",
+           "bedtime": {"sleep": "✓", "meals": "", "tasks": "×"},
+           "detailLine1": "睡眠 ✓　該做的事 ×", "detailLine2": "輕鬆 ✓✓　小事 ✓×　多 8 分"},
+          {"date": "2026-12-07", "columnTop": "一", "columnBottom": "7", "cardTitle": "12/7 一",
+           "totalMinutes": 90, "barLabel": "1.5", "totalText": "1 小時 30 分",
+           "stack": [{"category": "被動娛樂", "knownMinutes": 90, "unknownMinutes": 0}],
+           "overtime": "0", "relaxed": "✓", "smallTask": "✓",
+           "bedtime": {"sleep": "✓", "meals": "✓", "tasks": "✓"},
+           "detailLine1": "睡眠 ✓　三餐 ✓　該做的事 ✓", "detailLine2": "輕鬆 ✓　小事 ✓　多 0 分"},
+          {"date": "2026-12-08", "columnTop": "今天", "columnBottom": "8", "cardTitle": "12/8 今天",
+           "totalMinutes": 185, "barLabel": "3.1", "totalText": "3 小時 5 分",
+           "stack": [{"category": "被動娛樂", "knownMinutes": 95, "unknownMinutes": 30}, {"category": "興趣創作", "knownMinutes": 0, "unknownMinutes": 60}],
+           "overtime": "5", "relaxed": "✓", "smallTask": "✓",
+           "bedtime": {"sleep": "", "meals": "", "tasks": ""},
+           "detailLine1": "睡前三題還沒填", "detailLine2": "輕鬆 ✓　小事 ✓　多 5 分"}
+        ]
+      }
+    },
+    {
+      "id": "first_week_lock_test_removed_category",
+      "description": "剛開始用的第一週：第一天之前的日期是空白、試響不算、不在首頁的分類照樣顯示、圖例只列出現過的分類、兩個翻頁鈕都按不了",
+      "source": "計劃步驟 3 的細節（哪 7 天、一段算哪一天、總覽、詳細）；「已定案」分類可以自訂（刪掉的分類舊紀錄照樣出現）；步驟 2 第一天的鎖定試響",
+      "input": {
+        "categories": [
+          {"name": "被動娛樂", "color": "#257de0", "order": 1, "onHome": true},
+          {"name": "興趣創作", "color": "#f47230", "order": 2, "onHome": true},
+          {"name": "基本生活", "color": "#00b894", "order": 3, "onHome": true},
+          {"name": "遊戲", "color": "#f2a600", "order": 4, "onHome": false}
+        ],
+        "days": [
+          {"date": "2026-12-02", "start": "2026-12-02T08:00:00+08:00", "end": "2026-12-03T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-03", "start": "2026-12-03T06:00:00+08:00", "end": null}
+        ],
+        "segments": [
+          {"id": "lt", "category": "被動娛樂", "start": "2026-12-02T08:05:00+08:00", "scheduled": "2026-12-02T08:07:00+08:00", "end": "2026-12-02T08:09:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes", "smallTask": "yes", "lockTest": true},
+          {"id": "p", "category": "被動娛樂", "start": "2026-12-02T09:00:00+08:00", "scheduled": "2026-12-02T10:00:00+08:00", "end": "2026-12-02T10:00:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "no", "smallTask": "yes"},
+          {"id": "q", "category": "遊戲", "start": "2026-12-02T20:00:00+08:00", "scheduled": "2026-12-02T21:00:00+08:00", "end": "2026-12-02T21:15:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes", "smallTask": "no"}
+        ],
+        "now": "2026-12-03T10:00:00+08:00",
+        "pagesBack": 0
+      },
+      "expected": {
+        "title": "11/27 – 12/3",
+        "prevEnabled": false,
+        "nextEnabled": false,
+        "todayDate": "2026-12-03",
+        "legend": [
+          {"category": "被動娛樂", "color": "#257de0"},
+          {"category": "遊戲", "color": "#f2a600"}
+        ],
+        "days": [
+          {"date": "2026-11-27", "columnTop": "五", "columnBottom": "27", "cardTitle": "11/27 五", "blank": true},
+          {"date": "2026-11-28", "columnTop": "六", "columnBottom": "28", "cardTitle": "11/28 六", "blank": true},
+          {"date": "2026-11-29", "columnTop": "日", "columnBottom": "29", "cardTitle": "11/29 日", "blank": true},
+          {"date": "2026-11-30", "columnTop": "一", "columnBottom": "30", "cardTitle": "11/30 一", "blank": true},
+          {"date": "2026-12-01", "columnTop": "二", "columnBottom": "1", "cardTitle": "12/1 二", "blank": true},
+          {"date": "2026-12-02", "columnTop": "三", "columnBottom": "2", "cardTitle": "12/2 三",
+           "totalMinutes": 135, "barLabel": "2.3", "totalText": "2 小時 15 分",
+           "stack": [{"category": "被動娛樂", "knownMinutes": 60, "unknownMinutes": 0}, {"category": "遊戲", "knownMinutes": 75, "unknownMinutes": 0}],
+           "overtime": "15", "relaxed": "×✓", "smallTask": "✓×",
+           "bedtime": {"sleep": "", "meals": "", "tasks": ""},
+           "detailLine1": "睡前三題還沒填", "detailLine2": "輕鬆 ×✓　小事 ✓×　多 15 分"},
+          {"date": "2026-12-03", "columnTop": "今天", "columnBottom": "3", "cardTitle": "12/3 今天", "blank": true}
+        ]
+      }
+    },
+    {
+      "id": "previous_page_rounding",
+      "description": "往前翻一次的 7 天：不含今天、「›」能按、包含第一天時「‹」按不了，以及直條小時數四捨五入到小數一位的邊界",
+      "source": "計劃步驟 3 的細節（哪 7 天、總覽的直條小時數、詳細的總時間文字）；「已定案」一週檢視（「‹」一次往前 7 天）",
+      "input": {
+        "categories": [
+          {"name": "被動娛樂", "color": "#257de0", "order": 1, "onHome": true},
+          {"name": "興趣創作", "color": "#f47230", "order": 2, "onHome": true},
+          {"name": "基本生活", "color": "#00b894", "order": 3, "onHome": true},
+          {"name": "遊戲", "color": "#f2a600", "order": 4, "onHome": true}
+        ],
+        "days": [
+          {"date": "2026-11-28", "start": "2026-11-28T08:00:00+08:00", "end": "2026-11-29T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-11-29", "start": "2026-11-29T06:00:00+08:00", "end": "2026-11-30T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-11-30", "start": "2026-11-30T06:00:00+08:00", "end": "2026-12-01T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-01", "start": "2026-12-01T06:00:00+08:00", "end": "2026-12-02T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-02", "start": "2026-12-02T06:00:00+08:00", "end": "2026-12-03T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-03", "start": "2026-12-03T06:00:00+08:00", "end": "2026-12-04T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-04", "start": "2026-12-04T06:00:00+08:00", "end": "2026-12-05T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-05", "start": "2026-12-05T06:00:00+08:00", "end": "2026-12-06T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-06", "start": "2026-12-06T06:00:00+08:00", "end": "2026-12-07T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-07", "start": "2026-12-07T06:00:00+08:00", "end": "2026-12-08T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": "2026-12-09T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-09", "start": "2026-12-09T06:00:00+08:00", "end": "2026-12-10T06:00:00+08:00", "endedBy": "auto"},
+          {"date": "2026-12-10", "start": "2026-12-10T06:00:00+08:00", "end": null}
+        ],
+        "segments": [
+          {"id": "r1", "category": "被動娛樂", "start": "2026-11-28T10:00:00+08:00", "scheduled": "2026-11-28T10:03:00+08:00", "end": "2026-11-28T10:03:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes"},
+          {"id": "r2", "category": "被動娛樂", "start": "2026-11-29T10:00:00+08:00", "scheduled": "2026-11-29T10:30:00+08:00", "end": "2026-11-29T10:57:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes"},
+          {"id": "r3", "category": "被動娛樂", "start": "2026-11-30T09:00:00+08:00", "scheduled": "2026-11-30T10:30:00+08:00", "end": "2026-11-30T11:00:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes"},
+          {"id": "r4", "category": "興趣創作", "start": "2026-11-30T13:00:00+08:00", "scheduled": "2026-11-30T15:00:00+08:00", "end": "2026-11-30T15:45:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes"},
+          {"id": "r5", "category": "基本生活", "start": "2026-12-01T08:00:00+08:00", "scheduled": "2026-12-01T12:00:00+08:00", "end": "2026-12-01T12:57:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes"},
+          {"id": "r6", "category": "被動娛樂", "start": "2026-12-02T10:00:00+08:00", "scheduled": "2026-12-02T10:30:00+08:00", "end": "2026-12-02T10:27:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes"},
+          {"id": "r7", "category": "被動娛樂", "start": "2026-12-03T10:00:00+08:00", "scheduled": "2026-12-03T11:00:00+08:00", "end": "2026-12-03T11:00:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes"},
+          {"id": "r8", "category": "遊戲", "start": "2026-12-05T10:00:00+08:00", "scheduled": "2026-12-05T11:00:00+08:00", "end": "2026-12-05T11:00:00+08:00", "status": "recorded", "endMethod": "answer", "relaxed": "yes"}
+        ],
+        "now": "2026-12-10T12:00:00+08:00",
+        "pagesBack": 1
+      },
+      "expected": {
+        "title": "11/27 – 12/3",
+        "prevEnabled": false,
+        "nextEnabled": true,
+        "todayDate": null,
+        "legend": [
+          {"category": "被動娛樂", "color": "#257de0"},
+          {"category": "興趣創作", "color": "#f47230"},
+          {"category": "基本生活", "color": "#00b894"}
+        ],
+        "days": [
+          {"date": "2026-11-27", "columnTop": "五", "columnBottom": "27", "cardTitle": "11/27 五", "blank": true},
+          {"date": "2026-11-28", "columnTop": "六", "columnBottom": "28", "cardTitle": "11/28 六",
+           "totalMinutes": 3, "barLabel": "0.1", "totalText": "3 分",
+           "stack": [{"category": "被動娛樂", "knownMinutes": 3, "unknownMinutes": 0}],
+           "overtime": "0", "relaxed": "✓", "smallTask": "",
+           "bedtime": {"sleep": "", "meals": "", "tasks": ""},
+           "detailLine1": "睡前三題還沒填", "detailLine2": "輕鬆 ✓　多 0 分"},
+          {"date": "2026-11-29", "columnTop": "日", "columnBottom": "29", "cardTitle": "11/29 日",
+           "totalMinutes": 57, "barLabel": "1", "totalText": "57 分",
+           "stack": [{"category": "被動娛樂", "knownMinutes": 57, "unknownMinutes": 0}],
+           "overtime": "27", "relaxed": "✓", "smallTask": "",
+           "bedtime": {"sleep": "", "meals": "", "tasks": ""},
+           "detailLine1": "睡前三題還沒填", "detailLine2": "輕鬆 ✓　多 27 分"},
+          {"date": "2026-11-30", "columnTop": "一", "columnBottom": "30", "cardTitle": "11/30 一",
+           "totalMinutes": 285, "barLabel": "4.8", "totalText": "4 小時 45 分",
+           "stack": [{"category": "被動娛樂", "knownMinutes": 120, "unknownMinutes": 0}, {"category": "興趣創作", "knownMinutes": 165, "unknownMinutes": 0}],
+           "overtime": "75", "relaxed": "✓✓", "smallTask": "",
+           "bedtime": {"sleep": "", "meals": "", "tasks": ""},
+           "detailLine1": "睡前三題還沒填", "detailLine2": "輕鬆 ✓✓　多 75 分"},
+          {"date": "2026-12-01", "columnTop": "二", "columnBottom": "1", "cardTitle": "12/1 二",
+           "totalMinutes": 297, "barLabel": "5", "totalText": "4 小時 57 分",
+           "stack": [{"category": "基本生活", "knownMinutes": 297, "unknownMinutes": 0}],
+           "overtime": "57", "relaxed": "✓", "smallTask": "",
+           "bedtime": {"sleep": "", "meals": "", "tasks": ""},
+           "detailLine1": "睡前三題還沒填", "detailLine2": "輕鬆 ✓　多 57 分"},
+          {"date": "2026-12-02", "columnTop": "三", "columnBottom": "2", "cardTitle": "12/2 三",
+           "totalMinutes": 27, "barLabel": "0.5", "totalText": "27 分",
+           "stack": [{"category": "被動娛樂", "knownMinutes": 27, "unknownMinutes": 0}],
+           "overtime": "0", "relaxed": "✓", "smallTask": "",
+           "bedtime": {"sleep": "", "meals": "", "tasks": ""},
+           "detailLine1": "睡前三題還沒填", "detailLine2": "輕鬆 ✓　多 0 分"},
+          {"date": "2026-12-03", "columnTop": "四", "columnBottom": "3", "cardTitle": "12/3 四",
+           "totalMinutes": 60, "barLabel": "1", "totalText": "1 小時",
+           "stack": [{"category": "被動娛樂", "knownMinutes": 60, "unknownMinutes": 0}],
+           "overtime": "0", "relaxed": "✓", "smallTask": "",
+           "bedtime": {"sleep": "", "meals": "", "tasks": ""},
+           "detailLine1": "睡前三題還沒填", "detailLine2": "輕鬆 ✓　多 0 分"}
+        ]
+      }
+    }
+  ]
+}

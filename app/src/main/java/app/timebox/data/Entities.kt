@@ -4,6 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import app.timebox.logic.BedtimeAnswers
 import app.timebox.logic.Day
 import app.timebox.logic.DayEnd
 import app.timebox.logic.EndMethod
@@ -127,15 +128,24 @@ data class DayEntity(
             else -> null
         },
         bedtimeFilledAt = bedtimeFilledAt,
+        bedtime = if (bedtimeFilledAt == null && sleep == null && meals == null && duties == null) {
+            null
+        } else {
+            BedtimeAnswers(Mark.of(sleep), Mark.of(meals), Mark.of(duties), bedtimeNote)
+        },
     )
 
-    /** Copies the boundaries of [d]; the answers stay. */
-    fun with(d: Day): DayEntity = copy(
-        startAt = d.start,
-        endAt = d.end,
-        endReason = d.endReason?.name?.lowercase(),
-        bedtimeFilledAt = d.bedtimeFilledAt,
-    )
+    /** Copies the boundaries of [d], and its answers when it has them. */
+    fun with(d: Day): DayEntity {
+        val b = copy(
+            startAt = d.start,
+            endAt = d.end,
+            endReason = d.endReason?.name?.lowercase(),
+            bedtimeFilledAt = d.bedtimeFilledAt,
+        )
+        val a = d.bedtime ?: return b
+        return b.copy(sleep = a.sleep?.code, meals = a.meals?.code, duties = a.tasks?.code, bedtimeNote = a.note)
+    }
 
     companion object {
         fun from(d: Day): DayEntity = DayEntity(date = d.date.toString(), startAt = 0, endAt = null, endReason = null).with(d)

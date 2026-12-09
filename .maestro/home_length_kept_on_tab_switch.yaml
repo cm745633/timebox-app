@@ -25,7 +25,7 @@ name: Length kept on tab switch and reset after relaunch
 - waitForAnimationToEnd
 - assertVisible:
     text: "30"
-    selected: true
+    checked: true
 - assertVisible:
     text: "先選一個分類"
     enabled: false
@@ -48,10 +48,10 @@ name: Length kept on tab switch and reset after relaunch
     timeout: 15000
 - assertVisible:
     text: "90"
-    selected: true
+    checked: true
 - assertNotVisible:
     text: "30"
-    selected: true
+    checked: true
 - assertVisible:
     text: "先選一個分類"
     enabled: false

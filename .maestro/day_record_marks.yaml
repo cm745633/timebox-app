@@ -20,6 +20,7 @@ appId: app.timebox
 - tapOn: "記下來"
 - assertVisible: "多久（分鐘）"
 - tapOn: "一週"
+- tapOn: "今天"
 - assertVisible: "被動娛樂"
 - assertVisible: ".*輕鬆 ?✓.*"
 - assertVisible: ".*小事 ?×.*"
