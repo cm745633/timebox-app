@@ -23,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -388,8 +389,12 @@ private fun SettingsTab(vm: MainViewModel, page: SettingsPage, categories: List<
     if (page != SettingsPage.HOME) BackHandler { vm.settingsBack() }
     var dialog by rememberSaveable { mutableStateOf<SettingsAction?>(null) }
     val sound = SoundRules.decode(s.sound)
-    // Checked again each time a page shows it, and after a change.
-    val soundReadable by produceState(true, s.sound, page) {
+    // Checked again each time a page shows it, after a change and when the app
+    // comes back; null while checking, so no name shows before it is known.
+    var resumed by remember { mutableIntStateOf(0) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { resumed++ }
+    val soundReadable by produceState<Boolean?>(null, s.sound, page, resumed) {
+        value = null
         value = withContext(Dispatchers.IO) { Sounds.readable(context, sound) }
     }
     when (page) {

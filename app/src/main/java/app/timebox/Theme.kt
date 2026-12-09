@@ -1,5 +1,8 @@
 package app.timebox
 
+import android.app.UiModeManager
+import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Color as AndroidColor
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -13,7 +16,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import app.timebox.data.Settings
 import app.timebox.logic.Appearance
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import com.materialkolor.PaletteStyle
 import com.materialkolor.material3.dynamicColorScheme
 
@@ -45,13 +53,15 @@ fun TimeboxTheme(
 }
 
 /**
- * The theme chosen on the appearance page, for an activity's content. The
- * status and navigation bar icons follow the theme rather than the phone,
- * so they stay visible when the app is set to always light or always dark.
+ * The theme chosen on the appearance page, for an activity's content.
+ * [first] is the settings read before the first frame (see
+ * [readSettingsForFirstFrame]), so the first frame already has the chosen
+ * accent and dark mode. The status and navigation bar icons follow the
+ * theme rather than the phone.
  */
 @Composable
-fun ComponentActivity.AppTheme(content: @Composable () -> Unit) {
-    val values by timebox.settings.values.collectAsState(initial = null)
+fun ComponentActivity.AppTheme(first: Settings.Values?, content: @Composable () -> Unit) {
+    val values by timebox.settings.values.collectAsState(initial = first)
     val dark = Appearance.useDark(values?.darkMode, isSystemInDarkTheme())
     LaunchedEffect(dark) {
         enableEdgeToEdge(
@@ -60,6 +70,57 @@ fun ComponentActivity.AppTheme(content: @Composable () -> Unit) {
         )
     }
     TimeboxTheme(darkTheme = dark, accent = values?.accent, content = content)
+}
+
+/**
+ * Reads the settings before an activity's first frame, waiting at most
+ * [FIRST_READ_MS]; null when they are not read in time (logged). The time-up
+ * sound does not wait for this: the service plays it.
+ */
+fun ComponentActivity.readSettingsForFirstFrame(): Settings.Values? {
+    val app = timebox
+    val values = try {
+        runBlocking { withTimeoutOrNull(FIRST_READ_MS) { withContext(Dispatchers.IO) { app.settings.current() } } }
+    } catch (e: Exception) {
+        app.events.error("read_settings_first_frame", e)
+        return null
+    }
+    if (values == null) {
+        app.events.log("read_settings_first_frame", "timeout" to true, "ms" to FIRST_READ_MS)
+    } else if (nightModeOutOfStep(values.darkMode)) {
+        setAppNightMode(this, values.darkMode)
+    }
+    return values
+}
+
+private const val FIRST_READ_MS = 300L
+
+/**
+ * Tells the system the app's dark mode. The system keeps it for the app and
+ * applies it from launch, so the window behind the bars and the launch
+ * screen use the chosen mode; 跟著手機 removes the app's own mode.
+ */
+fun setAppNightMode(context: Context, modeKey: String?) {
+    val mode = when (Appearance.mode(modeKey).key) {
+        "light" -> UiModeManager.MODE_NIGHT_NO
+        "dark" -> UiModeManager.MODE_NIGHT_YES
+        else -> UiModeManager.MODE_NIGHT_AUTO
+    }
+    try {
+        context.getSystemService(UiModeManager::class.java).setApplicationNightMode(mode)
+    } catch (e: Exception) {
+        context.timebox.events.error("set_night_mode", e, "mode" to Appearance.mode(modeKey).key)
+    }
+}
+
+/** The window shows the other mode than the stored "always light" or "always dark". */
+private fun Context.nightModeOutOfStep(modeKey: String?): Boolean {
+    val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    return when (Appearance.mode(modeKey).key) {
+        "light" -> night
+        "dark" -> !night
+        else -> false
+    }
 }
 
 // The scrims enableEdgeToEdge uses by default behind three-button navigation.

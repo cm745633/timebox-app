@@ -32,6 +32,7 @@ class AppearanceCasesTest {
             val dark = Appearance.useDark(mode, i.bool("systemDark")!!)
             val scheme = timeboxColors(accent, dark)
             val e = c.expected
+            handled("expected", e, setOf("useDark", "primary", "background", "checkedAccent", "checkedDarkMode"))
             eq("useDark", e.bool("useDark"), dark)
             e.str("primary")?.let { eq("primary", it, ColorHex.format(scheme.primary.toArgb())) }
             e.str("background")?.let { eq("background", it, ColorHex.format(scheme.background.toArgb())) }

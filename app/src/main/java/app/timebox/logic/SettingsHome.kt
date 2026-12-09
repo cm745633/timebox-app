@@ -16,7 +16,8 @@ object SettingsHome {
         /** Minutes after midnight. */
         val bedtimeMinute: Int,
         val soundName: String,
-        val soundReadable: Boolean,
+        /** Null while it is being checked: the row then shows no value. */
+        val soundReadable: Boolean?,
         val notificationsEnabled: Boolean,
         val fullScreenEnabled: Boolean,
         val isXiaomi: Boolean,
@@ -47,7 +48,7 @@ object SettingsHome {
         ),
         Group(
             "提醒",
-            listOf(Row("聲音", if (i.soundReadable) i.soundName else UNREADABLE, SettingsAction.SOUND, opensPage = true)),
+            listOf(Row("聲音", when (i.soundReadable) { true -> i.soundName; false -> UNREADABLE; null -> null }, SettingsAction.SOUND, opensPage = true)),
         ),
         Group("睡前三題", listOf(Row("首頁出現的時間", ClockText.hhmm(i.bedtimeMinute), SettingsAction.BEDTIME_TIME))),
         Group("紀錄", listOf(Row("匯出", null, SettingsAction.EXPORT, opensPage = true))),

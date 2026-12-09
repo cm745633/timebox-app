@@ -85,6 +85,14 @@ class CaseChecker(private val table: String) {
             messages += message
         }
 
+        /**
+         * Fails for each field of [obj] that is not in [fields], the ones this
+         * test checks: a misspelt or added field fails instead of passing unread.
+         */
+        fun handled(what: String, obj: JsonObject, fields: Set<String>) {
+            for (key in obj.keys) if (key !in fields) fail("$what.$key: field not checked by this test")
+        }
+
         fun eq(what: String, expected: Any?, actual: Any?) {
             if (expected != actual) fail("$what: expected <$expected> but was <$actual>")
         }

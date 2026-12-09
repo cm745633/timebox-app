@@ -9,6 +9,7 @@ import app.timebox.alarm.DeviceInfo
 import app.timebox.alarm.SoundPreview
 import app.timebox.alarm.Sounds
 import app.timebox.data.CustomSound
+import app.timebox.setAppNightMode
 import app.timebox.logic.SoundChoice
 import app.timebox.logic.SoundRules
 import app.timebox.data.GateStage
@@ -238,7 +239,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setDarkMode(key: String) {
-        act("set_dark_mode") { app.settings.setDarkMode(key) }
+        act("set_dark_mode") {
+            app.settings.setDarkMode(key)
+            setAppNightMode(app, key)
+        }
         app.events.log("setting_changed", "what" to "dark_mode", "value" to key)
     }
 

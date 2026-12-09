@@ -26,6 +26,7 @@ class CategoryLogicCasesTest {
             val e = c.expected
             when (i.str("dialog")) {
                 "add" -> {
+                    handled("expected", e, setOf("addEnabled", "hint", "swatchColor", "paletteTitle", "paletteHex"))
                     val all = categories(i)
                     val picked = i.str("pickedColor")?.let(::hex)
                     val view = CategoryRules.addView(all, i.str("typedName")!!, picked)
@@ -37,6 +38,7 @@ class CategoryLogicCasesTest {
                     e.str("paletteHex")?.let { eq("paletteHex", it, ColorHex.format(view.swatch)) }
                 }
                 "edit" -> {
+                    handled("expected", e, setOf("title", "noteFieldText", "swatchColor", "paletteTitle", "paletteHex"))
                     val cat = category(i.obj("category")!!, 1000)
                     e.str("title")?.let { eq("title", it, cat.name) }
                     if ("noteFieldText" in e) eq("noteFieldText", e.nullableStr("noteFieldText"), CategoryRules.editNoteField(cat))
@@ -74,6 +76,8 @@ class CategoryLogicCasesTest {
                 }
             }
             val view = CategoryRules.addView(all, name, picked)
+            handled("expected", e, setOf("addEnabled", "hint", "swatchColor", "paletteTitleAtFirstPick", "added"))
+            e.obj("added")?.let { handled("added", it, setOf("name", "color", "note")) }
             e.bool("addEnabled")?.let { eq("addEnabled", it, view.canAdd) }
             if ("hint" in e) eq("hint", e.nullableStr("hint"), view.hint)
             e.str("swatchColor")?.let { eq("swatchColor", it, ColorHex.format(view.swatch)) }
@@ -99,6 +103,7 @@ class CategoryLogicCasesTest {
         val checker = CaseChecker(table)
         for (c in CaseFiles.cases(table)) checker.case(c.id) {
             val home = c.input.arr("homeColors")!!.map { hex(it.asString()) }
+            handled("expected", c.expected, setOf("nextColor"))
             eq("nextColor", c.expected.str("nextColor"), ColorHex.format(CategoryRules.nextColor(home)))
         }
         checker.done()
@@ -116,6 +121,7 @@ class CategoryLogicCasesTest {
             val text = c.input.str("text")!!
             val e = c.expected
             val color = ColorHex.parse(text)
+            handled("expected", e, setOf("confirmEnabled", "hint", "color", "shown"))
             eq("confirmEnabled", e.bool("confirmEnabled"), color != null)
             if ("hint" in e) eq("hint", e.nullableStr("hint"), ColorHex.hint(text))
             if ("color" in e) eq("color", e.nullableStr("color"), color?.let(ColorHex::format))

@@ -1,0 +1,50 @@
+appId: app.timebox
+---
+# Screenshots of the settings dialogs that hold a text field, with the app
+# set to always dark (Robolectric cannot shoot these dialogs).
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+- tapOn: "設定"
+- scrollUntilVisible:
+    element:
+      text: "外觀"
+    direction: DOWN
+- tapOn: "外觀"
+- tapOn: "一律深色"
+- waitForAnimationToEnd
+- assertVisible:
+    text: "✓"
+    rightOf: "一律深色"
+- back
+- scrollUntilVisible:
+    element:
+      text: "預設長度"
+    direction: UP
+- takeScreenshot: settings_home_dark
+- tapOn: "預設長度"
+- assertVisible: "1 到 300 分鐘"
+- takeScreenshot: dialog_default_length_dark
+- tapOn: "取消"
+- tapOn: "分類"
+- tapOn: "＋ 新增分類"
+- assertVisible: "新增"
+- takeScreenshot: dialog_add_category_dark
+- tapOn: "取消"
+- tapOn: "興趣創作"
+- assertVisible: "儲存"
+- takeScreenshot: dialog_edit_category_dark
+- tapOn: "改顏色"
+- assertVisible: "「興趣創作」的顏色"
+- takeScreenshot: dialog_color_picker_dark
+- tapOn: "取消"

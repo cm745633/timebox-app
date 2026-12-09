@@ -38,11 +38,13 @@ object SoundRules {
     data class Now(val name: String, val hint: String?)
 
     /**
-     * [readable] is whether the chosen sound can be read; the phone's default
-     * alarm sound is not checked and always shows its name.
+     * [readable] is whether the chosen sound can be read, null while it is
+     * being checked (no name yet); the phone's default alarm sound is not
+     * checked and always shows its name.
      */
-    fun now(choice: SoundChoice, readable: Boolean): Now = when {
+    fun now(choice: SoundChoice, readable: Boolean?): Now = when {
         choice == SoundChoice.PhoneDefault -> Now(PHONE_DEFAULT_NAME, null)
+        readable == null -> Now("", null)
         !readable -> Now(UNREADABLE_NAME, UNREADABLE_HINT)
         else -> Now(name(choice), null)
     }

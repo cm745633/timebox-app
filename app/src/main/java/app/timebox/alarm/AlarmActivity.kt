@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import app.timebox.MainActivity
 import app.timebox.AppTheme
+import app.timebox.readSettingsForFirstFrame
 import app.timebox.timebox
 import app.timebox.ui.TimeUpScreen
 import kotlinx.coroutines.launch
@@ -38,8 +39,9 @@ class AlarmActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             app.scope.launch { AlarmService.fullScreenShown(app, sessionId, shownAt, locked) }
         }
+        val first = readSettingsForFirstFrame()
         setContent {
-            AppTheme {
+            AppTheme(first) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     TimeUpScreen(label, length, System.currentTimeMillis(), onAck = ::acknowledge)
                 }

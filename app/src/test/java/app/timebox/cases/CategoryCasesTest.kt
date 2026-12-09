@@ -44,6 +44,7 @@ class CategoryCasesTest {
                 val repo = Repository(db, EventLog(log), { CaseFiles.ZONE })
                 runBlocking {
                     putCategories(db, repo, c.input)
+                    handled("expected", c.expected, setOf("steps"))
                     val steps = c.expected.arr("steps")!!.map { it.asObject() }
                     c.input.arr("operations")!!.map { it.asObject() }.forEachIndexed { i, op ->
                         val all = repo.categoryOrder()
@@ -100,6 +101,8 @@ class CategoryCasesTest {
     }
 
     private suspend fun CaseChecker.CaseScope.checkStep(p: String, step: JsonObject, all: List<Category>, db: AppDatabase) {
+        handled(p, step, setOf("addAccepted", "home", "restoreDefaultsShown", "all", "shownNotes", "sortValues"))
+        step.arr("all")?.forEach { handled("$p all", it.asObject(), setOf("name", "color", "note", "onHome")) }
         step.arr("home")?.let { eq("$p home", it.map { n -> n.asString() }, CategoryRules.home(all).map { c -> c.name }) }
         step.bool("restoreDefaultsShown")?.let { eq("$p restoreDefaultsShown", it, CategoryRules.restoreShown(all)) }
         step.arr("all")?.let { expected ->

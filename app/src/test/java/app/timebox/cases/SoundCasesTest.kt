@@ -64,6 +64,7 @@ class SoundCasesTest {
 
                 val e = c.expected
                 val now = SoundRules.now(choice, selectedReadable)
+                handled("expected", e, setOf("nowName", "nowHint", "settingsValue", "alarmSource", "loggedSource", "customFilesAfter"))
                 e.str("nowName")?.let { eq("nowName", it, now.name) }
                 if ("nowHint" in e) eq("nowHint", e.nullableStr("nowHint"), now.hint)
                 // The settings row: the name, or "讀不到" (SettingsHome, checked by settings_home_rows.json).

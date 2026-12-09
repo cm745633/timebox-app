@@ -183,7 +183,7 @@ fun CustomSoundsPage(
 
 /** The three sound pages, wired to the view model. */
 @Composable
-internal fun SoundSettings(vm: MainViewModel, page: SettingsPage, chosen: SoundChoice, readable: Boolean) {
+internal fun SoundSettings(vm: MainViewModel, page: SettingsPage, chosen: SoundChoice, readable: Boolean?) {
     val context = LocalContext.current
     val playing by vm.previewKey.collectAsStateWithLifecycle()
     // Leaving the app stops a preview too.

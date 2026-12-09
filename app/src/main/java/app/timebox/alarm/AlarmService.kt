@@ -133,11 +133,16 @@ class AlarmService : Service() {
      * fails, the phone's default alarm sound is used so the ringing never waits.
      */
     private fun chosenSound(): SoundChoice = try {
-        SoundRules.decode(runBlocking(Dispatchers.IO) { withTimeoutOrNull(SETTINGS_READ_MS) { timebox.settings.current().sound } })
+        // Wrapped, so a timeout (null) is told apart from "no sound chosen" (a null setting).
+        val read = runBlocking(Dispatchers.IO) { withTimeoutOrNull(SETTINGS_READ_MS) { Stored(timebox.settings.current().sound) } }
+        if (read == null) timebox.events.log("read_sound_setting", "timeout" to true, "ms" to SETTINGS_READ_MS)
+        SoundRules.decode(read?.sound)
     } catch (e: Exception) {
         timebox.events.error("read_sound_setting", e)
         SoundChoice.PhoneDefault
     }
+
+    private class Stored(val sound: String?)
 
     companion object {
         const val PLAY_MS = 8_000L

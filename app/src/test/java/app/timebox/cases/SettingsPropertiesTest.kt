@@ -333,11 +333,12 @@ class SettingsPropertiesTest {
         val gen = arbitrary { rs ->
             val r = rs.random
             val all = categories(r)
-            val sorts = all.indices.map { it * r.nextInt(1, 5) + r.nextInt(3) }.sorted().distinct()
+            // Increasing with gaps of 1 to 4, so no two are the same.
+            var value = r.nextInt(3)
+            val sorts = all.indices.map { i -> if (i > 0) value += r.nextInt(1, 5); value }
             Triple(all, sorts, r.nextLong())
         }
         checkAll(60, gen) { (all, sorts, seed) ->
-            if (sorts.size != all.size) return@checkAll
             val r = Random(seed)
             val db = AppDatabase.open(ApplicationProvider.getApplicationContext(), name = null)
             val log = File.createTempFile("log", ".jsonl")

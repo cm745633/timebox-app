@@ -63,6 +63,11 @@ class DefaultLengthCasesTest {
 
             vm.selectTab(Tab.SETTINGS)
             val shownAtOpen = DefaultLengthField.initial(storedDefault())
+            handled(
+                "expected",
+                c.expected,
+                setOf("initialFieldText", "confirmEnabled", "defaultAfter", "settingsValue", "reopenFieldText", "homeChip", "homeMinutes", "startButton"),
+            )
             c.expected.str("initialFieldText")?.let { eq("initialFieldText", it, shownAtOpen) }
             val confirmed = DefaultLengthField.confirm(i.str("fieldText")!!)
             eq("confirmEnabled", c.expected.bool("confirmEnabled"), confirmed != null)

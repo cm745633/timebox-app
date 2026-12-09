@@ -31,11 +31,14 @@ class SettingsCasesTest {
                 ),
             )
             val e = c.expected
+            handled("expected", e, setOf("groups", "alsoInGroup", "absentRows"))
             e.arr("groups")?.let { expectedGroups ->
                 eq("group titles", expectedGroups.map { it.asObject().str("title") }, groups.map { it.title })
                 for (eg in expectedGroups.map { it.asObject() }) {
                     val g = groups.firstOrNull { it.title == eg.str("title") } ?: continue
+                    handled("group", eg, setOf("title", "rows"))
                     val rows = eg.arr("rows")!!.map { it.asObject() }
+                    rows.forEach { handled("row ${it.str("title")}", it, setOf("title", "value", "subtitle")) }
                     eq("${g.title}: row titles", rows.map { it.str("title") }, g.rows.map { it.title })
                     for (er in rows) {
                         val r = g.rows.firstOrNull { it.title == er.str("title") } ?: continue
@@ -81,6 +84,7 @@ class SettingsCasesTest {
             // An ended day is followed by the open day that started when it ended.
             val days = if (end == null) listOf(day) else listOf(day, Day(date = date.plusDays(1), start = end))
             val now = i.time("now")!!
+            handled("expected", c.expected, setOf("homeBarShown", "fillShown"))
             eq("homeBarShown", c.expected.bool("homeBarShown"), rules.bedtimeBar(days, now)?.date == date)
             eq("fillShown", c.expected.bool("fillShown"), rules.canFill(days, date, now))
         }
