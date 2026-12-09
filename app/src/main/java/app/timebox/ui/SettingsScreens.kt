@@ -134,7 +134,7 @@ fun DialogButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
 
 /** "預設長度": a number field filled with the current default, 1 to 300 minutes. */
 @Composable
-fun DefaultLengthDialog(current: Int, onConfirm: (Int) -> Unit, onDismiss: () -> Unit, autoFocus: Boolean = true) {
+fun DefaultLengthDialog(current: Int, onConfirm: (Int) -> Unit, onDismiss: () -> Unit) {
     val initial = DefaultLengthField.initial(current)
     var field by remember { mutableStateOf(TextFieldValue(initial, TextRange(initial.length))) }
     val focus = remember { FocusRequester() }
@@ -167,7 +167,7 @@ fun DefaultLengthDialog(current: Int, onConfirm: (Int) -> Unit, onDismiss: () ->
         confirmButton = { DialogButton("確定", enabled = value != null) { value?.let(onConfirm) } },
         dismissButton = { DialogButton("取消", onClick = onDismiss) },
     )
-    if (autoFocus) LaunchedEffect(Unit) { focus.requestFocus() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
 }
 
 /** The appearance page: accent and dark mode, the chosen row ticked; a tap applies it at once. */

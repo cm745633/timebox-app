@@ -197,7 +197,7 @@ private fun ColorLine(color: Int, onChange: () -> Unit) {
     }
 }
 
-/** "新增分類": name ([autoFocus] focuses it), colour and note; the add button follows [view]. */
+/** "新增分類": name (focused), colour and note; the add button follows [view]. */
 @Composable
 fun AddCategoryDialog(
     name: String,
@@ -208,7 +208,6 @@ fun AddCategoryDialog(
     onChangeColor: () -> Unit,
     onAdd: () -> Unit,
     onDismiss: () -> Unit,
-    autoFocus: Boolean = true,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -216,7 +215,7 @@ fun AddCategoryDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Label("名稱")
-                NoteField(name, onName, placeholder = "", singleLine = true, autoFocus = autoFocus)
+                NoteField(name, onName, placeholder = "", singleLine = true, autoFocus = true)
                 if (view.hint != null) Text(view.hint, color = Quiet, style = MaterialTheme.typography.bodySmall)
                 ColorLine(view.swatch, onChangeColor)
                 Label("備註")
