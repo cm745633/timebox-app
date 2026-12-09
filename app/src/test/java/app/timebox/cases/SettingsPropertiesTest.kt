@@ -368,4 +368,17 @@ class SettingsPropertiesTest {
             }
         }
     }
+
+    /** Every property of the table has a test above (drag_renumbers: repositoryRenumbers). */
+    @Test
+    fun allPropertiesAreCovered() {
+        val ids = CaseFiles.cases("settings_properties.json").map { it.id }.toSet()
+        val covered = setOf(
+            "drag_keeps_sets", "drag_renumbers", "drag_home_order", "drag_others_relative_order", "delete_only_flips_home",
+            "add_new_appends", "add_existing_deleted_restores", "identity_normalization", "auto_color_minimum",
+            "restore_defaults_completes", "hex_valid_iff", "default_length_valid_iff", "bedtime_bar_monotonic",
+            "drag_same_position_noop",
+        )
+        assertEquals(ids, covered)
+    }
 }
