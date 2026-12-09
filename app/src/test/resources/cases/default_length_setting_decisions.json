@@ -1,0 +1,63 @@
+{
+  "topic": "預設長度對話框數字欄先填的字，以及自訂預設時開始按鈕的分鐘數",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "field_prefilled_default",
+      "description": "打開預設長度對話框時數字欄先填目前的預設值",
+      "source": "計劃 4. 設定・步驟 4 的細節・步驟 4 出題時列出的（12）",
+      "input": {
+        "currentDefault": 90,
+        "homeLengthBefore": 90,
+        "fieldText": "45",
+        "afterwards": [],
+        "tapCategory": "被動娛樂"
+      },
+      "expected": {
+        "initialFieldText": "90",
+        "confirmEnabled": true,
+        "defaultAfter": 45,
+        "reopenFieldText": "45"
+      }
+    },
+    {
+      "id": "field_prefilled_custom_default",
+      "description": "預設值是自訂長度時數字欄先填它",
+      "source": "計劃 4. 設定・步驟 4 的細節・步驟 4 出題時列出的（12）",
+      "input": {
+        "currentDefault": 25,
+        "homeLengthBefore": 60,
+        "fieldText": "301",
+        "afterwards": [],
+        "tapCategory": "遊戲"
+      },
+      "expected": {
+        "initialFieldText": "25",
+        "confirmEnabled": false,
+        "defaultAfter": 25,
+        "reopenFieldText": "25",
+        "homeMinutes": 60
+      }
+    },
+    {
+      "id": "custom_default_start_minutes",
+      "description": "預設長度設成不是快選的值，開始按鈕上是那個分鐘數",
+      "source": "計劃 4. 設定・步驟 4 的細節・步驟 4 出題時列出的（17）",
+      "input": {
+        "currentDefault": 90,
+        "homeLengthBefore": 120,
+        "fieldText": "75",
+        "afterwards": [],
+        "tapCategory": "興趣創作"
+      },
+      "expected": {
+        "initialFieldText": "90",
+        "confirmEnabled": true,
+        "defaultAfter": 75,
+        "reopenFieldText": "75",
+        "homeMinutes": 75,
+        "startButton": "開始 75 分鐘・興趣創作"
+      }
+    }
+  ]
+}

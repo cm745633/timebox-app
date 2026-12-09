@@ -182,6 +182,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         app.scope.launch { Backup.runIfDue(app) }
     }
 
+    // Settings.
+
+    fun openSettingsPage(page: SettingsPage) {
+        nav.value = nav.value.openSettings(page)
+        app.events.log("settings_open", "page" to page.name)
+    }
+
+    fun settingsBack() {
+        nav.value = nav.value.settingsBack()
+    }
+
+    /** A new default length; the home screen switches to it at once. */
+    fun setDefaultLength(minutes: Int) {
+        home.value = HomeChoice.initial(minutes)
+        act("set_default_length") { app.settings.setDefaultLength(minutes) }
+        app.events.log("setting_changed", "what" to "default_length", "value" to minutes)
+    }
+
+    /** When the bedtime bar shows, in minutes after midnight. */
+    fun setBedtimeTime(minute: Int) {
+        act("set_bedtime_time") { app.settings.setBedtimeBarMinute(minute) }
+        app.events.log("setting_changed", "what" to "bedtime_time", "value" to minute)
+    }
+
     fun exportToDownloads() = act("export") {
         exportMessage.value = "匯出中…"
         exportMessage.value = try {

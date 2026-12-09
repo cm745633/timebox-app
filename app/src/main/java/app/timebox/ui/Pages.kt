@@ -573,7 +573,14 @@ fun SegmentEditor(
 @Composable
 internal fun TimeDialog(initial: Long, zone: ZoneId, onPick: (Int, Int) -> Unit, onDismiss: () -> Unit, startTyping: Boolean = false) {
     val t = Instant.ofEpochMilli(initial).atZone(zone)
-    val state = rememberTimePickerState(initialHour = t.hour, initialMinute = t.minute, is24Hour = true)
+    TimeDialog(t.hour, t.minute, onPick, onDismiss, startTyping)
+}
+
+/** The dial first; the keyboard icon switches to typing. 24-hour. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
+@Composable
+internal fun TimeDialog(hour: Int, minute: Int, onPick: (Int, Int) -> Unit, onDismiss: () -> Unit, startTyping: Boolean = false) {
+    val state = rememberTimePickerState(initialHour = hour, initialMinute = minute, is24Hour = true)
     var typing by rememberSaveable { mutableStateOf(startTyping) }
     val mode = if (typing) TimePickerDisplayMode.Input else TimePickerDisplayMode.Picker
     TimePickerDialog(

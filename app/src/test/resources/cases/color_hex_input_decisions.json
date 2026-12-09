@@ -1,0 +1,113 @@
+{
+  "topic": "色碼欄在步驟 4 出題後定的規則：空字串、全形字元、各種前後空白",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "empty",
+      "description": "空的色碼欄：確定按不了、照樣顯示灰字",
+      "source": "計劃 4. 設定・步驟 4 的細節・步驟 4 出題時列出的（6）",
+      "input": {
+        "text": ""
+      },
+      "expected": {
+        "confirmEnabled": false,
+        "hint": "色碼要像 #F47230",
+        "color": null
+      }
+    },
+    {
+      "id": "fullwidth_all",
+      "description": "全形的＃和字母數字：寫法不對",
+      "source": "計劃 4. 設定・步驟 4 的細節・步驟 4 出題時列出的（8）",
+      "input": {
+        "text": "＃Ｆ４７２３０"
+      },
+      "expected": {
+        "confirmEnabled": false,
+        "hint": "色碼要像 #F47230",
+        "color": null
+      }
+    },
+    {
+      "id": "fullwidth_hash_only",
+      "description": "只有＃是全形：寫法不對",
+      "source": "計劃 4. 設定・步驟 4 的細節・審查步驟 4 測試題時再定的（色碼的全形空白）",
+      "input": {
+        "text": "＃F47230"
+      },
+      "expected": {
+        "confirmEnabled": false,
+        "hint": "色碼要像 #F47230",
+        "color": null
+      }
+    },
+    {
+      "id": "fullwidth_one_digit",
+      "description": "其中一個數字是全形：寫法不對",
+      "source": "計劃 4. 設定・步驟 4 的細節・審查步驟 4 測試題時再定的（色碼的全形空白）",
+      "input": {
+        "text": "#F4723０"
+      },
+      "expected": {
+        "confirmEnabled": false,
+        "hint": "色碼要像 #F47230",
+        "color": null
+      }
+    },
+    {
+      "id": "fullwidth_space_around",
+      "description": "前後是全形空白：去掉後是對的寫法",
+      "source": "計劃 4. 設定・步驟 4 的細節・審查步驟 4 測試題時再定的（色碼的全形空白）",
+      "input": {
+        "text": "\u3000#f47230\u3000"
+      },
+      "expected": {
+        "confirmEnabled": true,
+        "hint": null,
+        "color": "#F47230",
+        "shown": "#F47230"
+      }
+    },
+    {
+      "id": "nbsp_around",
+      "description": "前後是不換行空白：去掉後是對的寫法",
+      "source": "計劃 4. 設定・步驟 4 的細節・審查步驟 4 測試題時再定的（色碼的全形空白）",
+      "input": {
+        "text": "\u00a06A4CE2\u00a0"
+      },
+      "expected": {
+        "confirmEnabled": true,
+        "hint": null,
+        "color": "#6A4CE2",
+        "shown": "#6A4CE2"
+      }
+    },
+    {
+      "id": "tab_newline_around",
+      "description": "前面跳格、後面換行：去掉後是對的寫法",
+      "source": "計劃 4. 設定・步驟 4 的細節・審查步驟 4 測試題時再定的（色碼的全形空白）",
+      "input": {
+        "text": "\t#00b894\n"
+      },
+      "expected": {
+        "confirmEnabled": true,
+        "hint": null,
+        "color": "#00B894",
+        "shown": "#00B894"
+      }
+    },
+    {
+      "id": "fullwidth_space_inside",
+      "description": "全形空白在中間：寫法不對",
+      "source": "計劃 4. 設定・步驟 4 的細節・審查步驟 4 測試題時再定的（色碼的全形空白）",
+      "input": {
+        "text": "#F4\u30007230"
+      },
+      "expected": {
+        "confirmEnabled": false,
+        "hint": "色碼要像 #F47230",
+        "color": null
+      }
+    }
+  ]
+}

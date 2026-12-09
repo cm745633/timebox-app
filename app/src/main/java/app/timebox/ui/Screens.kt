@@ -301,25 +301,6 @@ fun AnswerScreen(
     }
 }
 
-/** Temporary entry for export and the lock-screen test, until the settings page exists. */
-@Composable
-fun SettingsTab(
-    onExport: () -> Unit,
-    onShare: () -> Unit,
-    onLockTest: () -> Unit,
-    message: String?,
-    modifier: Modifier = Modifier,
-) {
-    Page(modifier) {
-        Text("設定", style = MaterialTheme.typography.headlineSmall)
-        ActionButton("匯出紀錄（存到下載）", onClick = onExport, modifier = Modifier.fillMaxWidth())
-        ActionButton("分享紀錄", onClick = onShare, filled = false, modifier = Modifier.fillMaxWidth())
-        if (message != null) Text(message, color = Quiet)
-        Spacer(Modifier.height(16.dp))
-        ActionButton("再做一次鎖定試響", onClick = onLockTest, filled = false, modifier = Modifier.fillMaxWidth())
-    }
-}
-
 @Composable
 fun GateIntro(onStart: () -> Unit, onSkip: () -> Unit, modifier: Modifier = Modifier) {
     Page(modifier) {

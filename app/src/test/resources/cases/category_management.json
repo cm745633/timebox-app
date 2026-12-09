@@ -1,0 +1,715 @@
+{
+  "topic": "分類頁的新增、刪除、拖拉排序、加回預設分類、改備註、改顏色，每步之後的首頁順序、整條順序和各分類的資料",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "new_name_auto_color",
+      "description": "新增沒用過的名稱，自動配首頁上用得最少的預設色，放在最後，備註空白存成空值",
+      "source": "計劃 4. 設定・步驟 4 的細節・分類頁・新增、自動配色",
+      "input": {
+        "categories": "DEFAULTS",
+        "operations": [ { "op": "add", "name": "讀書" } ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "addAccepted": true,
+            "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲", "讀書"],
+            "restoreDefaultsShown": false,
+            "all": [
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true },
+              { "name": "讀書", "color": "#EE7FAC", "note": null, "onHome": true }
+            ],
+            "shownNotes": { "讀書": null, "被動娛樂": "滑手機、追劇、看影片" }
+          }
+        ]
+      }
+    },
+    {
+      "id": "new_name_picked_color_and_note",
+      "description": "新增新名稱時用改顏色選過顏色、打了備註，存選的顏色和打的備註",
+      "source": "計劃 4. 設定・步驟 4 的細節・分類頁・新增（新的名稱）",
+      "input": {
+        "categories": "DEFAULTS",
+        "operations": [ { "op": "add", "name": "運動", "pickedColor": "#008A17", "noteText": "跑步、伸展" } ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "addAccepted": true,
+            "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲", "運動"],
+            "restoreDefaultsShown": false,
+            "all": [
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true },
+              { "name": "運動", "color": "#008A17", "note": "跑步、伸展", "onHome": true }
+            ],
+            "shownNotes": { "運動": "跑步、伸展" }
+          }
+        ]
+      }
+    },
+    {
+      "id": "readd_deleted_default",
+      "description": "刪掉預設分類後新增同名，加回首頁、放到整條順序最後，顏色和備註照原本",
+      "source": "計劃 已定案・分類和顏色綁在一起；4. 設定・步驟 4 的細節・新增（和刪掉的分類同名）",
+      "input": {
+        "categories": "DEFAULTS",
+        "operations": [
+          { "op": "delete", "name": "基本生活" },
+          { "op": "add", "name": "基本生活" }
+        ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "home": ["被動娛樂", "興趣創作", "遊戲"],
+            "restoreDefaultsShown": true,
+            "all": [
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": false },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true }
+            ]
+          },
+          {
+            "addAccepted": true,
+            "home": ["被動娛樂", "興趣創作", "遊戲", "基本生活"],
+            "restoreDefaultsShown": false,
+            "all": [
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true },
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true }
+            ],
+            "shownNotes": { "基本生活": "吃飯、洗澡、家事" }
+          }
+        ]
+      }
+    },
+    {
+      "id": "readd_keeps_last_color_and_note",
+      "description": "改過顏色和備註再刪掉，新增同名時接回刪掉前最後的顏色和備註",
+      "source": "計劃 已定案・分類和顏色綁在一起、分類備註；4. 設定・步驟 4 的細節・新增",
+      "input": {
+        "categories": "DEFAULTS",
+        "operations": [
+          { "op": "editColor", "name": "興趣創作", "color": "#6A4CE2" },
+          { "op": "editNote", "name": "興趣創作", "noteText": "手作、拼圖" },
+          { "op": "delete", "name": "興趣創作" },
+          { "op": "add", "name": "興趣創作" }
+        ]
+      },
+      "expected": {
+        "steps": [
+          { "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲"], "restoreDefaultsShown": false },
+          { "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲"], "restoreDefaultsShown": false, "shownNotes": { "興趣創作": "手作、拼圖" } },
+          { "home": ["被動娛樂", "基本生活", "遊戲"], "restoreDefaultsShown": true },
+          {
+            "addAccepted": true,
+            "home": ["被動娛樂", "基本生活", "遊戲", "興趣創作"],
+            "restoreDefaultsShown": false,
+            "all": [
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true },
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true },
+              { "name": "興趣創作", "color": "#6A4CE2", "note": "手作、拼圖", "onHome": true }
+            ],
+            "shownNotes": { "興趣創作": "手作、拼圖" }
+          }
+        ]
+      }
+    },
+    {
+      "id": "readd_width_and_space_variant",
+      "description": "打的名稱和刪掉的分類只差全形半形和前後空白，算同一個，加回後名稱維持原本存的寫法",
+      "source": "計劃 資料結構・分類；2-2 出題後主對話補的決定（3）；4. 設定・步驟 4 的細節・新增",
+      "input": {
+        "categories": [
+          { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true, "isDefault": true },
+          { "name": "Yoga", "color": "#008A17", "note": "伸展", "onHome": false, "isDefault": false },
+          { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true, "isDefault": true },
+          { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true, "isDefault": true },
+          { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true, "isDefault": true }
+        ],
+        "operations": [ { "op": "add", "name": "　Ｙｏｇａ " } ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "addAccepted": true,
+            "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲", "Yoga"],
+            "restoreDefaultsShown": false,
+            "all": [
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true },
+              { "name": "Yoga", "color": "#008A17", "note": "伸展", "onHome": true }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "readd_picked_color_and_typed_note",
+      "description": "加回刪掉的分類時選過顏色、打了備註，用選的顏色和打的備註，並移到整條最後",
+      "source": "計劃 4. 設定・步驟 4 的細節・新增（和刪掉的分類同名）",
+      "input": {
+        "categories": [
+          { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true, "isDefault": true },
+          { "name": "讀書", "color": "#EE7FAC", "note": null, "onHome": false, "isDefault": false },
+          { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true, "isDefault": true },
+          { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true, "isDefault": true },
+          { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true, "isDefault": true }
+        ],
+        "operations": [ { "op": "add", "name": "讀書", "pickedColor": "#257DE0", "noteText": "課本、筆記" } ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "addAccepted": true,
+            "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲", "讀書"],
+            "restoreDefaultsShown": false,
+            "all": [
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true },
+              { "name": "讀書", "color": "#257DE0", "note": "課本、筆記", "onHome": true }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "readd_blank_note_keeps_cleared",
+      "description": "清空過備註的預設分類刪掉再加回，備註欄空白時接回空字串，首頁只顯示名稱",
+      "source": "計劃 已定案・分類備註；資料結構・分類（空值和空字串）；4. 設定・步驟 4 的細節・新增",
+      "input": {
+        "categories": "DEFAULTS",
+        "operations": [
+          { "op": "editNote", "name": "遊戲", "noteText": "" },
+          { "op": "delete", "name": "遊戲" },
+          { "op": "add", "name": "遊戲" }
+        ]
+      },
+      "expected": {
+        "steps": [
+          { "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲"], "shownNotes": { "遊戲": null } },
+          { "home": ["被動娛樂", "興趣創作", "基本生活"], "restoreDefaultsShown": true },
+          {
+            "addAccepted": true,
+            "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲"],
+            "restoreDefaultsShown": false,
+            "all": [
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": "", "onHome": true }
+            ],
+            "shownNotes": { "遊戲": null }
+          }
+        ]
+      }
+    },
+    {
+      "id": "readd_same_color_as_home_allowed",
+      "description": "加回的分類顏色和首頁上的分類相同時照樣用上次的顏色，不檢查重複",
+      "source": "計劃 已定案・分類和顏色綁在一起（不檢查顏色太像或重複）",
+      "input": {
+        "categories": [
+          { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true, "isDefault": true },
+          { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true, "isDefault": true },
+          { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true, "isDefault": true },
+          { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true, "isDefault": true },
+          { "name": "讀書", "color": "#257DE0", "note": null, "onHome": false, "isDefault": false }
+        ],
+        "operations": [ { "op": "add", "name": "讀書" } ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "addAccepted": true,
+            "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲", "讀書"],
+            "all": [
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true },
+              { "name": "讀書", "color": "#257DE0", "note": null, "onHome": true }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "same_as_home_rejected",
+      "description": "和首頁上分類同名（含全形半形、前後空白不同）不能新增；英文大小寫不同算新名稱",
+      "source": "計劃 資料結構・分類；4. 設定・步驟 4 的細節・新增（和首頁上的分類同名）",
+      "input": {
+        "categories": [
+          { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true, "isDefault": true },
+          { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true, "isDefault": true },
+          { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true, "isDefault": true },
+          { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true, "isDefault": true },
+          { "name": "Gym", "color": "#EE7FAC", "note": null, "onHome": true, "isDefault": false }
+        ],
+        "operations": [
+          { "op": "add", "name": "Ｇｙｍ" },
+          { "op": "add", "name": " Gym" },
+          { "op": "add", "name": "被動娛樂　" },
+          { "op": "add", "name": "gym" }
+        ]
+      },
+      "expected": {
+        "steps": [
+          { "addAccepted": false, "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲", "Gym"] },
+          { "addAccepted": false, "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲", "Gym"] },
+          { "addAccepted": false, "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲", "Gym"] },
+          {
+            "addAccepted": true,
+            "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲", "Gym", "gym"],
+            "all": [
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true },
+              { "name": "Gym", "color": "#EE7FAC", "note": null, "onHome": true },
+              { "name": "gym", "color": "#008A17", "note": null, "onHome": true }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "blank_name_rejected",
+      "description": "名稱去掉前後空白（含全形空白、跳格）後是空的，不能新增",
+      "source": "計劃 2-2 出題後主對話補的決定（3）；4. 設定・步驟 4 的細節・新增（名稱空白）",
+      "input": {
+        "categories": "DEFAULTS",
+        "operations": [
+          { "op": "add", "name": "" },
+          { "op": "add", "name": "   " },
+          { "op": "add", "name": "　" },
+          { "op": "add", "name": "\t " }
+        ]
+      },
+      "expected": {
+        "steps": [
+          { "addAccepted": false, "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲"] },
+          { "addAccepted": false, "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲"] },
+          { "addAccepted": false, "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲"] },
+          { "addAccepted": false, "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲"], "restoreDefaultsShown": false }
+        ]
+      }
+    },
+    {
+      "id": "zero_width_name",
+      "description": "只有零寬字元的名稱可以新增，再打一次同樣的名稱就是和首頁上的同名",
+      "source": "計劃 2-2 補題的決定（13）；4. 設定・步驟 4 的細節・新增",
+      "input": {
+        "categories": "DEFAULTS",
+        "operations": [
+          { "op": "add", "name": "\u200b" },
+          { "op": "add", "name": "\u200b" }
+        ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "addAccepted": true,
+            "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲", "\u200b"],
+            "all": [
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true },
+              { "name": "\u200b", "color": "#EE7FAC", "note": null, "onHome": true }
+            ]
+          },
+          { "addAccepted": false, "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲", "\u200b"] }
+        ]
+      }
+    },
+    {
+      "id": "delete_cancel_then_confirm",
+      "description": "刪除時按取消什麼都不變；按刪除才從首頁拿掉，整條順序不變",
+      "source": "計劃 4. 設定・步驟 4 的細節・分類頁・刪除",
+      "input": {
+        "categories": "DEFAULTS",
+        "operations": [
+          { "op": "deleteCancel", "name": "遊戲" },
+          { "op": "delete", "name": "遊戲" }
+        ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲"],
+            "restoreDefaultsShown": false,
+            "all": [
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true }
+            ]
+          },
+          {
+            "home": ["被動娛樂", "興趣創作", "基本生活"],
+            "restoreDefaultsShown": true,
+            "all": [
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": false }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "delete_every_category_then_restore",
+      "description": "最後一個分類也能刪，首頁變空；加回預設分類照預設順序全部回來",
+      "source": "計劃 4. 設定・步驟 4 的細節・分類頁・刪除、加回預設分類",
+      "input": {
+        "categories": "DEFAULTS",
+        "operations": [
+          { "op": "delete", "name": "被動娛樂" },
+          { "op": "delete", "name": "興趣創作" },
+          { "op": "delete", "name": "基本生活" },
+          { "op": "delete", "name": "遊戲" },
+          { "op": "restoreDefaults" }
+        ]
+      },
+      "expected": {
+        "steps": [
+          { "home": ["興趣創作", "基本生活", "遊戲"], "restoreDefaultsShown": true },
+          { "home": ["基本生活", "遊戲"], "restoreDefaultsShown": true },
+          { "home": ["遊戲"], "restoreDefaultsShown": true },
+          {
+            "home": [],
+            "restoreDefaultsShown": true,
+            "all": [
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": false },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": false },
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": false },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": false }
+            ]
+          },
+          {
+            "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲"],
+            "restoreDefaultsShown": false,
+            "all": [
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true }
+            ],
+            "shownNotes": { "被動娛樂": "滑手機、追劇、看影片", "遊戲": "玩遊戲、做每日任務" }
+          }
+        ]
+      }
+    },
+    {
+      "id": "restore_defaults_order_and_binding",
+      "description": "加回預設分類把不在首頁的預設分類照預設順序接到最後，顏色和備註用刪掉前最後的",
+      "source": "計劃 已定案・加回預設；4. 設定・步驟 4 的細節・加回預設分類",
+      "input": {
+        "categories": [
+          { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true, "isDefault": true },
+          { "name": "遊戲", "color": "#6A4CE2", "note": "手機遊戲", "onHome": false, "isDefault": true },
+          { "name": "讀書", "color": "#EE7FAC", "note": null, "onHome": true, "isDefault": false },
+          { "name": "基本生活", "color": "#00B894", "note": "煮飯", "onHome": false, "isDefault": true },
+          { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true, "isDefault": true }
+        ],
+        "operations": [ { "op": "restoreDefaults" } ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "home": ["被動娛樂", "讀書", "興趣創作", "基本生活", "遊戲"],
+            "restoreDefaultsShown": false,
+            "all": [
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true },
+              { "name": "讀書", "color": "#EE7FAC", "note": null, "onHome": true },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "基本生活", "color": "#00B894", "note": "煮飯", "onHome": true },
+              { "name": "遊戲", "color": "#6A4CE2", "note": "手機遊戲", "onHome": true }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "restore_hidden_when_only_custom_deleted",
+      "description": "只刪掉自己新增的分類時不出現加回預設分類",
+      "source": "計劃 已定案・加回預設；4. 設定・步驟 4 的細節・分類頁",
+      "input": {
+        "categories": [
+          { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true, "isDefault": true },
+          { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true, "isDefault": true },
+          { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true, "isDefault": true },
+          { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true, "isDefault": true },
+          { "name": "讀書", "color": "#EE7FAC", "note": null, "onHome": true, "isDefault": false }
+        ],
+        "operations": [ { "op": "delete", "name": "讀書" } ]
+      },
+      "expected": {
+        "steps": [
+          { "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲"], "restoreDefaultsShown": false }
+        ]
+      }
+    },
+    {
+      "id": "drag_over_deleted",
+      "description": "拖拉時中間夾著刪掉的分類：被拖的放到新位置前一個首頁分類的緊後面，重新編號",
+      "source": "計劃 4. 設定・步驟 4 的細節・拖拉排序",
+      "input": {
+        "categories": [
+          { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true, "isDefault": true },
+          { "name": "讀書", "color": "#EE7FAC", "note": null, "onHome": false, "isDefault": false },
+          { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true, "isDefault": true },
+          { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true, "isDefault": true },
+          { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true, "isDefault": true }
+        ],
+        "operations": [ { "op": "drag", "name": "遊戲", "toHomeIndex": 1 } ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "home": ["被動娛樂", "遊戲", "興趣創作", "基本生活"],
+            "all": [
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true },
+              { "name": "讀書", "color": "#EE7FAC", "note": null, "onHome": false },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "drag_to_front_then_readd",
+      "description": "拖到最前面放到原本最前面那個首頁分類的前面，刪掉的位置不動；之後加回的接在最後",
+      "source": "計劃 4. 設定・步驟 4 的細節・拖拉排序、新增",
+      "input": {
+        "categories": [
+          { "name": "讀書", "color": "#EE7FAC", "note": null, "onHome": false, "isDefault": false },
+          { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true, "isDefault": true },
+          { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true, "isDefault": true },
+          { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true, "isDefault": true },
+          { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true, "isDefault": true }
+        ],
+        "operations": [
+          { "op": "drag", "name": "基本生活", "toHomeIndex": 0 },
+          { "op": "add", "name": "讀書" }
+        ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "home": ["基本生活", "被動娛樂", "興趣創作", "遊戲"],
+            "all": [
+              { "name": "讀書", "color": "#EE7FAC", "note": null, "onHome": false },
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true },
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true }
+            ]
+          },
+          {
+            "addAccepted": true,
+            "home": ["基本生活", "被動娛樂", "興趣創作", "遊戲", "讀書"],
+            "all": [
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true },
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true },
+              { "name": "讀書", "color": "#EE7FAC", "note": null, "onHome": true }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "drag_to_end",
+      "description": "把第一個拖到最後面，放到最後一個首頁分類的緊後面",
+      "source": "計劃 4. 設定・步驟 4 的細節・拖拉排序",
+      "input": {
+        "categories": [
+          { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true, "isDefault": true },
+          { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true, "isDefault": true },
+          { "name": "運動", "color": "#008A17", "note": null, "onHome": false, "isDefault": false },
+          { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true, "isDefault": true },
+          { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true, "isDefault": true }
+        ],
+        "operations": [ { "op": "drag", "name": "被動娛樂", "toHomeIndex": 3 } ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "home": ["興趣創作", "基本生活", "遊戲", "被動娛樂"],
+            "all": [
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "運動", "color": "#008A17", "note": null, "onHome": false },
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true },
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "drag_lands_before_deleted",
+      "description": "新位置前一個首頁分類後面跟著刪掉的分類時，被拖的緊接在那個首頁分類後面",
+      "source": "計劃 4. 設定・步驟 4 的細節・拖拉排序",
+      "input": {
+        "categories": [
+          { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true, "isDefault": true },
+          { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true, "isDefault": true },
+          { "name": "讀書", "color": "#EE7FAC", "note": "課本", "onHome": false, "isDefault": false },
+          { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true, "isDefault": true },
+          { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true, "isDefault": true }
+        ],
+        "operations": [ { "op": "drag", "name": "被動娛樂", "toHomeIndex": 1 } ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "home": ["興趣創作", "被動娛樂", "基本生活", "遊戲"],
+            "all": [
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true },
+              { "name": "讀書", "color": "#EE7FAC", "note": "課本", "onHome": false },
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "edit_note_unchanged_cleared_changed",
+      "description": "編輯時沒改備註存的值不動；清空存空字串；改了存打的內容",
+      "source": "計劃 資料結構・分類；4. 設定・步驟 4 的細節・點一列開編輯對話框",
+      "input": {
+        "categories": "DEFAULTS",
+        "operations": [
+          { "op": "editSaveUnchanged", "name": "被動娛樂" },
+          { "op": "editNote", "name": "被動娛樂", "noteText": "" },
+          { "op": "editNote", "name": "被動娛樂", "noteText": "看影片" }
+        ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲"],
+            "all": [
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true }
+            ],
+            "shownNotes": { "被動娛樂": "滑手機、追劇、看影片" }
+          },
+          {
+            "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲"],
+            "all": [
+              { "name": "被動娛樂", "color": "#257DE0", "note": "", "onHome": true },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true }
+            ],
+            "shownNotes": { "被動娛樂": null }
+          },
+          {
+            "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲"],
+            "all": [
+              { "name": "被動娛樂", "color": "#257DE0", "note": "看影片", "onHome": true },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true }
+            ],
+            "shownNotes": { "被動娛樂": "看影片" }
+          }
+        ]
+      }
+    },
+    {
+      "id": "edit_color_then_auto_color",
+      "description": "把分類改成自訂顏色後，下一個新分類自動配到首頁上沒人用的第一個預設色",
+      "source": "計劃 4. 設定・步驟 4 的細節・自動配色、點一列開編輯對話框",
+      "input": {
+        "categories": "DEFAULTS",
+        "operations": [
+          { "op": "editColor", "name": "基本生活", "color": "#123456" },
+          { "op": "add", "name": "讀書" }
+        ]
+      },
+      "expected": {
+        "steps": [
+          {
+            "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲"],
+            "all": [
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "基本生活", "color": "#123456", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true }
+            ]
+          },
+          {
+            "addAccepted": true,
+            "home": ["被動娛樂", "興趣創作", "基本生活", "遊戲", "讀書"],
+            "all": [
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "基本生活", "color": "#123456", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true },
+              { "name": "讀書", "color": "#00B894", "note": null, "onHome": true }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "auto_color_ignores_deleted",
+      "description": "自動配色不算刪掉的分類的顏色",
+      "source": "計劃 已定案・分類和顏色綁在一起；4. 設定・步驟 4 的細節・自動配色",
+      "input": {
+        "categories": "DEFAULTS",
+        "operations": [
+          { "op": "delete", "name": "興趣創作" },
+          { "op": "add", "name": "運動" },
+          { "op": "add", "name": "讀書" }
+        ]
+      },
+      "expected": {
+        "steps": [
+          { "home": ["被動娛樂", "基本生活", "遊戲"], "restoreDefaultsShown": true },
+          { "addAccepted": true, "home": ["被動娛樂", "基本生活", "遊戲", "運動"] },
+          {
+            "addAccepted": true,
+            "home": ["被動娛樂", "基本生活", "遊戲", "運動", "讀書"],
+            "restoreDefaultsShown": true,
+            "all": [
+              { "name": "被動娛樂", "color": "#257DE0", "note": null, "onHome": true },
+              { "name": "興趣創作", "color": "#F47230", "note": null, "onHome": false },
+              { "name": "基本生活", "color": "#00B894", "note": null, "onHome": true },
+              { "name": "遊戲", "color": "#F2A600", "note": null, "onHome": true },
+              { "name": "運動", "color": "#F47230", "note": null, "onHome": true },
+              { "name": "讀書", "color": "#EE7FAC", "note": null, "onHome": true }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

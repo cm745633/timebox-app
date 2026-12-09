@@ -36,6 +36,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.timebox.alarm.AppEffects
+import app.timebox.alarm.DeviceInfo
+import app.timebox.logic.SettingsAction
+import app.timebox.logic.SettingsHome
 import app.timebox.data.CategoryEntity
 import app.timebox.data.GateStage
 import app.timebox.data.SessionEntity
@@ -300,7 +303,8 @@ private fun Tabs(vm: MainViewModel, nav: Navigation, now: Long, hints: List<Hint
     val message by vm.exportMessage.collectAsStateWithLifecycle()
     // Read on every recomposition, so a time zone change reaches the screen as it reaches the repository.
     val zone = vm.zone()
-    val rules = remember(zone) { DayRules(zone) }
+    val bedtimeMinute = vm.settings.collectAsStateWithLifecycle().value?.bedtimeBarMinute ?: DayRules.DEFAULT_BEDTIME_MINUTE
+    val rules = remember(zone, bedtimeMinute) { DayRules(zone, bedtimeMinute) }
     val segments = remember(sessions) { sessions.map { Segment(it.id, it.toSession(), it.isTest) } }
     // Days only change on a minute boundary, so the week is worked out again once a minute or when the data changes.
     val minute = now / 60_000
@@ -364,16 +368,75 @@ private fun Tabs(vm: MainViewModel, nav: Navigation, now: Long, hints: List<Hint
                         )
                     }
                 }
-                Tab.SETTINGS -> SettingsTab(
-                    onExport = vm::exportToDownloads,
-                    onShare = vm::share,
-                    onLockTest = vm::gateRerun,
-                    message = message,
-                )
+                Tab.SETTINGS -> SettingsTab(vm, nav.settingsPage, categories, message)
             }
         }
     }
 }
+
+@Composable
+private fun SettingsTab(vm: MainViewModel, page: SettingsPage, categories: List<CategoryEntity>, exportMessage: String?) {
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val device by vm.device.collectAsStateWithLifecycle()
+    val s = settings ?: return
+    val context = LocalContext.current
+    if (page != SettingsPage.HOME) BackHandler { vm.settingsBack() }
+    var dialog by rememberSaveable { mutableStateOf<SettingsAction?>(null) }
+    when (page) {
+        SettingsPage.HOME -> {
+            val groups = SettingsHome.groups(
+                SettingsHome.Input(
+                    homeCategoryCount = categories.count { it.onHome },
+                    defaultLength = s.defaultLengthMinutes,
+                    bedtimeMinute = s.bedtimeBarMinute,
+                    soundName = SOUND_DEFAULT_NAME,
+                    soundReadable = true,
+                    notificationsEnabled = device.notifications,
+                    fullScreenEnabled = device.fullScreen,
+                    isXiaomi = DeviceInfo.isXiaomi(),
+                ),
+            )
+            SettingsHomeScreen(groups, onAction = { a ->
+                when (a) {
+                    SettingsAction.CATEGORIES -> vm.openSettingsPage(SettingsPage.CATEGORIES)
+                    SettingsAction.SOUND -> vm.openSettingsPage(SettingsPage.SOUND)
+                    SettingsAction.EXPORT -> vm.openSettingsPage(SettingsPage.EXPORT)
+                    SettingsAction.APPEARANCE -> vm.openSettingsPage(SettingsPage.APPEARANCE)
+                    SettingsAction.DEFAULT_LENGTH, SettingsAction.BEDTIME_TIME -> dialog = a
+                    SettingsAction.NOTIFICATIONS -> openSettings(context, "notifications")
+                    SettingsAction.FULL_SCREEN -> openSettings(context, "full_screen")
+                    SettingsAction.XIAOMI_LOCK_SCREEN -> openSettings(context, "app_details")
+                    SettingsAction.LOCK_TEST -> vm.gateRerun()
+                }
+            })
+        }
+        SettingsPage.EXPORT -> ExportPage(vm::exportToDownloads, vm::share, exportMessage, vm::settingsBack)
+        else -> SettingsSubPage(page.name, vm::settingsBack) {}
+    }
+    when (dialog) {
+        SettingsAction.DEFAULT_LENGTH -> DefaultLengthDialog(
+            current = s.defaultLengthMinutes,
+            onConfirm = {
+                vm.setDefaultLength(it)
+                dialog = null
+            },
+            onDismiss = { dialog = null },
+        )
+        SettingsAction.BEDTIME_TIME -> TimeDialog(
+            hour = s.bedtimeBarMinute / 60,
+            minute = s.bedtimeBarMinute % 60,
+            onPick = { h, m ->
+                vm.setBedtimeTime(h * 60 + m)
+                dialog = null
+            },
+            onDismiss = { dialog = null },
+        )
+        else -> Unit
+    }
+}
+
+/** The name shown for the phone's default alarm sound. */
+const val SOUND_DEFAULT_NAME = "手機預設鬧鐘聲"
 
 @Composable
 private fun RecordTab(
@@ -445,6 +508,7 @@ private fun openSettings(context: Context, which: String) {
         } else {
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg"))
         }
+        "app_details" -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg"))
         else -> Intent(Settings.ACTION_SOUND_SETTINGS)
     }
     context.timebox.events.log("hint_opened", "which" to which)

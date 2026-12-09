@@ -40,15 +40,22 @@ data class Day(
  * its date is the previous date plus one, or the calendar date of
  * (start - 6 hours) if that is later.
  *
+ * The bedtime bar shows from [bedtimeMinute] (minutes after midnight) on the
+ * day's date; a time before 06:00 belongs to the night of that date, so it
+ * falls on the next calendar day.
+ *
  * Pure functions: the clock and time zone come from the caller.
  */
-class DayRules(val zone: ZoneId) {
+class DayRules(val zone: ZoneId, val bedtimeMinute: Int = DEFAULT_BEDTIME_MINUTE) {
 
     /** 06:00 on the day after [date]: when an unfilled day ends by itself. */
     fun autoEnd(date: LocalDate): Long = at(date.plusDays(1), DAY_CHANGE)
 
     /** When the bedtime bar of [date] starts to show. */
-    fun bedtimeBarStart(date: LocalDate): Long = at(date, BEDTIME_BAR)
+    fun bedtimeBarStart(date: LocalDate): Long {
+        val time = LocalTime.of(bedtimeMinute / 60, bedtimeMinute % 60)
+        return at(if (time < DAY_CHANGE) date.plusDays(1) else date, time)
+    }
 
     /** The first day, created when the app is opened for the first time at [openedAt]. */
     fun firstDay(openedAt: Long): Day = Day(date = shiftedDate(openedAt), start = openedAt)
@@ -130,7 +137,7 @@ class DayRules(val zone: ZoneId) {
 
     companion object {
         val DAY_CHANGE: LocalTime = LocalTime.of(6, 0)
-        val BEDTIME_BAR: LocalTime = LocalTime.of(21, 0)
+        const val DEFAULT_BEDTIME_MINUTE = 21 * 60
         private const val SHIFT_MS = 6 * 60 * 60 * 1000L
     }
 }

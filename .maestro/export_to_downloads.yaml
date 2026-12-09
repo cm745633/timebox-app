@@ -1,4 +1,4 @@
-# 暫時的設定入口：匯出紀錄存到下載資料夾
+# 設定的匯出頁：匯出紀錄存到下載資料夾
 appId: app.timebox
 ---
 - launchApp:
@@ -12,6 +12,7 @@ appId: app.timebox
     visible: "多久（分鐘）"
     timeout: 15000
 - tapOn: "設定"
+- tapOn: "匯出"
 - tapOn: "匯出紀錄（存到下載）"
 - extendedWaitUntil:
     visible: "已存到下載.*"

@@ -1,0 +1,83 @@
+{
+  "topic": "設定的預設長度：對話框能不能確定，以及設了之後首頁選哪一顆、開始按鈕上的分鐘數和設定首頁的值",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "custom_value",
+      "description": "設成不是快選的值，首頁選自訂、按鈕是新分鐘數",
+      "source": "計劃 4. 設定・步驟 4 的細節・預設長度",
+      "input": { "currentDefault": 90, "homeLengthBefore": 90, "fieldText": "45", "afterwards": [], "tapCategory": "被動娛樂" },
+      "expected": { "confirmEnabled": true, "defaultAfter": 45, "settingsValue": "45 分", "homeChip": "自訂", "homeMinutes": 45, "startButton": "開始 45 分鐘・被動娛樂" }
+    },
+    {
+      "id": "preset_overrides_home_choice",
+      "description": "首頁選過 120 後把預設改成 60，首頁換成 60",
+      "source": "計劃 4. 設定・步驟 4 的細節・預設長度（就算使用者在首頁選過別的）",
+      "input": { "currentDefault": 90, "homeLengthBefore": 120, "fieldText": "60", "afterwards": [], "tapCategory": "興趣創作" },
+      "expected": { "confirmEnabled": true, "defaultAfter": 60, "settingsValue": "60 分", "homeChip": "60", "homeMinutes": 60, "startButton": "開始 60 分鐘・興趣創作" }
+    },
+    {
+      "id": "preset_overrides_custom_choice",
+      "description": "首頁確認過自訂 25 後把預設改成 120，首頁換成 120",
+      "source": "計劃 4. 設定・步驟 4 的細節・預設長度",
+      "input": { "currentDefault": 90, "homeLengthBefore": 25, "fieldText": "120", "afterwards": [], "tapCategory": "遊戲" },
+      "expected": { "confirmEnabled": true, "defaultAfter": 120, "settingsValue": "120 分", "homeChip": "120", "homeMinutes": 120, "startButton": "開始 120 分鐘・遊戲" }
+    },
+    {
+      "id": "back_to_ninety",
+      "description": "首頁選 30 後把預設改成 90，首頁換成 90",
+      "source": "計劃 4. 設定・步驟 4 的細節・預設長度",
+      "input": { "currentDefault": 45, "homeLengthBefore": 30, "fieldText": "90", "afterwards": [], "tapCategory": "基本生活" },
+      "expected": { "confirmEnabled": true, "defaultAfter": 90, "settingsValue": "90 分", "homeChip": "90", "homeMinutes": 90, "startButton": "開始 90 分鐘・基本生活" }
+    },
+    {
+      "id": "upper_bound",
+      "description": "300 可以確定",
+      "source": "計劃 4. 設定・步驟 4 的細節・預設長度；custom_length 的規則",
+      "input": { "currentDefault": 90, "homeLengthBefore": 90, "fieldText": "300", "afterwards": [], "tapCategory": "被動娛樂" },
+      "expected": { "confirmEnabled": true, "defaultAfter": 300, "settingsValue": "300 分", "homeChip": "自訂", "homeMinutes": 300, "startButton": "開始 300 分鐘・被動娛樂" }
+    },
+    {
+      "id": "lower_bound",
+      "description": "1 可以確定",
+      "source": "計劃 4. 設定・步驟 4 的細節・預設長度；custom_length 的規則",
+      "input": { "currentDefault": 90, "homeLengthBefore": 90, "fieldText": "1", "afterwards": [], "tapCategory": "被動娛樂" },
+      "expected": { "confirmEnabled": true, "defaultAfter": 1, "settingsValue": "1 分", "homeChip": "自訂", "homeMinutes": 1, "startButton": "開始 1 分鐘・被動娛樂" }
+    },
+    {
+      "id": "leading_zero",
+      "description": "開頭的 0 不算，060 是 60",
+      "source": "計劃 2-2 補題的決定（1、2）；4. 設定・步驟 4 的細節・預設長度",
+      "input": { "currentDefault": 90, "homeLengthBefore": 90, "fieldText": "060", "afterwards": [], "tapCategory": "被動娛樂" },
+      "expected": { "confirmEnabled": true, "defaultAfter": 60, "settingsValue": "60 分", "homeChip": "60", "homeMinutes": 60, "startButton": "開始 60 分鐘・被動娛樂" }
+    },
+    {
+      "id": "over_max",
+      "description": "301 不能確定，預設和首頁都不變",
+      "source": "計劃 4. 設定・步驟 4 的細節・預設長度；custom_length 的規則",
+      "input": { "currentDefault": 90, "homeLengthBefore": 60, "fieldText": "301", "afterwards": [], "tapCategory": "被動娛樂" },
+      "expected": { "confirmEnabled": false, "defaultAfter": 90, "settingsValue": "90 分", "homeChip": "60", "homeMinutes": 60, "startButton": "開始 60 分鐘・被動娛樂" }
+    },
+    {
+      "id": "zero",
+      "description": "0 不能確定",
+      "source": "計劃 4. 設定・步驟 4 的細節・預設長度；custom_length 的規則",
+      "input": { "currentDefault": 90, "homeLengthBefore": 90, "fieldText": "0", "afterwards": [], "tapCategory": "遊戲" },
+      "expected": { "confirmEnabled": false, "defaultAfter": 90, "settingsValue": "90 分", "homeChip": "90", "homeMinutes": 90, "startButton": "開始 90 分鐘・遊戲" }
+    },
+    {
+      "id": "empty",
+      "description": "空白不能確定",
+      "source": "計劃 4. 設定・步驟 4 的細節・預設長度；custom_length 的規則",
+      "input": { "currentDefault": 90, "homeLengthBefore": 90, "fieldText": "", "afterwards": [], "tapCategory": "遊戲" },
+      "expected": { "confirmEnabled": false, "defaultAfter": 90, "settingsValue": "90 分" }
+    },
+    {
+      "id": "restart_returns_to_new_default",
+      "description": "預設設成 45 後在首頁選 30，app 被關掉再打開回到 45",
+      "source": "計劃 4. 設定・步驟 4 的細節・預設長度；2-3 出題時列出的（1、2、3）",
+      "input": { "currentDefault": 90, "homeLengthBefore": 90, "fieldText": "45", "afterwards": [ { "action": "tapLength", "length": 30 }, { "action": "restartApp" } ], "tapCategory": "興趣創作" },
+      "expected": { "confirmEnabled": true, "defaultAfter": 45, "settingsValue": "45 分", "homeChip": "自訂", "homeMinutes": 45, "startButton": "開始 45 分鐘・興趣創作" }
+    }
+  ]
+}

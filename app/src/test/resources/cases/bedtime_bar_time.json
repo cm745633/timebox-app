@@ -1,0 +1,111 @@
+{
+  "topic": "設定的睡前那條出現時間：首頁那條出不出現、那一天紀錄頁的「填」出不出現",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "default_before_time",
+      "description": "設 21:00，今天 20:59 還不出現",
+      "source": "計劃 4. 設定・步驟 4 的細節・睡前那條的時間",
+      "input": { "settingTime": "21:00", "day": { "date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": null, "bedtimeFilled": false }, "now": "2026-12-08T20:59:00+08:00" },
+      "expected": { "homeBarShown": false, "fillShown": false }
+    },
+    {
+      "id": "default_exact_time",
+      "description": "設 21:00，剛好 21:00 出現",
+      "source": "計劃 4. 設定・步驟 4 的細節・睡前那條的時間",
+      "input": { "settingTime": "21:00", "day": { "date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": null, "bedtimeFilled": false }, "now": "2026-12-08T21:00:00+08:00" },
+      "expected": { "homeBarShown": true, "fillShown": true }
+    },
+    {
+      "id": "later_setting",
+      "description": "設 22:00，21:30 還不出現",
+      "source": "計劃 4. 設定・步驟 4 的細節・睡前那條的時間",
+      "input": { "settingTime": "22:00", "day": { "date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": null, "bedtimeFilled": false }, "now": "2026-12-08T21:30:00+08:00" },
+      "expected": { "homeBarShown": false, "fillShown": false }
+    },
+    {
+      "id": "six_exact_before",
+      "description": "設 6:00 整，同日 5:59 還不出現",
+      "source": "計劃 4. 設定・步驟 4 的細節・睡前那條的時間（6:00 含以後）",
+      "input": { "settingTime": "06:00", "day": { "date": "2026-12-08", "start": "2026-12-07T23:00:00+08:00", "end": null, "bedtimeFilled": false }, "now": "2026-12-08T05:59:00+08:00" },
+      "expected": { "homeBarShown": false, "fillShown": false }
+    },
+    {
+      "id": "six_exact_at",
+      "description": "設 6:00 整，從那一天日期的 6:00 出現",
+      "source": "計劃 4. 設定・步驟 4 的細節・睡前那條的時間（6:00 含以後）",
+      "input": { "settingTime": "06:00", "day": { "date": "2026-12-08", "start": "2026-12-07T23:00:00+08:00", "end": null, "bedtimeFilled": false }, "now": "2026-12-08T06:00:00+08:00" },
+      "expected": { "homeBarShown": true, "fillShown": true }
+    },
+    {
+      "id": "morning_setting_before",
+      "description": "設 8:00，7:59 還不出現",
+      "source": "計劃 4. 設定・步驟 4 的細節・睡前那條的時間",
+      "input": { "settingTime": "08:00", "day": { "date": "2026-12-08", "start": "2026-12-07T21:30:00+08:00", "end": null, "bedtimeFilled": false }, "now": "2026-12-08T07:59:00+08:00" },
+      "expected": { "homeBarShown": false, "fillShown": false }
+    },
+    {
+      "id": "morning_setting_at",
+      "description": "設 8:00，8:00 出現",
+      "source": "計劃 4. 設定・步驟 4 的細節・睡前那條的時間",
+      "input": { "settingTime": "08:00", "day": { "date": "2026-12-08", "start": "2026-12-07T21:30:00+08:00", "end": null, "bedtimeFilled": false }, "now": "2026-12-08T08:00:00+08:00" },
+      "expected": { "homeBarShown": true, "fillShown": true }
+    },
+    {
+      "id": "before_six_same_evening",
+      "description": "設 5:59，那一天日期的晚上還不出現",
+      "source": "計劃 4. 設定・步驟 4 的細節・睡前那條的時間（6:00 以前算前一晚）",
+      "input": { "settingTime": "05:59", "day": { "date": "2026-12-08", "start": "2026-12-07T22:00:00+08:00", "end": null, "bedtimeFilled": false }, "now": "2026-12-08T23:30:00+08:00" },
+      "expected": { "homeBarShown": false, "fillShown": false }
+    },
+    {
+      "id": "before_six_next_morning_minus_one",
+      "description": "設 5:59，隔天 5:58 還不出現",
+      "source": "計劃 4. 設定・步驟 4 的細節・睡前那條的時間",
+      "input": { "settingTime": "05:59", "day": { "date": "2026-12-08", "start": "2026-12-07T22:00:00+08:00", "end": null, "bedtimeFilled": false }, "now": "2026-12-09T05:58:00+08:00" },
+      "expected": { "homeBarShown": false, "fillShown": false }
+    },
+    {
+      "id": "before_six_next_morning_at",
+      "description": "設 5:59，隔天 5:59 出現",
+      "source": "計劃 4. 設定・步驟 4 的細節・睡前那條的時間",
+      "input": { "settingTime": "05:59", "day": { "date": "2026-12-08", "start": "2026-12-07T22:00:00+08:00", "end": null, "bedtimeFilled": false }, "now": "2026-12-09T05:59:00+08:00" },
+      "expected": { "homeBarShown": true, "fillShown": true }
+    },
+    {
+      "id": "after_midnight_setting_before",
+      "description": "設 0:30，隔天 0:29 還不出現",
+      "source": "計劃 4. 設定・步驟 4 的細節・睡前那條的時間",
+      "input": { "settingTime": "00:30", "day": { "date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": null, "bedtimeFilled": false }, "now": "2026-12-09T00:29:00+08:00" },
+      "expected": { "homeBarShown": false, "fillShown": false }
+    },
+    {
+      "id": "after_midnight_setting_at",
+      "description": "設 0:30，隔天 0:30 出現",
+      "source": "計劃 4. 設定・步驟 4 的細節・睡前那條的時間",
+      "input": { "settingTime": "00:30", "day": { "date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": null, "bedtimeFilled": false }, "now": "2026-12-09T00:30:00+08:00" },
+      "expected": { "homeBarShown": true, "fillShown": true }
+    },
+    {
+      "id": "ended_day_unfilled",
+      "description": "已經自動結束、沒填的那一天：首頁沒有那條，紀錄頁有「填」",
+      "source": "計劃 步驟 3 的細節・那一天的紀錄頁的睡前三題；4. 設定・步驟 4 的細節・睡前那條的時間",
+      "input": { "settingTime": "21:00", "day": { "date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": "2026-12-09T06:00:00+08:00", "bedtimeFilled": false }, "now": "2026-12-09T10:00:00+08:00" },
+      "expected": { "homeBarShown": false, "fillShown": true }
+    },
+    {
+      "id": "ended_day_unfilled_early_setting",
+      "description": "設 5:00，已經結束、沒填的那一天照樣有「填」",
+      "source": "計劃 步驟 3 的細節・那一天的紀錄頁的睡前三題",
+      "input": { "settingTime": "05:00", "day": { "date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": "2026-12-09T06:00:00+08:00", "bedtimeFilled": false }, "now": "2026-12-09T10:00:00+08:00" },
+      "expected": { "homeBarShown": false, "fillShown": true }
+    },
+    {
+      "id": "filled_day",
+      "description": "已經填了：首頁沒有那條，紀錄頁沒有「填」",
+      "source": "計劃 步驟 3 的細節・睡前三題；4. 設定・步驟 4 的細節・睡前那條的時間",
+      "input": { "settingTime": "21:00", "day": { "date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": "2026-12-08T22:00:00+08:00", "bedtimeFilled": true }, "now": "2026-12-08T22:30:00+08:00" },
+      "expected": { "homeBarShown": false, "fillShown": false }
+    }
+  ]
+}

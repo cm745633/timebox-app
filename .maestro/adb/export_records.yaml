@@ -15,6 +15,7 @@ appId: app.timebox
     visible: "多久（分鐘）"
     timeout: 10000
 - tapOn: "設定"
+- tapOn: "匯出"
 - tapOn: "匯出紀錄（存到下載）"
 - extendedWaitUntil:
     visible: "已存到下載.*"

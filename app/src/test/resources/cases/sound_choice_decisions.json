@@ -1,0 +1,95 @@
+{
+  "topic": "聲音在步驟 4 出題後定的規則：手機預設鬧鐘聲不檢查讀不讀得到、同一個音檔可以加兩次",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "phone_default_picked_unreadable",
+      "description": "選了手機預設鬧鐘聲而它讀不到：仍寫這個名稱、沒有灰字，時間到用 app 內建的",
+      "source": "計劃 4. 設定・步驟 4 的細節・步驟 4 出題時列出的（18 到 21）",
+      "input": {
+        "selected": {
+          "kind": "phoneDefaultAlarm"
+        },
+        "selectedReadable": true,
+        "phoneDefaultReadable": false,
+        "customFiles": []
+      },
+      "expected": {
+        "nowName": "手機預設鬧鐘聲",
+        "nowHint": null,
+        "settingsValue": "手機預設鬧鐘聲",
+        "alarmSource": "appBuiltIn",
+        "loggedSource": "appBuiltIn"
+      }
+    },
+    {
+      "id": "selected_and_default_unreadable_display",
+      "description": "選的和手機預設鬧鐘聲都讀不到：顯示照選的讀不到那樣寫，時間到用 app 內建的",
+      "source": "計劃 4. 設定・步驟 4 的細節・步驟 4 出題時列出的（18 到 21）",
+      "input": {
+        "selected": {
+          "kind": "system",
+          "category": "notification",
+          "title": "清脆"
+        },
+        "selectedReadable": false,
+        "phoneDefaultReadable": false,
+        "customFiles": []
+      },
+      "expected": {
+        "nowName": "原本選的聲音讀不到",
+        "nowHint": "時間到會用手機預設鬧鐘聲",
+        "settingsValue": "讀不到",
+        "alarmSource": "appBuiltIn",
+        "loggedSource": "appBuiltIn"
+      }
+    },
+    {
+      "id": "same_file_added_twice",
+      "description": "同一個音檔加入兩次不擋，清單裡兩列",
+      "source": "計劃 4. 設定・步驟 4 的細節・步驟 4 出題時列出的（22）",
+      "input": {
+        "selected": {
+          "kind": "none"
+        },
+        "selectedReadable": true,
+        "phoneDefaultReadable": true,
+        "customFiles": [
+          "提示音.mp3"
+        ],
+        "addCustom": "提示音.mp3"
+      },
+      "expected": {
+        "customFilesAfter": [
+          "提示音.mp3",
+          "提示音.mp3"
+        ],
+        "nowName": "手機預設鬧鐘聲"
+      }
+    },
+    {
+      "id": "delete_one_of_duplicates",
+      "description": "清單裡有兩列同名的音檔，刪掉一列另一列還在",
+      "source": "計劃 4. 設定・步驟 4 的細節・步驟 4 出題時列出的（22）",
+      "input": {
+        "selected": {
+          "kind": "none"
+        },
+        "selectedReadable": true,
+        "phoneDefaultReadable": true,
+        "customFiles": [
+          "提示音.mp3",
+          "提示音.mp3"
+        ],
+        "deleteCustom": "提示音.mp3"
+      },
+      "expected": {
+        "customFilesAfter": [
+          "提示音.mp3"
+        ],
+        "nowName": "手機預設鬧鐘聲",
+        "settingsValue": "手機預設鬧鐘聲"
+      }
+    }
+  ]
+}

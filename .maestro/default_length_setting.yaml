@@ -1,0 +1,43 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+- tapOn: "30"
+- tapOn: "設定"
+- tapOn: "預設長度"
+- assertVisible: "1 到 300 分鐘"
+- assertVisible: "取消"
+- assertVisible: "90"
+# 數字欄假設打開時已取得焦點；找欄位的方式可以改
+- eraseText: 10
+- inputText: "301"
+- assertVisible:
+    text: "確定"
+    enabled: false
+- takeScreenshot: default_length_dialog_invalid
+- eraseText: 10
+- inputText: "45"
+- assertVisible:
+    text: "確定"
+    enabled: true
+- tapOn: "確定"
+- assertVisible: "45 分"
+- takeScreenshot: settings_default_length_45
+- tapOn: "計時"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- tapOn: "被動娛樂"
+- assertVisible: "開始 45 分鐘・被動娛樂"
+- takeScreenshot: home_default_length_45

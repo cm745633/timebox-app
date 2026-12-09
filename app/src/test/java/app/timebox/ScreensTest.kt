@@ -44,7 +44,6 @@ import app.timebox.ui.ReminderTexts
 import app.timebox.ui.LengthChoice
 import app.timebox.ui.NavBar
 import app.timebox.ui.RecordRow
-import app.timebox.ui.SettingsTab
 import app.timebox.ui.Tab
 import app.timebox.ui.TimeUpScreen
 import app.timebox.ui.TimingScreen
@@ -497,11 +496,6 @@ class ScreensTest(private val dark: Boolean) {
             BedtimePage(LocalDate.of(2026, 12, 9), BedtimeAnswers(Mark.YES, null, null), {}, {}, {}, failed = true)
         }
         compose.onNodeWithText("沒存到").assertIsDisplayed()
-    }
-
-    @Test
-    fun settings() {
-        show("settings") { WithNav(Tab.SETTINGS) { SettingsTab({}, {}, {}, "已存到下載：timebox-20261209-210000.txt") } }
     }
 
     @Test

@@ -1,0 +1,341 @@
+{
+  "topic": "新增分類和編輯分類對話框的狀態：新增能不能按、灰字、色塊顏色、備註欄預填、色盤標題和打開時的色碼",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "add_new_name_auto_swatch",
+      "description": "打沒用過的名稱：可以新增、沒有灰字、色塊是自動配的顏色",
+      "source": "計劃 4. 設定・步驟 4 的細節・新增（新的名稱）；草圖第 8 輪",
+      "input": {
+        "dialog": "add",
+        "categories": "DEFAULTS",
+        "typedName": "讀書"
+      },
+      "expected": {
+        "addEnabled": true,
+        "hint": null,
+        "swatchColor": "#EE7FAC",
+        "paletteTitle": "「讀書」的顏色",
+        "paletteHex": "#EE7FAC"
+      }
+    },
+    {
+      "id": "add_new_name_picked_swatch",
+      "description": "打了新名稱再用改顏色選了顏色，色塊顯示選的顏色",
+      "source": "計劃 4. 設定・步驟 4 的細節・新增（新的名稱）",
+      "input": {
+        "dialog": "add",
+        "categories": "DEFAULTS",
+        "typedName": "運動",
+        "pickedColor": "#6A4CE2"
+      },
+      "expected": {
+        "addEnabled": true,
+        "hint": null,
+        "swatchColor": "#6A4CE2"
+      }
+    },
+    {
+      "id": "add_empty_name",
+      "description": "名稱欄空的：新增按不了、沒有灰字；色盤標題寫「顏色」",
+      "source": "計劃 4. 設定・步驟 4 的細節・新增、色盤對話框",
+      "input": {
+        "dialog": "add",
+        "categories": "DEFAULTS",
+        "typedName": ""
+      },
+      "expected": {
+        "addEnabled": false,
+        "hint": null,
+        "paletteTitle": "顏色",
+        "swatchColor": "#EE7FAC"
+      }
+    },
+    {
+      "id": "add_spaces_only",
+      "description": "名稱只有半形和全形空白：新增按不了、沒有灰字",
+      "source": "計劃 4. 設定・步驟 4 的細節・新增（名稱去掉空白後是空的）",
+      "input": {
+        "dialog": "add",
+        "categories": "DEFAULTS",
+        "typedName": "  \u3000"
+      },
+      "expected": {
+        "addEnabled": false,
+        "hint": null
+      }
+    },
+    {
+      "id": "add_same_as_home",
+      "description": "打首頁上已經有的名稱：新增按不了，灰字「已經有這個分類」",
+      "source": "計劃 4. 設定・步驟 4 的細節・新增（和首頁上的分類同名）",
+      "input": {
+        "dialog": "add",
+        "categories": "DEFAULTS",
+        "typedName": "遊戲"
+      },
+      "expected": {
+        "addEnabled": false,
+        "hint": "已經有這個分類",
+        "swatchColor": "#EE7FAC"
+      }
+    },
+    {
+      "id": "add_same_as_home_width_variant",
+      "description": "全形字母加全形空白，和首頁上的英文名稱同名",
+      "source": "計劃 資料結構・分類；4. 設定・步驟 4 的細節・新增",
+      "input": {
+        "dialog": "add",
+        "categories": [
+          {
+            "name": "被動娛樂",
+            "color": "#257DE0",
+            "note": null,
+            "onHome": true,
+            "isDefault": true
+          },
+          {
+            "name": "Gym",
+            "color": "#EE7FAC",
+            "note": null,
+            "onHome": true,
+            "isDefault": false
+          }
+        ],
+        "typedName": "Ｇｙｍ\u3000"
+      },
+      "expected": {
+        "addEnabled": false,
+        "hint": "已經有這個分類"
+      }
+    },
+    {
+      "id": "add_case_differs",
+      "description": "只差英文大小寫算新名稱，可以新增，色塊是自動配的顏色",
+      "source": "計劃 資料結構・分類（英文大小寫照原樣比）",
+      "input": {
+        "dialog": "add",
+        "categories": [
+          {
+            "name": "被動娛樂",
+            "color": "#257DE0",
+            "note": null,
+            "onHome": true,
+            "isDefault": true
+          },
+          {
+            "name": "Gym",
+            "color": "#EE7FAC",
+            "note": null,
+            "onHome": true,
+            "isDefault": false
+          }
+        ],
+        "typedName": "GYM"
+      },
+      "expected": {
+        "addEnabled": true,
+        "hint": null,
+        "swatchColor": "#F47230"
+      }
+    },
+    {
+      "id": "add_deleted_name",
+      "description": "打刪掉的分類的名稱：可以新增，灰字「用過這個名稱，顏色照上次的」，色塊是上次的顏色",
+      "source": "計劃 4. 設定・步驟 4 的細節・新增（和刪掉的分類同名）；草圖第 7 輪",
+      "input": {
+        "dialog": "add",
+        "categories": [
+          {
+            "name": "被動娛樂",
+            "color": "#257DE0",
+            "note": null,
+            "onHome": true,
+            "isDefault": true
+          },
+          {
+            "name": "興趣創作",
+            "color": "#F47230",
+            "note": null,
+            "onHome": true,
+            "isDefault": true
+          },
+          {
+            "name": "基本生活",
+            "color": "#00B894",
+            "note": null,
+            "onHome": false,
+            "isDefault": true
+          },
+          {
+            "name": "遊戲",
+            "color": "#F2A600",
+            "note": null,
+            "onHome": true,
+            "isDefault": true
+          }
+        ],
+        "typedName": "基本生活"
+      },
+      "expected": {
+        "addEnabled": true,
+        "hint": "用過這個名稱，顏色照上次的",
+        "swatchColor": "#00B894"
+      }
+    },
+    {
+      "id": "add_deleted_name_with_space",
+      "description": "前面多一個空白的刪掉的名稱，色塊是那個分類上次改過的顏色",
+      "source": "計劃 4. 設定・步驟 4 的細節・新增（和刪掉的分類同名）",
+      "input": {
+        "dialog": "add",
+        "categories": [
+          {
+            "name": "被動娛樂",
+            "color": "#257DE0",
+            "note": null,
+            "onHome": true,
+            "isDefault": true
+          },
+          {
+            "name": "讀書",
+            "color": "#6A4CE2",
+            "note": null,
+            "onHome": false,
+            "isDefault": false
+          }
+        ],
+        "typedName": " 讀書"
+      },
+      "expected": {
+        "addEnabled": true,
+        "hint": "用過這個名稱，顏色照上次的",
+        "swatchColor": "#6A4CE2"
+      }
+    },
+    {
+      "id": "add_inner_space_is_new",
+      "description": "名稱中間多了空白不算同名，是新名稱",
+      "source": "計劃 2-2 出題後主對話補的決定（3）",
+      "input": {
+        "dialog": "add",
+        "categories": [
+          {
+            "name": "被動娛樂",
+            "color": "#257DE0",
+            "note": null,
+            "onHome": true,
+            "isDefault": true
+          },
+          {
+            "name": "讀書",
+            "color": "#6A4CE2",
+            "note": null,
+            "onHome": false,
+            "isDefault": false
+          }
+        ],
+        "typedName": "讀 書"
+      },
+      "expected": {
+        "addEnabled": true,
+        "hint": null,
+        "swatchColor": "#F47230"
+      }
+    },
+    {
+      "id": "add_zero_width_only",
+      "description": "只有零寬字元的名稱可以新增，沒有灰字",
+      "source": "計劃 4. 設定・步驟 4 的細節・新增",
+      "input": {
+        "dialog": "add",
+        "categories": "DEFAULTS",
+        "typedName": "\u200b"
+      },
+      "expected": {
+        "addEnabled": true,
+        "hint": null
+      }
+    },
+    {
+      "id": "edit_default_note_not_set",
+      "description": "預設分類沒設定備註：編輯對話框標題是名稱，備註欄先填預設備註，色盤停在現在的顏色",
+      "source": "計劃 4. 設定・步驟 4 的細節・點一列開編輯對話框、色盤對話框；草圖第 8 輪",
+      "input": {
+        "dialog": "edit",
+        "category": {
+          "name": "被動娛樂",
+          "color": "#257DE0",
+          "note": null,
+          "onHome": true,
+          "isDefault": true
+        }
+      },
+      "expected": {
+        "title": "被動娛樂",
+        "noteFieldText": "滑手機、追劇、看影片",
+        "paletteTitle": "「被動娛樂」的顏色",
+        "paletteHex": "#257DE0"
+      }
+    },
+    {
+      "id": "edit_default_note_cleared",
+      "description": "預設分類清空過備註：備註欄是空的",
+      "source": "計劃 資料結構・分類；4. 設定・步驟 4 的細節・點一列開編輯對話框",
+      "input": {
+        "dialog": "edit",
+        "category": {
+          "name": "遊戲",
+          "color": "#F2A600",
+          "note": "",
+          "onHome": true,
+          "isDefault": true
+        }
+      },
+      "expected": {
+        "title": "遊戲",
+        "noteFieldText": ""
+      }
+    },
+    {
+      "id": "edit_custom_note_not_set",
+      "description": "自己新增、沒寫備註的分類：備註欄是空的",
+      "source": "計劃 4. 設定・步驟 4 的細節・點一列開編輯對話框",
+      "input": {
+        "dialog": "edit",
+        "category": {
+          "name": "讀書",
+          "color": "#123456",
+          "note": null,
+          "onHome": true,
+          "isDefault": false
+        }
+      },
+      "expected": {
+        "title": "讀書",
+        "noteFieldText": "",
+        "paletteTitle": "「讀書」的顏色",
+        "paletteHex": "#123456"
+      }
+    },
+    {
+      "id": "edit_note_written",
+      "description": "寫過備註的分類：備註欄先填寫過的內容",
+      "source": "計劃 4. 設定・步驟 4 的細節・點一列開編輯對話框",
+      "input": {
+        "dialog": "edit",
+        "category": {
+          "name": "基本生活",
+          "color": "#00B894",
+          "note": "煮飯",
+          "onHome": true,
+          "isDefault": true
+        }
+      },
+      "expected": {
+        "title": "基本生活",
+        "noteFieldText": "煮飯"
+      }
+    }
+  ]
+}

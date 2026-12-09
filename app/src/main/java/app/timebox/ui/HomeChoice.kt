@@ -31,7 +31,10 @@ data class HomeChoice(val length: LengthChoice, val selected: Long? = null) {
     companion object {
         const val NOTHING_SELECTED = "先選一個分類"
 
-        fun initial(defaultMinutes: Int): HomeChoice = HomeChoice(LengthChoice(preset = defaultMinutes, custom = null))
+        /** The default length: its preset button, or a confirmed custom length when it is not a preset. */
+        fun initial(defaultMinutes: Int): HomeChoice = HomeChoice(
+            if (defaultMinutes in PRESETS) LengthChoice(preset = defaultMinutes, custom = null) else LengthChoice(preset = null, custom = defaultMinutes),
+        )
 
         /** The minutes the custom field's text confirms to, or null if "確定" cannot be pressed. */
         fun customValue(text: String): Int? = CustomLength.parse(CustomLength.filter(text))

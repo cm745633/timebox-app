@@ -1,0 +1,254 @@
+{
+  "topic": "選的聲音：聲音頁「現在用的」、設定首頁聲音那列的值、時間到時用哪個來源，以及刪掉自訂聲音之後",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "never_chosen",
+      "description": "沒選過聲音",
+      "source": "計劃 4. 設定・步驟 4 的細節・聲音；已定案・預設聲音",
+      "input": {
+        "selected": {
+          "kind": "none"
+        },
+        "selectedReadable": true,
+        "phoneDefaultReadable": true,
+        "customFiles": []
+      },
+      "expected": {
+        "nowName": "手機預設鬧鐘聲",
+        "nowHint": null,
+        "settingsValue": "手機預設鬧鐘聲",
+        "alarmSource": "phoneDefaultAlarm",
+        "loggedSource": "phoneDefaultAlarm"
+      }
+    },
+    {
+      "id": "phone_default_picked",
+      "description": "在鬧鐘分頁選了第一列手機預設鬧鐘聲",
+      "source": "計劃 4. 設定・步驟 4 的細節・聲音（手機內建的聲音）",
+      "input": {
+        "selected": {
+          "kind": "phoneDefaultAlarm"
+        },
+        "selectedReadable": true,
+        "phoneDefaultReadable": true,
+        "customFiles": []
+      },
+      "expected": {
+        "nowName": "手機預設鬧鐘聲",
+        "nowHint": null,
+        "settingsValue": "手機預設鬧鐘聲",
+        "alarmSource": "phoneDefaultAlarm",
+        "loggedSource": "phoneDefaultAlarm"
+      }
+    },
+    {
+      "id": "system_alarm_sound",
+      "description": "選了手機的鬧鐘聲音",
+      "source": "計劃 4. 設定・步驟 4 的細節・聲音",
+      "input": {
+        "selected": {
+          "kind": "system",
+          "category": "alarm",
+          "title": "晨光"
+        },
+        "selectedReadable": true,
+        "phoneDefaultReadable": true,
+        "customFiles": []
+      },
+      "expected": {
+        "nowName": "晨光",
+        "nowHint": null,
+        "settingsValue": "晨光",
+        "alarmSource": "selected",
+        "loggedSource": "selected"
+      }
+    },
+    {
+      "id": "system_notification_sound",
+      "description": "選了手機的通知聲音",
+      "source": "計劃 4. 設定・步驟 4 的細節・聲音",
+      "input": {
+        "selected": {
+          "kind": "system",
+          "category": "notification",
+          "title": "清脆"
+        },
+        "selectedReadable": true,
+        "phoneDefaultReadable": false,
+        "customFiles": []
+      },
+      "expected": {
+        "nowName": "清脆",
+        "nowHint": null,
+        "settingsValue": "清脆",
+        "alarmSource": "selected",
+        "loggedSource": "selected"
+      }
+    },
+    {
+      "id": "custom_sound",
+      "description": "選了自訂音檔，名稱照原檔名",
+      "source": "計劃 4. 設定・步驟 4 的細節・聲音（自訂的聲音）；草圖第 6 輪",
+      "input": {
+        "selected": {
+          "kind": "custom",
+          "fileName": "提示音.mp3"
+        },
+        "selectedReadable": true,
+        "phoneDefaultReadable": true,
+        "customFiles": [
+          "提示音.mp3"
+        ]
+      },
+      "expected": {
+        "nowName": "提示音.mp3",
+        "nowHint": null,
+        "settingsValue": "提示音.mp3",
+        "alarmSource": "selected",
+        "loggedSource": "selected"
+      }
+    },
+    {
+      "id": "custom_unreadable",
+      "description": "選的自訂複本讀不到",
+      "source": "計劃 4. 設定・步驟 4 的細節・聲音（讀不到時）",
+      "input": {
+        "selected": {
+          "kind": "custom",
+          "fileName": "木魚.ogg"
+        },
+        "selectedReadable": false,
+        "phoneDefaultReadable": true,
+        "customFiles": [
+          "木魚.ogg"
+        ]
+      },
+      "expected": {
+        "nowName": "原本選的聲音讀不到",
+        "nowHint": "時間到會用手機預設鬧鐘聲",
+        "settingsValue": "讀不到",
+        "alarmSource": "phoneDefaultAlarm",
+        "loggedSource": "phoneDefaultAlarm"
+      }
+    },
+    {
+      "id": "system_unreadable",
+      "description": "選的手機聲音被移除",
+      "source": "計劃 4. 設定・步驟 4 的細節・聲音（讀不到時）",
+      "input": {
+        "selected": {
+          "kind": "system",
+          "category": "ringtone",
+          "title": "鐘聲"
+        },
+        "selectedReadable": false,
+        "phoneDefaultReadable": true,
+        "customFiles": []
+      },
+      "expected": {
+        "nowName": "原本選的聲音讀不到",
+        "nowHint": "時間到會用手機預設鬧鐘聲",
+        "settingsValue": "讀不到",
+        "alarmSource": "phoneDefaultAlarm",
+        "loggedSource": "phoneDefaultAlarm"
+      }
+    },
+    {
+      "id": "selected_and_phone_default_unreadable",
+      "description": "選的和手機預設鬧鐘聲都讀不到時用 app 內建的",
+      "source": "計劃 4. 設定・步驟 4 的細節・聲音（時間到時）；已定案・提醒的聲音",
+      "input": {
+        "selected": {
+          "kind": "custom",
+          "fileName": "提示音.mp3"
+        },
+        "selectedReadable": false,
+        "phoneDefaultReadable": false,
+        "customFiles": [
+          "提示音.mp3"
+        ]
+      },
+      "expected": {
+        "alarmSource": "appBuiltIn",
+        "loggedSource": "appBuiltIn"
+      }
+    },
+    {
+      "id": "never_chosen_phone_default_unreadable",
+      "description": "沒選過、手機預設鬧鐘聲讀不到時用 app 內建的",
+      "source": "計劃 4. 設定・步驟 4 的細節・聲音（時間到時）",
+      "input": {
+        "selected": {
+          "kind": "none"
+        },
+        "selectedReadable": true,
+        "phoneDefaultReadable": false,
+        "customFiles": []
+      },
+      "expected": {
+        "nowName": "手機預設鬧鐘聲",
+        "nowHint": null,
+        "settingsValue": "手機預設鬧鐘聲",
+        "alarmSource": "appBuiltIn",
+        "loggedSource": "appBuiltIn"
+      }
+    },
+    {
+      "id": "delete_custom_in_use",
+      "description": "刪掉正在用的自訂聲音，改回手機預設鬧鐘聲",
+      "source": "計劃 4. 設定・步驟 4 的細節・聲音（自訂的聲音・刪除）",
+      "input": {
+        "selected": {
+          "kind": "custom",
+          "fileName": "木魚.ogg"
+        },
+        "selectedReadable": true,
+        "phoneDefaultReadable": true,
+        "customFiles": [
+          "提示音.mp3",
+          "木魚.ogg"
+        ],
+        "deleteCustom": "木魚.ogg"
+      },
+      "expected": {
+        "nowName": "手機預設鬧鐘聲",
+        "nowHint": null,
+        "settingsValue": "手機預設鬧鐘聲",
+        "alarmSource": "phoneDefaultAlarm",
+        "customFilesAfter": [
+          "提示音.mp3"
+        ],
+        "loggedSource": "phoneDefaultAlarm"
+      }
+    },
+    {
+      "id": "delete_custom_not_in_use",
+      "description": "刪掉沒在用的自訂聲音，現在用的不變",
+      "source": "計劃 4. 設定・步驟 4 的細節・聲音（自訂的聲音・刪除）",
+      "input": {
+        "selected": {
+          "kind": "custom",
+          "fileName": "提示音.mp3"
+        },
+        "selectedReadable": true,
+        "phoneDefaultReadable": true,
+        "customFiles": [
+          "提示音.mp3",
+          "木魚.ogg"
+        ],
+        "deleteCustom": "木魚.ogg"
+      },
+      "expected": {
+        "nowName": "提示音.mp3",
+        "nowHint": null,
+        "settingsValue": "提示音.mp3",
+        "alarmSource": "selected",
+        "customFilesAfter": [
+          "提示音.mp3"
+        ],
+        "loggedSource": "selected"
+      }
+    }
+  ]
+}

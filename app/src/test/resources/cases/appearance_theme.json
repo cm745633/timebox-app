@@ -1,0 +1,15 @@
+{
+  "topic": "外觀設定：用深色還是淺色、主色的色碼、外觀頁打勾的列",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    { "id": "defaults_light_phone", "description": "沒設定過、手機淺色", "source": "計劃 已定案・外觀；4. 設定・步驟 4 的細節・外觀", "input": { "accent": null, "darkMode": null, "systemDark": false }, "expected": { "useDark": false, "primary": "#3D7A8A", "checkedAccent": "青灰", "checkedDarkMode": "跟著手機" } },
+    { "id": "defaults_dark_phone", "description": "沒設定過、手機深色", "source": "計劃 已定案・外觀", "input": { "accent": null, "darkMode": null, "systemDark": true }, "expected": { "useDark": true, "primary": "#7FB3C1", "background": "#191919", "checkedAccent": "青灰", "checkedDarkMode": "跟著手機" } },
+    { "id": "terracotta_always_light", "description": "陶土、一律淺色、手機深色", "source": "計劃 已定案・外觀", "input": { "accent": "陶土", "darkMode": "一律淺色", "systemDark": true }, "expected": { "useDark": false, "primary": "#A35F3F", "checkedAccent": "陶土", "checkedDarkMode": "一律淺色" } },
+    { "id": "indigo_always_dark", "description": "靛藍、一律深色、手機淺色", "source": "計劃 已定案・外觀", "input": { "accent": "靛藍", "darkMode": "一律深色", "systemDark": false }, "expected": { "useDark": true, "primary": "#A3A7E0", "background": "#191919", "checkedAccent": "靛藍", "checkedDarkMode": "一律深色" } },
+    { "id": "terracotta_follow_dark", "description": "陶土、跟著手機、手機深色", "source": "計劃 已定案・外觀", "input": { "accent": "陶土", "darkMode": "跟著手機", "systemDark": true }, "expected": { "useDark": true, "primary": "#D99A7C", "background": "#191919", "checkedAccent": "陶土", "checkedDarkMode": "跟著手機" } },
+    { "id": "indigo_follow_light", "description": "靛藍、跟著手機、手機淺色", "source": "計劃 已定案・外觀", "input": { "accent": "靛藍", "darkMode": "跟著手機", "systemDark": false }, "expected": { "useDark": false, "primary": "#5B5F97", "checkedAccent": "靛藍", "checkedDarkMode": "跟著手機" } },
+    { "id": "teal_always_dark", "description": "青灰、一律深色、手機淺色", "source": "計劃 已定案・外觀；草圖第 10 輪", "input": { "accent": "青灰", "darkMode": "一律深色", "systemDark": false }, "expected": { "useDark": true, "primary": "#7FB3C1", "background": "#191919", "checkedAccent": "青灰", "checkedDarkMode": "一律深色" } },
+    { "id": "terracotta_always_dark", "description": "陶土、一律深色、手機深色", "source": "計劃 已定案・外觀", "input": { "accent": "陶土", "darkMode": "一律深色", "systemDark": true }, "expected": { "useDark": true, "primary": "#D99A7C", "background": "#191919", "checkedAccent": "陶土", "checkedDarkMode": "一律深色" } },
+    { "id": "teal_always_light", "description": "青灰、一律淺色、手機深色", "source": "計劃 已定案・外觀", "input": { "accent": "青灰", "darkMode": "一律淺色", "systemDark": true }, "expected": { "useDark": false, "primary": "#3D7A8A", "checkedAccent": "青灰", "checkedDarkMode": "一律淺色" } }
+  ]
+}

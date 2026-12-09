@@ -1,0 +1,374 @@
+{
+  "topic": "設定首頁各組有哪些列、每列右邊的字",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "fresh_install_not_xiaomi",
+      "description": "剛裝好、不是小米手機、權限都開",
+      "source": "計劃 4. 設定・步驟 4 的細節・設定首頁；草圖第 6 輪",
+      "input": {
+        "homeCategoryCount": 4,
+        "defaultLength": 90,
+        "bedtimeTime": "21:00",
+        "sound": {
+          "name": "手機預設鬧鐘聲",
+          "readable": true
+        },
+        "notificationsEnabled": true,
+        "fullScreenEnabled": true,
+        "isXiaomi": false
+      },
+      "expected": {
+        "groups": [
+          {
+            "title": "計時",
+            "rows": [
+              {
+                "title": "分類",
+                "value": "4 個"
+              },
+              {
+                "title": "預設長度",
+                "value": "90 分"
+              }
+            ]
+          },
+          {
+            "title": "提醒",
+            "rows": [
+              {
+                "title": "聲音",
+                "value": "手機預設鬧鐘聲"
+              }
+            ]
+          },
+          {
+            "title": "睡前三題",
+            "rows": [
+              {
+                "title": "首頁出現的時間",
+                "value": "21:00"
+              }
+            ]
+          },
+          {
+            "title": "紀錄",
+            "rows": [
+              {
+                "title": "匯出",
+                "value": null
+              }
+            ]
+          },
+          {
+            "title": "權限",
+            "rows": [
+              {
+                "title": "通知",
+                "value": "已開"
+              },
+              {
+                "title": "全螢幕提醒",
+                "value": "已開"
+              },
+              {
+                "title": "再做一次鎖定試響"
+              }
+            ]
+          },
+          {
+            "title": "其他",
+            "rows": [
+              {
+                "title": "外觀",
+                "value": null
+              }
+            ]
+          }
+        ],
+        "absentRows": [
+          "備份與還原",
+          "使用說明",
+          "鎖定畫面顯示（小米）"
+        ]
+      }
+    },
+    {
+      "id": "xiaomi_permissions_off",
+      "description": "小米手機、通知和全螢幕都沒開、其他設定改過",
+      "source": "計劃 4. 設定・步驟 4 的細節・設定首頁；草圖第 6 輪",
+      "input": {
+        "homeCategoryCount": 6,
+        "defaultLength": 45,
+        "bedtimeTime": "22:30",
+        "sound": {
+          "name": "晨光",
+          "readable": true
+        },
+        "notificationsEnabled": false,
+        "fullScreenEnabled": false,
+        "isXiaomi": true
+      },
+      "expected": {
+        "groups": [
+          {
+            "title": "計時",
+            "rows": [
+              {
+                "title": "分類",
+                "value": "6 個"
+              },
+              {
+                "title": "預設長度",
+                "value": "45 分"
+              }
+            ]
+          },
+          {
+            "title": "提醒",
+            "rows": [
+              {
+                "title": "聲音",
+                "value": "晨光"
+              }
+            ]
+          },
+          {
+            "title": "睡前三題",
+            "rows": [
+              {
+                "title": "首頁出現的時間",
+                "value": "22:30"
+              }
+            ]
+          },
+          {
+            "title": "紀錄",
+            "rows": [
+              {
+                "title": "匯出",
+                "value": null
+              }
+            ]
+          },
+          {
+            "title": "權限",
+            "rows": [
+              {
+                "title": "通知",
+                "value": "沒開"
+              },
+              {
+                "title": "全螢幕提醒",
+                "value": "沒開"
+              },
+              {
+                "title": "鎖定畫面顯示（小米）",
+                "value": "去確認",
+                "subtitle": "在應用程式資訊的「其他權限」裡"
+              },
+              {
+                "title": "再做一次鎖定試響"
+              }
+            ]
+          },
+          {
+            "title": "其他",
+            "rows": [
+              {
+                "title": "外觀",
+                "value": null
+              }
+            ]
+          }
+        ],
+        "absentRows": [
+          "備份與還原",
+          "使用說明"
+        ]
+      }
+    },
+    {
+      "id": "no_categories_sound_unreadable",
+      "description": "首頁沒有分類、聲音讀不到、只開了通知",
+      "source": "計劃 4. 設定・步驟 4 的細節・設定首頁、聲音（讀不到時）",
+      "input": {
+        "homeCategoryCount": 0,
+        "defaultLength": 120,
+        "bedtimeTime": "20:00",
+        "sound": {
+          "name": "提示音.mp3",
+          "readable": false
+        },
+        "notificationsEnabled": true,
+        "fullScreenEnabled": false,
+        "isXiaomi": false
+      },
+      "expected": {
+        "groups": [
+          {
+            "title": "計時",
+            "rows": [
+              {
+                "title": "分類",
+                "value": "0 個"
+              },
+              {
+                "title": "預設長度",
+                "value": "120 分"
+              }
+            ]
+          },
+          {
+            "title": "提醒",
+            "rows": [
+              {
+                "title": "聲音",
+                "value": "讀不到"
+              }
+            ]
+          },
+          {
+            "title": "睡前三題",
+            "rows": [
+              {
+                "title": "首頁出現的時間",
+                "value": "20:00"
+              }
+            ]
+          },
+          {
+            "title": "紀錄",
+            "rows": [
+              {
+                "title": "匯出",
+                "value": null
+              }
+            ]
+          },
+          {
+            "title": "權限",
+            "rows": [
+              {
+                "title": "通知",
+                "value": "已開"
+              },
+              {
+                "title": "全螢幕提醒",
+                "value": "沒開"
+              },
+              {
+                "title": "再做一次鎖定試響"
+              }
+            ]
+          },
+          {
+            "title": "其他",
+            "rows": [
+              {
+                "title": "外觀",
+                "value": null
+              }
+            ]
+          }
+        ],
+        "absentRows": [
+          "備份與還原",
+          "使用說明",
+          "鎖定畫面顯示（小米）"
+        ]
+      }
+    },
+    {
+      "id": "bedtime_nine_two_digits",
+      "description": "睡前時間 9 點寫成兩位數的 09:00",
+      "source": "計劃 4. 設定・步驟 4 的細節・步驟 4 出題時列出的（9）",
+      "input": {
+        "homeCategoryCount": 4,
+        "defaultLength": 90,
+        "bedtimeTime": "09:00",
+        "sound": {
+          "name": "手機預設鬧鐘聲",
+          "readable": true
+        },
+        "notificationsEnabled": true,
+        "fullScreenEnabled": true,
+        "isXiaomi": false
+      },
+      "expected": {
+        "groups": [
+          {
+            "title": "計時",
+            "rows": [
+              {
+                "title": "分類",
+                "value": "4 個"
+              },
+              {
+                "title": "預設長度",
+                "value": "90 分"
+              }
+            ]
+          },
+          {
+            "title": "提醒",
+            "rows": [
+              {
+                "title": "聲音",
+                "value": "手機預設鬧鐘聲"
+              }
+            ]
+          },
+          {
+            "title": "睡前三題",
+            "rows": [
+              {
+                "title": "首頁出現的時間",
+                "value": "09:00"
+              }
+            ]
+          },
+          {
+            "title": "紀錄",
+            "rows": [
+              {
+                "title": "匯出",
+                "value": null
+              }
+            ]
+          },
+          {
+            "title": "權限",
+            "rows": [
+              {
+                "title": "通知",
+                "value": "已開"
+              },
+              {
+                "title": "全螢幕提醒",
+                "value": "已開"
+              },
+              {
+                "title": "再做一次鎖定試響"
+              }
+            ]
+          },
+          {
+            "title": "其他",
+            "rows": [
+              {
+                "title": "外觀",
+                "value": null
+              }
+            ]
+          }
+        ],
+        "absentRows": [
+          "備份與還原",
+          "使用說明",
+          "鎖定畫面顯示（小米）"
+        ]
+      }
+    }
+  ]
+}

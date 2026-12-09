@@ -1,0 +1,19 @@
+{
+  "topic": "新增新名稱時自動配的顏色",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    { "id": "none_used", "description": "首頁沒有分類時配藍", "source": "計劃 4. 設定・步驟 4 的細節・自動配色", "input": { "homeColors": [], "deletedColors": [] }, "expected": { "nextColor": "#257DE0" } },
+    { "id": "four_defaults", "description": "預設四色都用了配粉紅", "source": "計劃 4. 設定・步驟 4 的細節・自動配色", "input": { "homeColors": ["#257DE0", "#F47230", "#00B894", "#F2A600"], "deletedColors": [] }, "expected": { "nextColor": "#EE7FAC" } },
+    { "id": "first_unused_is_blue", "description": "只用了橘時配藍", "source": "計劃 4. 設定・步驟 4 的細節・自動配色", "input": { "homeColors": ["#F47230"], "deletedColors": [] }, "expected": { "nextColor": "#257DE0" } },
+    { "id": "gap_in_middle", "description": "用了藍和青綠時配橘", "source": "計劃 4. 設定・步驟 4 的細節・自動配色", "input": { "homeColors": ["#257DE0", "#00B894"], "deletedColors": [] }, "expected": { "nextColor": "#F47230" } },
+    { "id": "all_seven_once", "description": "七個都用過一次從藍開始再輪", "source": "計劃 4. 設定・步驟 4 的細節・自動配色", "input": { "homeColors": ["#257DE0", "#F47230", "#00B894", "#F2A600", "#EE7FAC", "#008A17", "#6A4CE2"], "deletedColors": [] }, "expected": { "nextColor": "#257DE0" } },
+    { "id": "all_seven_blue_twice", "description": "七個都用過、藍用了兩次時配橘", "source": "計劃 4. 設定・步驟 4 的細節・自動配色", "input": { "homeColors": ["#257DE0", "#257DE0", "#F47230", "#00B894", "#F2A600", "#EE7FAC", "#008A17", "#6A4CE2"], "deletedColors": [] }, "expected": { "nextColor": "#F47230" } },
+    { "id": "least_used_not_remainder", "description": "九個分類、橘和青綠各兩次時配用得最少的藍", "source": "計劃 4. 設定・步驟 4 的細節・自動配色（用得最少）", "input": { "homeColors": ["#257DE0", "#F47230", "#F47230", "#00B894", "#00B894", "#F2A600", "#EE7FAC", "#008A17", "#6A4CE2"], "deletedColors": [] }, "expected": { "nextColor": "#257DE0" } },
+    { "id": "only_purple_once", "description": "其他六色各兩次、紫一次時配紫", "source": "計劃 4. 設定・步驟 4 的細節・自動配色", "input": { "homeColors": ["#257DE0", "#257DE0", "#F47230", "#F47230", "#00B894", "#00B894", "#F2A600", "#F2A600", "#EE7FAC", "#EE7FAC", "#008A17", "#008A17", "#6A4CE2"], "deletedColors": [] }, "expected": { "nextColor": "#6A4CE2" } },
+    { "id": "duplicates_without_all_used", "description": "藍重複三次、其他沒用時配橘", "source": "計劃 4. 設定・步驟 4 的細節・自動配色", "input": { "homeColors": ["#257DE0", "#257DE0", "#257DE0"], "deletedColors": [] }, "expected": { "nextColor": "#F47230" } },
+    { "id": "custom_only", "description": "只有不是預設色的自訂顏色時配藍", "source": "計劃 4. 設定・步驟 4 的細節・自動配色（自訂顏色不算）", "input": { "homeColors": ["#123456", "#ABCDEF"], "deletedColors": [] }, "expected": { "nextColor": "#257DE0" } },
+    { "id": "custom_near_preset", "description": "和藍只差一點的自訂顏色不算藍", "source": "計劃 4. 設定・步驟 4 的細節・自動配色（自訂顏色不算）", "input": { "homeColors": ["#257DE1"], "deletedColors": [] }, "expected": { "nextColor": "#257DE0" } },
+    { "id": "custom_mixed", "description": "自訂顏色和藍、橘混用時配青綠", "source": "計劃 4. 設定・步驟 4 的細節・自動配色", "input": { "homeColors": ["#123456", "#257DE0", "#F47230"], "deletedColors": [] }, "expected": { "nextColor": "#00B894" } },
+    { "id": "deleted_not_counted", "description": "刪掉的分類的顏色不算", "source": "計劃 已定案・分類和顏色綁在一起（首頁上沒人用）", "input": { "homeColors": ["#257DE0"], "deletedColors": ["#F47230", "#00B894"] }, "expected": { "nextColor": "#F47230" } }
+  ]
+}

@@ -1,0 +1,376 @@
+{
+  "topic": "新增分類對話框依事件順序（打名稱、選顏色、打備註）的色塊、灰字、能不能新增和存進去的分類",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "pick_then_rename_keeps_picked",
+      "description": "選過顏色後改名稱，色塊和存的顏色仍是選的",
+      "source": "計劃 4. 設定・步驟 4 的細節・步驟 4 出題時列出的（3）",
+      "input": {
+        "dialog": "add",
+        "categories": "DEFAULTS",
+        "events": [
+          {
+            "event": "typeName",
+            "text": "Reading"
+          },
+          {
+            "event": "pickColor",
+            "color": "#6A4CE2"
+          },
+          {
+            "event": "typeName",
+            "text": "Gym"
+          }
+        ]
+      },
+      "expected": {
+        "addEnabled": true,
+        "hint": null,
+        "swatchColor": "#6A4CE2",
+        "added": {
+          "name": "Gym",
+          "color": "#6A4CE2",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "pick_then_rename_to_deleted",
+      "description": "選過顏色後改成刪掉的分類的名稱，色塊和存的顏色仍是選的，不出用過名稱的灰字",
+      "source": "計劃 4. 設定・步驟 4 的細節・步驟 4 出題時列出的（3、5）",
+      "input": {
+        "dialog": "add",
+        "categories": [
+          {
+            "name": "被動娛樂",
+            "color": "#257DE0",
+            "note": null,
+            "onHome": true,
+            "isDefault": true
+          },
+          {
+            "name": "興趣創作",
+            "color": "#F47230",
+            "note": null,
+            "onHome": true,
+            "isDefault": true
+          },
+          {
+            "name": "基本生活",
+            "color": "#00B894",
+            "note": null,
+            "onHome": true,
+            "isDefault": true
+          },
+          {
+            "name": "遊戲",
+            "color": "#F2A600",
+            "note": null,
+            "onHome": true,
+            "isDefault": true
+          },
+          {
+            "name": "Yoga",
+            "color": "#008A17",
+            "note": "Stretch",
+            "onHome": false,
+            "isDefault": false
+          }
+        ],
+        "events": [
+          {
+            "event": "typeName",
+            "text": "Reading"
+          },
+          {
+            "event": "pickColor",
+            "color": "#123456"
+          },
+          {
+            "event": "typeName",
+            "text": "Yoga"
+          }
+        ]
+      },
+      "expected": {
+        "addEnabled": true,
+        "hint": null,
+        "swatchColor": "#123456",
+        "added": {
+          "name": "Yoga",
+          "color": "#123456",
+          "note": "Stretch"
+        }
+      }
+    },
+    {
+      "id": "deleted_name_then_pick",
+      "description": "打刪掉的分類的名稱再選顏色，色塊是選的，灰字消失",
+      "source": "計劃 4. 設定・步驟 4 的細節・步驟 4 出題時列出的（5）",
+      "input": {
+        "dialog": "add",
+        "categories": [
+          {
+            "name": "被動娛樂",
+            "color": "#257DE0",
+            "note": null,
+            "onHome": true,
+            "isDefault": true
+          },
+          {
+            "name": "興趣創作",
+            "color": "#F47230",
+            "note": null,
+            "onHome": true,
+            "isDefault": true
+          },
+          {
+            "name": "基本生活",
+            "color": "#00B894",
+            "note": null,
+            "onHome": true,
+            "isDefault": true
+          },
+          {
+            "name": "遊戲",
+            "color": "#F2A600",
+            "note": null,
+            "onHome": true,
+            "isDefault": true
+          },
+          {
+            "name": "Yoga",
+            "color": "#008A17",
+            "note": null,
+            "onHome": false,
+            "isDefault": false
+          }
+        ],
+        "events": [
+          {
+            "event": "typeName",
+            "text": "Yoga"
+          },
+          {
+            "event": "pickColor",
+            "color": "#F2A600"
+          }
+        ]
+      },
+      "expected": {
+        "addEnabled": true,
+        "hint": null,
+        "swatchColor": "#F2A600",
+        "added": {
+          "name": "Yoga",
+          "color": "#F2A600",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "deleted_name_then_new_name",
+      "description": "從刪掉的分類的名稱改成新名稱、沒選過顏色，色塊回到自動配的顏色",
+      "source": "計劃 4. 設定・步驟 4 的細節・步驟 4 出題時列出的（3）",
+      "input": {
+        "dialog": "add",
+        "categories": [
+          {
+            "name": "被動娛樂",
+            "color": "#257DE0",
+            "note": null,
+            "onHome": true,
+            "isDefault": true
+          },
+          {
+            "name": "興趣創作",
+            "color": "#F47230",
+            "note": null,
+            "onHome": true,
+            "isDefault": true
+          },
+          {
+            "name": "基本生活",
+            "color": "#00B894",
+            "note": null,
+            "onHome": true,
+            "isDefault": true
+          },
+          {
+            "name": "遊戲",
+            "color": "#F2A600",
+            "note": null,
+            "onHome": true,
+            "isDefault": true
+          },
+          {
+            "name": "Yoga",
+            "color": "#008A17",
+            "note": null,
+            "onHome": false,
+            "isDefault": false
+          }
+        ],
+        "events": [
+          {
+            "event": "typeName",
+            "text": "Yoga"
+          },
+          {
+            "event": "typeName",
+            "text": "Reading"
+          }
+        ]
+      },
+      "expected": {
+        "addEnabled": true,
+        "hint": null,
+        "swatchColor": "#EE7FAC",
+        "added": {
+          "name": "Reading",
+          "color": "#EE7FAC",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "pick_before_name",
+      "description": "名稱還沒打就選顏色：色盤標題是「顏色」，之後打名稱色塊仍是選的",
+      "source": "計劃 4. 設定・步驟 4 的細節・步驟 4 出題時列出的（3）；計劃 4. 設定・步驟 4 的細節・色盤對話框",
+      "input": {
+        "dialog": "add",
+        "categories": "DEFAULTS",
+        "events": [
+          {
+            "event": "pickColor",
+            "color": "#008A17"
+          },
+          {
+            "event": "typeName",
+            "text": "Reading"
+          }
+        ]
+      },
+      "expected": {
+        "paletteTitleAtFirstPick": "顏色",
+        "addEnabled": true,
+        "hint": null,
+        "swatchColor": "#008A17",
+        "added": {
+          "name": "Reading",
+          "color": "#008A17",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "pick_then_same_as_home",
+      "description": "選過顏色後打首頁上已有的名稱，新增按不了，色塊仍是選的",
+      "source": "計劃 4. 設定・步驟 4 的細節・步驟 4 出題時列出的（3、4）",
+      "input": {
+        "dialog": "add",
+        "categories": "DEFAULTS",
+        "events": [
+          {
+            "event": "typeName",
+            "text": "Reading"
+          },
+          {
+            "event": "pickColor",
+            "color": "#123456"
+          },
+          {
+            "event": "typeName",
+            "text": "遊戲"
+          }
+        ]
+      },
+      "expected": {
+        "addEnabled": false,
+        "hint": "已經有這個分類",
+        "swatchColor": "#123456",
+        "added": null
+      }
+    },
+    {
+      "id": "blank_name_auto_swatch",
+      "description": "名稱只有空白、沒選過顏色，色塊是自動配的顏色，新增按不了",
+      "source": "計劃 4. 設定・步驟 4 的細節・步驟 4 出題時列出的（4）",
+      "input": {
+        "dialog": "add",
+        "categories": [
+          {
+            "name": "被動娛樂",
+            "color": "#257DE0",
+            "note": null,
+            "onHome": true,
+            "isDefault": true
+          },
+          {
+            "name": "興趣創作",
+            "color": "#F47230",
+            "note": null,
+            "onHome": false,
+            "isDefault": true
+          },
+          {
+            "name": "基本生活",
+            "color": "#00B894",
+            "note": null,
+            "onHome": true,
+            "isDefault": true
+          },
+          {
+            "name": "遊戲",
+            "color": "#F2A600",
+            "note": null,
+            "onHome": true,
+            "isDefault": true
+          }
+        ],
+        "events": [
+          {
+            "event": "typeName",
+            "text": "\u3000 "
+          }
+        ]
+      },
+      "expected": {
+        "addEnabled": false,
+        "hint": null,
+        "swatchColor": "#F47230",
+        "added": null
+      }
+    },
+    {
+      "id": "note_spaces_and_name_trimmed",
+      "description": "名稱和備註都有前後空白：名稱存去掉空白的字、備註只有空白存空值",
+      "source": "計劃 4. 設定・步驟 4 的細節・步驟 4 出題時列出的（1、2）",
+      "input": {
+        "dialog": "add",
+        "categories": "DEFAULTS",
+        "events": [
+          {
+            "event": "typeName",
+            "text": " Reading "
+          },
+          {
+            "event": "typeNote",
+            "text": "\u3000"
+          }
+        ]
+      },
+      "expected": {
+        "addEnabled": true,
+        "hint": null,
+        "swatchColor": "#EE7FAC",
+        "added": {
+          "name": "Reading",
+          "color": "#EE7FAC",
+          "note": null
+        }
+      }
+    }
+  ]
+}

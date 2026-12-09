@@ -1,0 +1,41 @@
+appId: app.timebox
+---
+# 用模擬器預設的 10:00；需要 09:01 到 21:59 之間
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+- assertNotVisible: "睡前三題.*"
+- tapOn: "設定"
+- tapOn: "首頁出現的時間"
+# 在時間選擇器的錶盤點 9 點（分鐘維持 00），設成 09:00；點錶盤的做法可以改
+- tapOn: "0?9"
+- takeScreenshot: bedtime_time_picker
+- tapOn: "確定"
+- assertVisible: "09:00"
+- tapOn: "計時"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- assertVisible: "睡前三題.*"
+- takeScreenshot: home_bedtime_bar_shown
+- tapOn: "設定"
+- tapOn: "首頁出現的時間"
+# 設成 22:00
+- tapOn: "22"
+- tapOn: "確定"
+- tapOn: "計時"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- assertNotVisible: "睡前三題.*"
+- takeScreenshot: home_bedtime_bar_hidden

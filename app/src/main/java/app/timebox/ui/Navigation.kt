@@ -6,6 +6,11 @@ enum class Tab(val label: String) { TIMER("計時"), WEEK("一週"), SETTINGS("�
 
 enum class WeekMode { OVERVIEW, DETAIL }
 
+/** The pages of the settings tab; the sound pages go back to the sound page, the others to [HOME]. */
+enum class SettingsPage(val parent: SettingsPage?) {
+    HOME(null), EXPORT(HOME), CATEGORIES(HOME), SOUND(HOME), SOUND_PHONE(SOUND), SOUND_CUSTOM(SOUND), APPEARANCE(HOME),
+}
+
 /**
  * Where the main screens are. The week tab shows the week view, or the
  * record page of [recordDate]. The editor and the bedtime page cover
@@ -18,10 +23,21 @@ data class Navigation(
     val recordDate: LocalDate? = null,
     val editing: Long? = null,
     val bedtimeDate: LocalDate? = null,
+    val settingsPage: SettingsPage = SettingsPage.HOME,
 ) {
-    /** A tab from the navigation bar. The week tab always opens on the latest 7 days. */
-    fun select(t: Tab): Navigation =
-        if (t == Tab.WEEK) copy(tab = t, pagesBack = 0, recordDate = null) else copy(tab = t)
+    /**
+     * A tab from the navigation bar. The week tab always opens on the latest
+     * 7 days, the settings tab on its home page.
+     */
+    fun select(t: Tab): Navigation = when (t) {
+        Tab.WEEK -> copy(tab = t, pagesBack = 0, recordDate = null)
+        Tab.SETTINGS -> copy(tab = t, settingsPage = SettingsPage.HOME)
+        Tab.TIMER -> copy(tab = t)
+    }
+
+    fun openSettings(page: SettingsPage): Navigation = copy(tab = Tab.SETTINGS, settingsPage = page)
+
+    fun settingsBack(): Navigation = copy(settingsPage = settingsPage.parent ?: SettingsPage.HOME)
 
     fun mode(m: WeekMode): Navigation = copy(weekMode = m)
 

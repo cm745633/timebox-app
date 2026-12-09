@@ -1,0 +1,21 @@
+{
+  "topic": "色盤對話框色碼欄的字：確定能不能按、灰字、存的顏色和顯示的寫法",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    { "id": "upper_with_hash", "description": "大寫加 # 的 6 碼", "source": "計劃 4. 設定・步驟 4 的細節・色盤對話框", "input": { "text": "#F47230" }, "expected": { "confirmEnabled": true, "hint": null, "color": "#F47230", "shown": "#F47230" } },
+    { "id": "lower_no_hash", "description": "小寫、沒有 #", "source": "計劃 4. 設定・步驟 4 的細節・色盤對話框", "input": { "text": "f47230" }, "expected": { "confirmEnabled": true, "hint": null, "color": "#F47230", "shown": "#F47230" } },
+    { "id": "spaces_around", "description": "前後有空白", "source": "計劃 4. 設定・步驟 4 的細節・色盤對話框", "input": { "text": "  #a35f3f " }, "expected": { "confirmEnabled": true, "hint": null, "color": "#A35F3F", "shown": "#A35F3F" } },
+    { "id": "mixed_case", "description": "大小寫混用", "source": "計劃 4. 設定・步驟 4 的細節・色盤對話框", "input": { "text": "#6A4ce2" }, "expected": { "confirmEnabled": true, "hint": null, "color": "#6A4CE2", "shown": "#6A4CE2" } },
+    { "id": "black", "description": "全 0", "source": "計劃 4. 設定・步驟 4 的細節・色盤對話框", "input": { "text": "000000" }, "expected": { "confirmEnabled": true, "hint": null, "color": "#000000", "shown": "#000000" } },
+    { "id": "white_lower", "description": "小寫白色", "source": "計劃 4. 設定・步驟 4 的細節・色盤對話框", "input": { "text": "#ffffff" }, "expected": { "confirmEnabled": true, "hint": null, "color": "#FFFFFF", "shown": "#FFFFFF" } },
+    { "id": "five_digits", "description": "只有 5 碼", "source": "計劃 4. 設定・步驟 4 的細節・色盤對話框", "input": { "text": "#F4723" }, "expected": { "confirmEnabled": false, "hint": "色碼要像 #F47230", "color": null } },
+    { "id": "three_digits", "description": "3 碼的簡寫", "source": "計劃 4. 設定・步驟 4 的細節・色盤對話框", "input": { "text": "#FFF" }, "expected": { "confirmEnabled": false, "hint": "色碼要像 #F47230", "color": null } },
+    { "id": "eight_digits", "description": "8 碼含透明度", "source": "計劃 4. 設定・步驟 4 的細節・色盤對話框", "input": { "text": "#FFF47230" }, "expected": { "confirmEnabled": false, "hint": "色碼要像 #F47230", "color": null } },
+    { "id": "seven_no_hash", "description": "沒有 # 的 7 碼", "source": "計劃 4. 設定・步驟 4 的細節・色盤對話框", "input": { "text": "FF47230" }, "expected": { "confirmEnabled": false, "hint": "色碼要像 #F47230", "color": null } },
+    { "id": "non_hex_char", "description": "有不是 16 進位的字元", "source": "計劃 4. 設定・步驟 4 的細節・色盤對話框", "input": { "text": "#G47230" }, "expected": { "confirmEnabled": false, "hint": "色碼要像 #F47230", "color": null } },
+    { "id": "double_hash", "description": "兩個 #", "source": "計劃 4. 設定・步驟 4 的細節・色盤對話框", "input": { "text": "##F47230" }, "expected": { "confirmEnabled": false, "hint": "色碼要像 #F47230", "color": null } },
+    { "id": "space_after_hash", "description": "# 和數字之間有空白", "source": "計劃 4. 設定・步驟 4 的細節・色盤對話框", "input": { "text": "# F47230" }, "expected": { "confirmEnabled": false, "hint": "色碼要像 #F47230", "color": null } },
+    { "id": "space_inside", "description": "數字中間有空白", "source": "計劃 4. 設定・步驟 4 的細節・色盤對話框", "input": { "text": "#F4 7230" }, "expected": { "confirmEnabled": false, "hint": "色碼要像 #F47230", "color": null } },
+    { "id": "zero_x_prefix", "description": "0x 開頭", "source": "計劃 4. 設定・步驟 4 的細節・色盤對話框", "input": { "text": "0xF47230" }, "expected": { "confirmEnabled": false, "hint": "色碼要像 #F47230", "color": null } }
+  ]
+}

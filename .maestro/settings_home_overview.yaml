@@ -1,0 +1,48 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+- tapOn: "設定"
+- assertVisible: "分類"
+- assertVisible: "4 個"
+- assertVisible: "預設長度"
+- assertVisible: "90 分"
+- assertVisible: "提醒"
+- assertVisible: "聲音"
+- assertVisible: "手機預設鬧鐘聲"
+- assertVisible: "睡前三題"
+- assertVisible: "首頁出現的時間"
+- assertVisible: "21:00"
+- takeScreenshot: settings_home_top
+- scrollUntilVisible:
+    element:
+      text: "外觀"
+    direction: DOWN
+- assertVisible: "紀錄"
+- assertVisible: "匯出"
+- assertVisible: "權限"
+- assertVisible: "通知"
+- assertVisible: "已開"
+- assertVisible: "全螢幕提醒"
+- assertVisible: "再做一次鎖定試響"
+- assertVisible: "其他"
+- assertVisible: "外觀"
+- assertNotVisible: "備份與還原"
+- assertNotVisible: "使用說明"
+- assertNotVisible: "鎖定畫面顯示（小米）"
+- takeScreenshot: settings_home_bottom
+- tapOn: "匯出"
+- assertVisible: "匯出紀錄（存到下載）"
+- assertVisible: "分享紀錄"
+- takeScreenshot: settings_export_page

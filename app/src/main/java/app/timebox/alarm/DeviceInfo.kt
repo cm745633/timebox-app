@@ -43,6 +43,9 @@ object DeviceInfo {
         }
     }
 
+    /** Phones made by Xiaomi (also sold as Redmi and POCO), whose lock-screen permission sits in the app info page. */
+    fun isXiaomi(): Boolean = Build.MANUFACTURER.lowercase() in setOf("xiaomi", "redmi", "poco")
+
     fun alarmVolume(context: Context): Int? = read {
         context.getSystemService(AudioManager::class.java).getStreamVolume(AudioManager.STREAM_ALARM)
     }

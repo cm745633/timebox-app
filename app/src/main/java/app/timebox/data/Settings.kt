@@ -63,6 +63,10 @@ class Settings(private val store: DataStore<Preferences>) {
 
     suspend fun setLastBackupAt(at: Long) = store.edit { it[LAST_BACKUP_AT] = at }
 
+    suspend fun setDefaultLength(minutes: Int) = store.edit { it[DEFAULT_LENGTH] = minutes }
+
+    suspend fun setBedtimeBarMinute(minute: Int) = store.edit { it[BEDTIME_BAR_MINUTE] = minute }
+
     private companion object {
         val DEFAULT_LENGTH = intPreferencesKey("default_length_minutes")
         val BEDTIME_BAR_MINUTE = intPreferencesKey("bedtime_bar_minute")
