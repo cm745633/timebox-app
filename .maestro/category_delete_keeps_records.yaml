@@ -32,7 +32,8 @@ appId: app.timebox
 - tapOn: "分類"
 - tapOn:
     text: "刪除"
-    rightOf: "遊戲"
+    childOf:
+      containsChild: "遊戲"
 - assertVisible: "刪除「遊戲」？"
 - tapOn:
     text: "刪除"

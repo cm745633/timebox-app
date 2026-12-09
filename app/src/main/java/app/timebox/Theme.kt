@@ -63,5 +63,5 @@ fun ComponentActivity.AppTheme(content: @Composable () -> Unit) {
 }
 
 // The scrims enableEdgeToEdge uses by default behind three-button navigation.
-private val LIGHT_NAV_SCRIM = AndroidColor.argb(0xe6, 0xFF, 0xFF, 0xFF)
-private val DARK_NAV_SCRIM = AndroidColor.argb(0x80, 0x1b, 0x1b, 0x1b)
+private val LIGHT_NAV_SCRIM = 0xE6FFFFFF.toInt()
+private val DARK_NAV_SCRIM = 0x801B1B1B.toInt()

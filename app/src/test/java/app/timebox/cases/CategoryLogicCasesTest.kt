@@ -24,9 +24,9 @@ class CategoryLogicCasesTest {
         for (c in CaseFiles.cases(table)) checker.case(c.id) {
             val i = c.input
             val e = c.expected
-            val all = categories(i)
             when (i.str("dialog")) {
                 "add" -> {
+                    val all = categories(i)
                     val picked = i.str("pickedColor")?.let(::hex)
                     val view = CategoryRules.addView(all, i.str("typedName")!!, picked)
                     e.bool("addEnabled")?.let { eq("addEnabled", it, view.canAdd) }

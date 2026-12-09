@@ -23,7 +23,8 @@ appId: app.timebox
 - swipe:
     from:
       text: "≡"
-      rightOf: "遊戲"
+      childOf:
+        containsChild: "遊戲"
     direction: UP
     duration: 2000
 - waitForAnimationToEnd

@@ -22,7 +22,8 @@ appId: app.timebox
 - assertVisible: "Weekly review.*"
 - tapOn:
     text: "刪除"
-    rightOf: "Weekly review.*"
+    childOf:
+      containsChild: "Weekly review.*"
 - assertVisible: "刪除「Weekly review.*"
 - takeScreenshot: long_name_delete_dialog
 - tapOn: "取消"

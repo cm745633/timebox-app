@@ -24,7 +24,8 @@ appId: app.timebox
 - assertVisible: "Yoga"
 - tapOn:
     text: "刪除"
-    rightOf: "Yoga"
+    childOf:
+      containsChild: "Yoga"
 - assertVisible: "刪除「Yoga」？"
 - tapOn:
     text: "刪除"

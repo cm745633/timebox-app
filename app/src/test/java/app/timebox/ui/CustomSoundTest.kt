@@ -60,8 +60,9 @@ class CustomSoundTest {
         }
     }
 
-    private fun page(sounds: List<CustomSound>, onDelete: (String) -> Unit, message: String? = null, onShown: () -> Unit = {}) {
-        compose.mainClock.autoAdvance = false
+    /** [manualClock]: the clock only moves with advanceTimeBy, for the snackbar's timing. */
+    private fun page(sounds: List<CustomSound>, onDelete: (String) -> Unit, message: String? = null, onShown: () -> Unit = {}, manualClock: Boolean = false) {
+        compose.mainClock.autoAdvance = !manualClock
         compose.setContent {
             TimeboxTheme(darkTheme = false) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -129,7 +130,7 @@ class CustomSoundTest {
     @Test
     fun notPlayableShowsSnackbar() {
         var shown = false
-        page(emptyList(), {}, message = SoundRules.NOT_PLAYABLE, onShown = { shown = true })
+        page(emptyList(), {}, message = SoundRules.NOT_PLAYABLE, onShown = { shown = true }, manualClock = true)
         compose.onNodeWithText("這個檔案播不出來").assertExists()
         assertFalse(shown)
         // Gone after its time; then the message is cleared.
