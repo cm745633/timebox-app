@@ -51,6 +51,9 @@ interface SessionEffects {
 
     /** Answers were recorded or skipped: remove the time-up notification. */
     fun answered(sessionId: Long) {}
+
+    /** The bedtime questions were saved at [at]: make the daily backup if it is due. */
+    fun bedtimeSaved(at: Long) {}
 }
 
 /** Reads and changes the records. Every change goes through the pure rules in app.timebox.logic. */
@@ -247,19 +250,6 @@ class Repository(
         return result
     }
 
-    /** Later changes on the day record page; null leaves that value as it is. */
-    suspend fun editRecord(id: Long, q1: Mark?, q2: Mark?, note: String?): SessionEntity? {
-        val result = change(id, "edit") { e, s ->
-            var next = s
-            if (q1 != null) next = SessionRules.recordMark(next, Question.Q1, q1)
-            if (q2 != null) next = SessionRules.recordMark(next, Question.Q2, q2)
-            if (note != null) next = SessionRules.recordNote(next, note)
-            e.with(next)
-        }
-        log.log("edit_record", "session" to id, "status" to result?.status)
-        return result
-    }
-
     suspend fun get(id: Long): SessionEntity? = sessions.get(id)
 
     /**
@@ -347,7 +337,9 @@ class Repository(
             "first" to (b != null && !b.filled),
             "answered" to listOf(answers.sleep, answers.meals, answers.tasks).count { it != null },
             "hasNote" to !answers.note.isNullOrEmpty(),
+            "saved" to (days != null),
         )
+        if (days != null) effects.bedtimeSaved(at)
         return days
     }
 

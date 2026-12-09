@@ -175,7 +175,7 @@ class WeekSummaryPropertiesTest {
             val t = s.session.startAt
             val holding = w.days.filter { t >= it.start && (it.end == null || t < it.end) }
             assertEquals(1, holding.size)
-            val owners = w.days.filter { d -> WeekSummary.sessionsOf(rules, w.days, d, w.segs).contains(s) }
+            val owners = w.days.filter { d -> WeekSummary.sessionsOf(d, w.segs).contains(s) }
             assertEquals(holding, owners)
             assertTrue(dates.count { it == holding.single().date } <= 1)
         }
@@ -320,8 +320,8 @@ class WeekSummaryPropertiesTest {
             val edited = Segment(seg.id, SegmentEdit.apply(s, SegmentEdit.draft(s).copy(startAt = newStart)), false)
             val segs = w.segs.map { if (it.id == seg.id) edited else it }
             val owner = dayAt(w.days, newStart)!!
-            assertTrue(WeekSummary.sessionsOf(rules, w.days, owner, segs).contains(edited))
-            w.days.filter { it != owner }.forEach { assertTrue(!WeekSummary.sessionsOf(rules, w.days, it, segs).contains(edited)) }
+            assertTrue(WeekSummary.sessionsOf(owner, segs).contains(edited))
+            w.days.filter { it != owner }.forEach { assertTrue(!WeekSummary.sessionsOf(it, segs).contains(edited)) }
         }
     }
 

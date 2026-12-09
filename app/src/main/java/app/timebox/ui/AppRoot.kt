@@ -25,6 +25,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +43,7 @@ import app.timebox.logic.BedtimeAnswers
 import app.timebox.logic.CategoryDefaults
 import app.timebox.logic.Day
 import app.timebox.logic.DayRules
+import app.timebox.logic.SegmentDraft
 import app.timebox.logic.SegmentEdit
 import app.timebox.logic.Segment
 import app.timebox.logic.WeekCategory
@@ -225,8 +228,9 @@ private fun EditorScreen(vm: MainViewModel, id: Long, now: Long, categories: Lis
     val days by vm.days.collectAsStateWithLifecycle()
     BackHandler { vm.closeEditor() }
     val r = record ?: return
-    var draft by remember(id) { mutableStateOf(SegmentEdit.draft(r.toSession())) }
-    val firstStart = days.minOfOrNull { it.start } ?: return
+    val session = r.toSession()
+    var draft by rememberSaveable(id, stateSaver = DraftSaver) { mutableStateOf(SegmentEdit.draft(session)) }
+    val firstStart = days?.minOfOrNull { it.start } ?: return
     val choices = SegmentEdit.choices(categories, { it.onHome }, { it.position }, { it.id }, r.categoryId)
         .map { CategoryItem(it.id, it.name, "", Color(it.color)) }
     SegmentEditor(
@@ -239,23 +243,52 @@ private fun EditorScreen(vm: MainViewModel, id: Long, now: Long, categories: Lis
         onSave = { vm.saveSegment(id, draft) },
         onBack = vm::closeEditor,
         onDelete = { vm.deleteSegment(id) },
+        locked = SegmentEdit.fieldsLocked(session, draft),
     )
 }
 
-/** The page keeps its answers to itself until "記下來". */
+/** The page keeps its answers to itself until "記下來"; it starts from the stored answers. */
 @Composable
 private fun BedtimeScreen(vm: MainViewModel, date: LocalDate) {
     val days by vm.days.collectAsStateWithLifecycle()
     BackHandler { vm.closeBedtime() }
-    var answers by remember(date) { mutableStateOf(days.firstOrNull { it.date == date }?.bedtime ?: BedtimeAnswers()) }
+    val stored = days ?: return
+    var answers by rememberSaveable(date, stateSaver = AnswersSaver) {
+        mutableStateOf(stored.firstOrNull { it.date == date }?.bedtime ?: BedtimeAnswers())
+    }
+    var failed by rememberSaveable(date) { mutableStateOf(false) }
     BedtimePage(
         date = date,
         answers = answers,
-        onAnswers = { answers = it },
-        onSave = { vm.saveBedtime(date, answers) },
+        onAnswers = {
+            answers = it
+            failed = false
+        },
+        onSave = { vm.saveBedtime(date, answers) { failed = true } },
         onBack = vm::closeBedtime,
+        failed = failed,
     )
 }
+
+/** Unsaved editor and bedtime answers survive a configuration change. */
+private val DraftSaver = listSaver<SegmentDraft, Any?>(
+    save = { listOf(it.categoryId, it.startAt, it.endAt, it.q1?.code, it.q2?.code, it.note) },
+    restore = {
+        SegmentDraft(
+            categoryId = it[0] as Long,
+            startAt = it[1] as Long,
+            endAt = it[2] as Long,
+            q1 = Mark.of(it[3] as String?),
+            q2 = Mark.of(it[4] as String?),
+            note = it[5] as String,
+        )
+    },
+)
+
+private val AnswersSaver = listSaver<BedtimeAnswers, String?>(
+    save = { listOf(it.sleep?.code, it.meals?.code, it.tasks?.code, it.note) },
+    restore = { BedtimeAnswers(Mark.of(it[0]), Mark.of(it[1]), Mark.of(it[2]), it[3]) },
+)
 
 @Composable
 private fun Tabs(vm: MainViewModel, nav: Navigation, now: Long, hints: List<Hint>, snackbars: SnackbarHostState) {
@@ -265,7 +298,12 @@ private fun Tabs(vm: MainViewModel, nav: Navigation, now: Long, hints: List<Hint
     val days by vm.days.collectAsStateWithLifecycle()
     val sessions by vm.sessions.collectAsStateWithLifecycle()
     val message by vm.exportMessage.collectAsStateWithLifecycle()
-    val rules = remember { DayRules(vm.zone()) }
+    // Read on every recomposition, so a time zone change reaches the screen as it reaches the repository.
+    val zone = vm.zone()
+    val rules = remember(zone) { DayRules(zone) }
+    val segments = remember(sessions) { sessions.map { Segment(it.id, it.toSession(), it.isTest) } }
+    // Days only change on a minute boundary, so the week is worked out again once a minute or when the data changes.
+    val minute = now / 60_000
 
     // "跳過了" with "復原" while the skipped session can still come back.
     LaunchedEffect(undo, nav.tab) {
@@ -283,7 +321,8 @@ private fun Tabs(vm: MainViewModel, nav: Navigation, now: Long, hints: List<Hint
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (nav.tab) {
                 Tab.TIMER -> {
-                    val bar = if (days.isEmpty()) null else rules.bedtimeBar(days, now)
+                    val stored = days
+                    val bar = if (stored.isNullOrEmpty()) null else rules.bedtimeBar(stored, now)
                     HomeScreen(
                         categories = categories.filter { it.onHome }.sortedBy { it.position }.map {
                             CategoryItem(it.id, it.name, CategoryDefaults.shownNote(it.name, it.isDefault, it.note), Color(it.color))
@@ -297,21 +336,24 @@ private fun Tabs(vm: MainViewModel, nav: Navigation, now: Long, hints: List<Hint
                         onBedtime = bar?.let { d -> { vm.openBedtime(d.date) } },
                     )
                 }
-                Tab.WEEK -> if (days.isNotEmpty()) {
-                    val segments = sessions.map { Segment(it.id, it.toSession(), it.isTest) }
+                Tab.WEEK -> if (!days.isNullOrEmpty()) {
+                    val stored = days.orEmpty()
                     val recordDate = nav.recordDate
                     if (recordDate != null) {
-                        RecordTab(vm, rules, recordDate, days, segments, categories, now)
+                        RecordTab(vm, rules, recordDate, stored, segments, categories, now, minute)
                     } else {
-                        WeekScreen(
-                            page = WeekSummary.page(
+                        val page = remember(rules, stored, categories, segments, nav.pagesBack, minute) {
+                            WeekSummary.page(
                                 rules,
-                                days,
+                                stored,
                                 categories.map { WeekCategory(it.id, it.name, it.color, it.position) },
                                 segments,
                                 now,
                                 nav.pagesBack,
-                            ),
+                            )
+                        }
+                        WeekScreen(
+                            page = page,
                             colors = categories.associate { it.id to Color(it.color) },
                             names = categories.associate { it.id to it.name },
                             mode = nav.weekMode,
@@ -342,14 +384,13 @@ private fun RecordTab(
     segments: List<Segment>,
     categories: List<CategoryEntity>,
     now: Long,
+    minute: Long,
 ) {
     BackHandler { vm.closeRecord() }
-    val days = rules.advance(stored, now)
-    val day = days.firstOrNull { it.date == date }
-    val rows = if (day == null) {
-        emptyList()
-    } else {
-        WeekSummary.sessionsOf(rules, days, day, segments)
+    val day = remember(rules, stored, date, minute) { rules.advance(stored, now).firstOrNull { it.date == date } }
+    val rows = remember(day, segments, categories, rules) {
+        if (day == null) return@remember emptyList<RecordRow>()
+        WeekSummary.sessionsOf(day, segments)
             .filter { it.session.status == SessionStatus.RECORDED || it.session.status == SessionStatus.SKIPPED }
             .map { seg ->
                 val c = categories.firstOrNull { it.id == seg.session.categoryId }

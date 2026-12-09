@@ -322,6 +322,12 @@ class ScreensTest(private val dark: Boolean) {
         compose.onNodeWithText("‹").assertIsNotEnabled()
         compose.onNodeWithText("›").assertIsNotEnabled()
         compose.onNodeWithText("總覽").assertIsSelected()
+        listOf("睡眠", "三餐", "該做的事", "輕鬆", "小事", "多用分鐘").forEach { compose.onNodeWithText(it).assertIsDisplayed() }
+        // 12/3: three answers to the first question in start order, and 10 minutes over.
+        compose.onNodeWithText("✓×✓").assertIsDisplayed()
+        compose.onNodeWithText("10").assertIsDisplayed()
+        // 12/7: 15 minutes over.
+        compose.onNodeWithText("15").assertIsDisplayed()
     }
 
     @Test
@@ -338,7 +344,7 @@ class ScreensTest(private val dark: Boolean) {
     private fun recordRows(s: Sample, date: LocalDate): List<RecordRow> {
         val days = s.rules.advance(s.days, sampleNow)
         val day = days.first { it.date == date }
-        return WeekSummary.sessionsOf(s.rules, days, day, s.segments).map { seg ->
+        return WeekSummary.sessionsOf(day, s.segments).map { seg ->
             val c = s.categories.first { it.id == seg.session.categoryId }
             RecordRow(
                 seg.id,
@@ -400,6 +406,21 @@ class ScreensTest(private val dark: Boolean) {
         compose.onNodeWithText("14:02").assertIsDisplayed()
         compose.onNodeWithText("記下來").assertIsEnabled()
         compose.onNodeWithText("興趣創作").assertIsDisplayed()
+        compose.onNodeWithText("興趣創作").assertIsEnabled()
+        compose.onNodeWithText("13:00").assertIsEnabled()
+    }
+
+    @Test
+    fun segmentEditorLockedUntilAnswered() {
+        val draft = SegmentDraft(1, t(9, 13, 0), t(9, 14, 0), null, null, "")
+        show("segment_editor_locked") {
+            SegmentEditor(editorChoices, draft, null, false, zone, {}, {}, {}, {}, locked = true)
+        }
+        compose.onNodeWithText("興趣創作").assertIsNotEnabled()
+        compose.onNodeWithText("13:00").assertIsNotEnabled()
+        compose.onNodeWithText("14:00").assertIsNotEnabled()
+        compose.onAllNodesWithText("12月9日 星期三")[0].assertIsNotEnabled()
+        compose.onAllNodesWithText("✓")[0].assertIsEnabled()
     }
 
     @Test
@@ -443,6 +464,15 @@ class ScreensTest(private val dark: Boolean) {
             BedtimePage(LocalDate.of(2026, 12, 9), BedtimeAnswers(Mark.YES, null, Mark.NO, "abc"), {}, {}, {})
         }
         compose.onNodeWithText("記下來").assertIsEnabled()
+        compose.onAllNodesWithText("沒存到").assertCountEquals(0)
+    }
+
+    @Test
+    fun bedtimeNotSaved() {
+        show("bedtime_page_not_saved") {
+            BedtimePage(LocalDate.of(2026, 12, 9), BedtimeAnswers(Mark.YES, null, null), {}, {}, {}, failed = true)
+        }
+        compose.onNodeWithText("沒存到").assertIsDisplayed()
     }
 
     @Test

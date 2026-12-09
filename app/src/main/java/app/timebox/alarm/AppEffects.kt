@@ -4,6 +4,8 @@ import app.timebox.TimeboxApp
 import app.timebox.data.CategoryEntity
 import app.timebox.data.SessionEffects
 import app.timebox.data.SessionEntity
+import app.timebox.export.Backup
+import kotlinx.coroutines.launch
 
 /** Alarm, notifications and sound for session changes. A failure here is logged and never blocks the change. */
 class AppEffects(private val app: TimeboxApp) : SessionEffects {
@@ -54,6 +56,11 @@ class AppEffects(private val app: TimeboxApp) : SessionEffects {
     override fun answered(sessionId: Long) {
         safely("cancel_reminder") { Notifications.cancelReminder(app) }
         safely("cancel_countdown") { Notifications.cancelCountdown(app) }
+    }
+
+    // Runs on the app scope, so leaving the screen does not cut a backup short.
+    override fun bedtimeSaved(at: Long) {
+        app.scope.launch { Backup.runIfDue(app) }
     }
 
     companion object {

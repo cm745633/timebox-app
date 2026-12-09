@@ -7,6 +7,7 @@ import app.timebox.alarm.DeviceInfo
 import app.timebox.data.GateStage
 import app.timebox.data.SessionEntity
 import app.timebox.logic.BedtimeAnswers
+import app.timebox.logic.Day
 import app.timebox.logic.SegmentDraft
 import app.timebox.logic.Mark
 import app.timebox.logic.Question
@@ -50,8 +51,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val active = dao.observeActive().map { Loaded(it) }.state(null)
     val activeTest = dao.observeActiveTest().map { Loaded(it) }.state(null)
 
-    /** Stored days; screens advance them to the current time. */
-    val days = app.db.days().observeAll().map { list -> list.map { it.toDay() } }.state(emptyList())
+    /** Stored days, null until read once; screens advance them to the current time. */
+    val days: StateFlow<List<Day>?> = app.db.days().observeAll().map { list -> list.map { it.toDay() } }.state(null)
 
     /** Every session that is not the first-day test. */
     val sessions = dao.observeAllReal().state(emptyList())
@@ -105,12 +106,23 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         nav.value = nav.value.closeBedtime()
     }
 
-    /** "記下來" on the bedtime page: saves, goes back, and makes the daily backup if it is due. */
-    fun saveBedtime(date: LocalDate, answers: BedtimeAnswers) {
-        nav.value = nav.value.closeBedtime()
-        act("bedtime_save") {
-            repo.saveBedtime(date, answers, now())
-            app.scope.launch { Backup.runIfDue(app) }
+    /**
+     * "記下來" on the bedtime page: goes back once the answers are saved;
+     * otherwise the page stays and [onFailed] runs.
+     */
+    fun saveBedtime(date: LocalDate, answers: BedtimeAnswers, onFailed: () -> Unit) {
+        viewModelScope.launch {
+            val saved = try {
+                repo.saveBedtime(date, answers, now()) != null
+            } catch (e: Exception) {
+                app.events.error("bedtime_save", e)
+                false
+            }
+            if (saved) {
+                if (nav.value.bedtimeDate == date) nav.value = nav.value.closeBedtime()
+            } else {
+                onFailed()
+            }
         }
     }
 

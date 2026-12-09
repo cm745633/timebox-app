@@ -99,9 +99,9 @@ object WeekSummary {
 
     fun shortDate(d: LocalDate): String = "${d.monthValue}/${d.dayOfMonth}"
 
-    /** The sessions that count in [day]: not the first-day test, start inside the day. */
-    fun sessionsOf(rules: DayRules, days: List<Day>, day: Day, segments: List<Segment>): List<Segment> =
-        segments.filter { !it.isTest && rules.dayOf(days, it.session.startAt)?.date == day.date }
+    /** The sessions that count in [day]: not the first-day test, start inside the day, in start order. */
+    fun sessionsOf(day: Day, segments: List<Segment>): List<Segment> =
+        segments.filter { !it.isTest && it.session.startAt >= day.start && (day.end == null || it.session.startAt < day.end) }
             .sortedWith(compareBy({ it.session.startAt }, { it.id }))
 
     fun page(
@@ -119,15 +119,15 @@ object WeekSummary {
         val dates = (6 downTo 0).map { last.minusDays(it.toLong()) }
         val byDate = days.associateBy { it.date }
         val order = categories.sortedWith(compareBy({ it.position }, { it.id }))
-        val counted = segments.filter { !it.isTest }
-        val dayOfSegment = counted.associateWith { rules.dayOf(days, it.session.startAt)?.date }
+        // Days are contiguous, so only sessions between the first and last day of the page can count.
+        val shown = days.filter { it.date in dates }
+        val from = shown.firstOrNull()?.start
+        val until = shown.lastOrNull()?.end
+        val near = if (from == null) emptyList() else segments.filter { it.session.startAt >= from && (until == null || it.session.startAt < until) }
 
-        val weekDays = dates.map { date ->
-            val day = byDate[date]
-            val mine = counted.filter { dayOfSegment[it] == date }.sortedWith(compareBy({ it.session.startAt }, { it.id }))
-            dayView(date, date == today.date, day, mine, order)
-        }
-        val inWeek = counted.filter { dayOfSegment[it] in dates }.map { it.session.categoryId }.toSet()
+        val perDay = dates.map { date -> byDate[date]?.let { sessionsOf(it, near) }.orEmpty() }
+        val weekDays = dates.mapIndexed { i, date -> dayView(date, date == today.date, byDate[date], perDay[i], order) }
+        val inWeek = perDay.flatten().map { it.session.categoryId }.toSet()
         return WeekPage(
             title = "${shortDate(dates.first())} – ${shortDate(dates.last())}",
             prevEnabled = first.date < dates.first(),

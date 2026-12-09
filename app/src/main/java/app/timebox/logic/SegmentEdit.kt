@@ -46,6 +46,10 @@ object SegmentEdit {
         else -> null
     }
 
+    /** A skipped session needs an answer before its category and times can change. */
+    fun fieldsLocked(s: Session, d: SegmentDraft): Boolean =
+        s.status == SessionStatus.SKIPPED && d.q1 == null && d.q2 == null
+
     /** "記下來" needs at least one answer and times without a hint. */
     fun canSave(d: SegmentDraft, now: Long, firstDayStart: Long): Boolean =
         (d.q1 != null || d.q2 != null) && hint(d, now, firstDayStart) == null

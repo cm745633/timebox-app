@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -73,6 +74,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.timebox.logic.BedtimeAnswers
@@ -224,56 +226,101 @@ private fun pieces(day: WeekDay, colors: Map<Long, Color>): List<Pair<Long, Colo
         listOf(b.knownMinutes to c, b.unknownMinutes to c.copy(alpha = 0.4f))
     }.filter { it.first > 0 }
 
-private val BAR_AREA = 160.dp
-private val BAR_MAX = 132.dp
+private val LABEL_WIDTH = 64.dp
+private val BAR_AREA = 150.dp
+private val BAR_MAX = 124.dp
+private val GAP = 2.dp
+
+/** The gap between blocks, or none when the bar is too short to show every gap. */
+internal fun gapFor(length: Dp, pieces: Int): Dp =
+    if (pieces > 1 && length >= GAP * (2 * pieces - 1)) GAP else 0.dp
+
+/** The rows above the bars: a label and each day's value. */
+private val OVERVIEW_ROWS = listOf<Pair<String, (WeekDay) -> String>>(
+    "睡眠" to { it.sleep },
+    "三餐" to { it.meals },
+    "該做的事" to { it.tasks },
+    "輕鬆" to { it.relaxed },
+    "小事" to { it.smallTask },
+    "多用分鐘" to { it.overtime },
+)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Overview(page: WeekPage, colors: Map<Long, Color>, names: Map<Long, String>, onOpen: (LocalDate) -> Unit) {
-    Row(Modifier.fillMaxWidth()) {
-        page.days.forEach { d ->
-            val current by rememberUpdatedState(d.date)
-            Column(
-                Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(8.dp))
-                    .tapTarget(d.canOpen) { onOpen(current) }
-                    .padding(vertical = 4.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    d.columnTop,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (d.isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                )
-                Text(d.columnBottom, style = MaterialTheme.typography.labelMedium, color = Quiet)
-                Column(
-                    Modifier.height(BAR_AREA),
-                    verticalArrangement = Arrangement.Bottom,
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    if (page.barsDrawn && d.totalMinutes > 0) {
-                        Text(d.barLabel, style = MaterialTheme.typography.labelSmall)
-                        Spacer(Modifier.height(2.dp))
-                        Column(
-                            Modifier
-                                .width(20.dp)
-                                .height(BAR_MAX * (d.totalMinutes.toFloat() / page.maxMinutes)),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            // The first category sits at the bottom.
-                            pieces(d, colors).asReversed().forEach { (minutes, color) ->
-                                Box(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .weight(minutes.toFloat())
-                                        .clip(RoundedCornerShape(2.dp))
-                                        .background(color),
-                                )
+    Box(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth()) {
+                Spacer(Modifier.width(LABEL_WIDTH))
+                page.days.forEach { d ->
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            d.columnTop,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (d.isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(d.columnBottom, style = MaterialTheme.typography.labelMedium, color = Quiet)
+                    }
+                }
+            }
+            OVERVIEW_ROWS.forEach { (label, value) ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(label, style = MaterialTheme.typography.labelMedium, color = Quiet, modifier = Modifier.width(LABEL_WIDTH))
+                    page.days.forEach { d ->
+                        Text(
+                            value(d),
+                            style = MaterialTheme.typography.bodyMedium,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
+            Row(Modifier.fillMaxWidth().height(BAR_AREA)) {
+                Spacer(Modifier.width(LABEL_WIDTH))
+                page.days.forEach { d ->
+                    Column(
+                        Modifier.weight(1f).fillMaxHeight(),
+                        verticalArrangement = Arrangement.Bottom,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        if (page.barsDrawn && d.totalMinutes > 0) {
+                            Text(d.barLabel, style = MaterialTheme.typography.labelSmall)
+                            Spacer(Modifier.height(2.dp))
+                            val height = BAR_MAX * (d.totalMinutes.toFloat() / page.maxMinutes)
+                            val list = pieces(d, colors)
+                            Column(
+                                Modifier.width(20.dp).height(height),
+                                verticalArrangement = Arrangement.spacedBy(gapFor(height, list.size)),
+                            ) {
+                                // The first category sits at the bottom.
+                                list.asReversed().forEach { (minutes, color) ->
+                                    Box(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .weight(minutes.toFloat())
+                                            .clip(RoundedCornerShape(2.dp))
+                                            .background(color),
+                                    )
+                                }
                             }
                         }
                     }
                 }
+            }
+        }
+        // Each day's whole column, from the weekday to the bar, opens that day.
+        Row(Modifier.matchParentSize()) {
+            Spacer(Modifier.width(LABEL_WIDTH))
+            page.days.forEach { d ->
+                val current by rememberUpdatedState(d.date)
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(8.dp))
+                        .tapTarget(d.canOpen) { onOpen(current) },
+                )
             }
         }
     }
@@ -311,20 +358,24 @@ private fun Detail(page: WeekPage, colors: Map<Long, Color>, onOpen: (LocalDate)
                     if (d.totalText.isNotEmpty()) Text(d.totalText, style = MaterialTheme.typography.bodyMedium)
                 }
                 if (page.barsDrawn && d.totalMinutes > 0) {
-                    Row(
-                        Modifier
-                            .fillMaxWidth(d.totalMinutes.toFloat() / page.maxMinutes)
-                            .height(12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        pieces(d, colors).forEach { (minutes, color) ->
-                            Box(
-                                Modifier
-                                    .fillMaxHeight()
-                                    .weight(minutes.toFloat())
-                                    .clip(RoundedCornerShape(2.dp))
-                                    .background(color),
-                            )
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val width = maxWidth * (d.totalMinutes.toFloat() / page.maxMinutes)
+                        val list = pieces(d, colors)
+                        Row(
+                            Modifier
+                                .width(width)
+                                .height(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(gapFor(width, list.size)),
+                        ) {
+                            list.forEach { (minutes, color) ->
+                                Box(
+                                    Modifier
+                                        .fillMaxHeight()
+                                        .weight(minutes.toFloat())
+                                        .clip(RoundedCornerShape(2.dp))
+                                        .background(color),
+                                )
+                            }
                         }
                     }
                 }
@@ -432,6 +483,7 @@ fun SegmentEditor(
     onBack: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    locked: Boolean = false,
     dialogOpen: Boolean = false,
 ) {
     var deleting by remember { mutableStateOf(dialogOpen) }
@@ -452,6 +504,7 @@ fun SegmentEditor(
                     FilterChip(
                         selected = c.id == draft.categoryId,
                         onClick = { onDraft(current.copy(categoryId = c.id)) },
+                        enabled = !locked,
                         label = { Text(c.name) },
                         leadingIcon = { Box(Modifier.size(10.dp).clip(CircleShape).background(c.color)) },
                     )
@@ -461,10 +514,10 @@ fun SegmentEditor(
                 val t = valueOf(f)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(if (f == Field.START) "開始" else "結束", color = Quiet, modifier = Modifier.width(48.dp))
-                    TextButton(onClick = { dateFor = f }) {
+                    TextButton(onClick = { dateFor = f }, enabled = !locked) {
                         Text(EDITOR_DATE.format(Instant.ofEpochMilli(t).atZone(zone)), fontSize = 16.sp)
                     }
-                    TextButton(onClick = { timeFor = f }) { Text(Format.clock(t, zone), fontSize = 20.sp) }
+                    TextButton(onClick = { timeFor = f }, enabled = !locked) { Text(Format.clock(t, zone), fontSize = 20.sp) }
                 }
             }
             Spacer(Modifier.height(4.dp))
@@ -556,6 +609,7 @@ fun BedtimePage(
     onSave: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    failed: Boolean = false,
 ) {
     val current by rememberUpdatedState(answers)
     Column(modifier.fillMaxSize()) {
@@ -576,6 +630,7 @@ fun BedtimePage(
             )
             Spacer(Modifier.height(8.dp))
             ActionButton("記下來", onClick = onSave, enabled = answers.hasAnswer, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp))
+            if (failed) Text("沒存到", color = Quiet, style = MaterialTheme.typography.bodySmall)
         }
     }
 }

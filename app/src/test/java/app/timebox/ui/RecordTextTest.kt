@@ -36,10 +36,26 @@ class RecordTextTest {
     }
 
     @Test
-    fun skippedShowsUnansweredWithoutOvertime() {
+    fun skippedAfterTheReminderRunsToTheScheduledTime() {
         assertEquals(
-            "09:30–11:00・1 小時 30 分・還沒回答",
-            RecordText.detail(session(SessionStatus.SKIPPED, at(11, 0), skippedAt = at(11, 0)), zone),
+            "09:30–10:15・45 分・還沒回答",
+            RecordText.detail(session(SessionStatus.SKIPPED, null, skippedAt = at(11, 0)), zone),
+        )
+    }
+
+    @Test
+    fun stoppedEarlyThenSkippedRunsToTheScheduledTime() {
+        assertEquals(
+            "09:30–10:15・45 分・還沒回答",
+            RecordText.detail(session(SessionStatus.SKIPPED, at(10, 0), skippedAt = at(10, 5)), zone),
+        )
+    }
+
+    @Test
+    fun recordedWithoutAnEndRunsToTheScheduledTime() {
+        assertEquals(
+            "09:30–10:15・45 分・輕鬆 ✓・小事 還沒答",
+            RecordText.detail(session(SessionStatus.RECORDED, null, q1 = Mark.YES, skippedAt = at(11, 0)), zone),
         )
     }
 
