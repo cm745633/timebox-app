@@ -12,9 +12,10 @@ appId: app.timebox
     commands:
       - tapOn: "跳過"
 - extendedWaitUntil:
-    visible: "按一下就開始"
+    visible: "多久（分鐘）"
     timeout: 15000
 - tapOn: "興趣創作"
+- tapOn: "開始 [0-9]+ 分鐘・興趣創作"
 - extendedWaitUntil:
     visible: "我停下來了"
     timeout: 10000
@@ -37,6 +38,6 @@ appId: app.timebox
     index: 1
 - tapOn: "記下來"
 - extendedWaitUntil:
-    visible: "按一下就開始"
+    visible: "多久（分鐘）"
     timeout: 10000
 - takeScreenshot: stop_home_after_record

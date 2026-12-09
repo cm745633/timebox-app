@@ -9,8 +9,9 @@ appId: app.timebox
     commands:
       - tapOn: "跳過"
 - tapOn: "基本生活"
+- tapOn: "開始 [0-9]+ 分鐘・基本生活"
 - assertVisible: "我停下來了"
-- assertNotVisible: "按一下就開始"
+- assertNotVisible: "多久（分鐘）"
 - assertNotVisible: "被動娛樂"
 - assertNotVisible: "興趣創作"
 - assertNotVisible: "遊戲"
@@ -21,13 +22,13 @@ appId: app.timebox
 - launchApp:
     stopApp: false
 - assertVisible: "我做完的感覺是輕鬆？"
-- assertNotVisible: "按一下就開始"
+- assertNotVisible: "多久（分鐘）"
 - takeScreenshot: answer_pending_after_home
 - stopApp
 - launchApp
 - assertVisible: "我做完的感覺是輕鬆？"
-- assertNotVisible: "按一下就開始"
+- assertNotVisible: "多久（分鐘）"
 - takeScreenshot: answer_pending_after_kill
 - tapOn: "跳過"
-- assertVisible: "按一下就開始"
+- assertVisible: "多久（分鐘）"
 - assertVisible: "復原"

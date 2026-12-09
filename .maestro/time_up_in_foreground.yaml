@@ -12,6 +12,7 @@ appId: app.timebox
 - inputText: "1"
 - pressKey: Enter
 - tapOn: "興趣創作"
+- tapOn: "開始 [0-9]+ 分鐘・興趣創作"
 - assertVisible: "我停下來了"
 - extendedWaitUntil:
     notVisible: "我停下來了"

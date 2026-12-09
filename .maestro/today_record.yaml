@@ -12,9 +12,10 @@ appId: app.timebox
     commands:
       - tapOn: "跳過"
 - extendedWaitUntil:
-    visible: "按一下就開始"
+    visible: "多久（分鐘）"
     timeout: 15000
 - tapOn: "基本生活"
+- tapOn: "開始 [0-9]+ 分鐘・基本生活"
 - extendedWaitUntil:
     visible: "我停下來了"
     timeout: 10000
@@ -30,12 +31,12 @@ appId: app.timebox
     index: 1
 - tapOn: "記下來"
 - extendedWaitUntil:
-    visible: "按一下就開始"
+    visible: "多久（分鐘）"
     timeout: 10000
 # 進當天的紀錄頁（入口找法屬技術細節，照實際介面調整）
 - tapOn: "一週"
 - waitForAnimationToEnd
-- assertNotVisible: "按一下就開始"
+- assertNotVisible: "多久（分鐘）"
 - assertVisible: "基本生活"
 - assertNotVisible: ".*還沒回答.*"
 - assertNotVisible: "補記"

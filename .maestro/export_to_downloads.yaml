@@ -9,7 +9,7 @@ appId: app.timebox
     commands:
       - tapOn: "跳過"
 - extendedWaitUntil:
-    visible: "按一下就開始"
+    visible: "多久（分鐘）"
     timeout: 15000
 - tapOn: "設定"
 - tapOn: "匯出紀錄（存到下載）"

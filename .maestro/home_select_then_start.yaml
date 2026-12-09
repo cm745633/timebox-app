@@ -1,0 +1,109 @@
+appId: app.timebox
+name: Home selection and start button
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+# 第一天的試響關卡：有出現就跳過（技術細節，可改）
+- tapOn:
+    text: "跳過"
+    optional: true
+- extendedWaitUntil:
+    visible: "先選一個分類"
+    timeout: 15000
+- assertVisible:
+    text: "先選一個分類"
+    enabled: false
+- assertVisible: "被動娛樂"
+- assertVisible: "興趣創作"
+- assertVisible: "基本生活"
+- takeScreenshot: home_no_selection
+# 沒選分類時按開始按鈕不會開始
+- tapOn: "先選一個分類"
+- waitForAnimationToEnd
+- assertNotVisible: "我停下來了"
+- assertVisible:
+    text: "先選一個分類"
+    enabled: false
+# 點分類
+- tapOn: "被動娛樂"
+- assertVisible:
+    text: "開始 90 分鐘・被動娛樂"
+    enabled: true
+- assertVisible:
+    text: "被動娛樂"
+    selected: true
+- assertNotVisible: "先選一個分類"
+- takeScreenshot: home_first_category_selected
+# 再點同一個不取消
+- tapOn: "被動娛樂"
+- assertVisible:
+    text: "開始 90 分鐘・被動娛樂"
+    enabled: true
+- assertVisible:
+    text: "被動娛樂"
+    selected: true
+# 點別的分類換選取
+- tapOn: "興趣創作"
+- assertVisible:
+    text: "開始 90 分鐘・興趣創作"
+    enabled: true
+- assertNotVisible: "開始 90 分鐘・被動娛樂"
+- assertVisible:
+    text: "興趣創作"
+    selected: true
+- assertNotVisible:
+    text: "被動娛樂"
+    selected: true
+- takeScreenshot: home_selection_switched
+# 改長度
+- tapOn: "60"
+- assertVisible: "開始 60 分鐘・興趣創作"
+- tapOn: "120"
+- assertVisible: "開始 120 分鐘・興趣創作"
+- assertVisible:
+    text: "興趣創作"
+    selected: true
+- takeScreenshot: home_length_changed
+# 自訂長度：不能確認的值
+- tapOn: "自訂"
+- eraseText
+- inputText: "0"
+- assertVisible: "1 到 300 分鐘"
+- assertVisible:
+    text: "確定"
+    enabled: false
+- eraseText
+- inputText: "301"
+- assertVisible:
+    text: "確定"
+    enabled: false
+- takeScreenshot: custom_length_not_confirmable
+# 自訂長度：可以確認的值
+- eraseText
+- inputText: "45"
+- assertVisible:
+    text: "確定"
+    enabled: true
+- tapOn: "確定"
+- waitForAnimationToEnd
+- assertVisible:
+    text: "開始 45 分鐘・興趣創作"
+    enabled: true
+- takeScreenshot: home_custom_length_selected
+# 按開始才進入計時中
+- tapOn: "開始 45 分鐘・興趣創作"
+- extendedWaitUntil:
+    visible: "我停下來了"
+    timeout: 10000
+- assertVisible: "剩下"
+- assertVisible: "興趣創作"
+- assertNotVisible: "開始 45 分鐘・興趣創作"
+- takeScreenshot: timing_after_start
+# 收尾
+- tapOn: "我停下來了"
+- extendedWaitUntil:
+    visible: "跳過"
+    timeout: 10000
+- tapOn: "跳過"

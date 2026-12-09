@@ -1,0 +1,85 @@
+{
+  "topic": "打開 app 時的漏響偵測只看計時中的段：已經在等作答、已記下、已跳過的段都不記漏響",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "stopped_early_schedule_passed",
+      "description": "按過「我停下來了」的段：在等作答、提醒已取消、沒有響的紀錄、排定時刻已過，不記漏響，打開後到作答頁",
+      "source": "計劃「2. 計時核心」2-3 出題時列出的（4、5、7、11）；出題時發現沒寫清楚、主對話補的決定（9）",
+      "input": {
+        "now": "2026-12-16T16:00:00+08:00",
+        "session": { "status": "time_up_unanswered", "scheduled_alarm_at": "2026-12-16T15:00:00+08:00" },
+        "ring_in_db": false, "ring_in_log": false, "reboot_during": false
+      },
+      "expected": {
+        "missed_recorded": false,
+        "counted_as_failure": false,
+        "status_after": "time_up_unanswered",
+        "screen_after_open": "answer_page"
+      }
+    },
+    {
+      "id": "stopped_early_schedule_not_passed",
+      "description": "按過「我停下來了」的段：在等作答、排定時刻還沒到，不記漏響，打開後到作答頁",
+      "source": "計劃「2. 計時核心」2-3 出題時列出的（4、5、7、11）；出題時發現沒寫清楚、主對話補的決定（9）",
+      "input": {
+        "now": "2026-12-16T18:20:00+08:00",
+        "session": { "status": "time_up_unanswered", "scheduled_alarm_at": "2026-12-16T19:00:00+08:00" },
+        "ring_in_db": false, "ring_in_log": false, "reboot_during": false
+      },
+      "expected": {
+        "missed_recorded": false,
+        "counted_as_failure": false,
+        "status_after": "time_up_unanswered",
+        "screen_after_open": "answer_page"
+      }
+    },
+    {
+      "id": "already_missed_reopen",
+      "description": "上次打開時已記過漏響、改成時間到還沒回答的段，再打開 app 不再記漏響",
+      "source": "計劃「2. 計時核心」2-3 出題時列出的（4、5、7、11）",
+      "input": {
+        "now": "2026-12-17T08:30:00+08:00",
+        "session": { "status": "time_up_unanswered", "scheduled_alarm_at": "2026-12-17T01:00:00+08:00" },
+        "ring_in_db": false, "ring_in_log": false, "reboot_during": true
+      },
+      "expected": {
+        "missed_recorded": false,
+        "status_after": "time_up_unanswered",
+        "screen_after_open": "answer_page"
+      }
+    },
+    {
+      "id": "recorded_no_ring",
+      "description": "已記下的段（提早停下、排定時刻在結束之後、沒有響的紀錄），排定時刻已過，不記漏響、狀態不變",
+      "source": "計劃「2. 計時核心」2-3 出題時列出的（4、5、7、11）",
+      "input": {
+        "now": "2026-12-17T22:00:00+08:00",
+        "session": { "status": "recorded", "scheduled_alarm_at": "2026-12-17T21:00:00+08:00" },
+        "ring_in_db": false, "ring_in_log": false, "reboot_during": false
+      },
+      "expected": {
+        "missed_recorded": false,
+        "counted_as_failure": false,
+        "status_after": "recorded",
+        "quiet_notification": null
+      }
+    },
+    {
+      "id": "skipped_no_ring",
+      "description": "已跳過的段（提早停下、排定時刻在結束之後、沒有響的紀錄），排定時刻已過，不記漏響、狀態不變",
+      "source": "計劃「2. 計時核心」2-3 出題時列出的（4、5、7、11）",
+      "input": {
+        "now": "2026-12-18T12:00:00+08:00",
+        "session": { "status": "skipped", "scheduled_alarm_at": "2026-12-18T10:30:00+08:00" },
+        "ring_in_db": false, "ring_in_log": false, "reboot_during": false
+      },
+      "expected": {
+        "missed_recorded": false,
+        "counted_as_failure": false,
+        "status_after": "skipped",
+        "quiet_notification": null
+      }
+    }
+  ]
+}

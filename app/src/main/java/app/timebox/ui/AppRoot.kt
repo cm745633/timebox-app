@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,6 +21,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -68,27 +71,37 @@ fun AppRoot(vm: MainViewModel, waiting: Boolean) {
         }
         val hints = rememberHints(vm)
 
-        when (s.gateStage) {
-            GateStage.INTRO -> GateIntro(onStart = vm::gateStart, onSkip = vm::gateSkip)
-            GateStage.WAITING -> {
-                val test = t.value
-                if (test == null) {
-                    LaunchedEffect(Unit) { vm.gateTestGone() }
-                } else {
-                    SessionFlow(
-                        vm, test, AppEffects.TEST_LABEL, now,
-                        timeUp = { TimeUpScreen(AppEffects.TEST_LABEL, test.lengthMinutes, now, onAck = { vm.acknowledge(test.id) }) },
-                    ) {
-                        GateWaiting(test.scheduledAt, now, hints, onSkip = vm::gateSkip)
-                    }
+        val snackbars = remember { SnackbarHostState() }
+        LaunchedEffect(Unit) { vm.snackbar.collect { snackbars.showSnackbar(it) } }
+        Box(Modifier.fillMaxSize()) {
+            Screens(vm, s.gateStage, a.value, t.value, now, hints)
+            SnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter))
+        }
+    }
+}
+
+@Composable
+private fun Screens(vm: MainViewModel, gateStage: GateStage, active: SessionEntity?, activeTest: SessionEntity?, now: Long, hints: List<Hint>) {
+    when (gateStage) {
+        GateStage.INTRO -> GateIntro(onStart = vm::gateStart, onSkip = vm::gateSkip)
+        GateStage.WAITING -> {
+            val test = activeTest
+            if (test == null) {
+                LaunchedEffect(Unit) { vm.gateTestGone() }
+            } else {
+                SessionFlow(
+                    vm, test, AppEffects.TEST_LABEL, now,
+                    timeUp = { TimeUpScreen(AppEffects.TEST_LABEL, test.lengthMinutes, now, onAck = { vm.acknowledge(test.id) }) },
+                ) {
+                    GateWaiting(test.scheduledAt, now, hints, onSkip = vm::gateSkip)
                 }
             }
-            GateStage.QUESTIONS -> {
-                val answers by vm.gateAnswers.collectAsStateWithLifecycle()
-                GateQuestions(answers.first, answers.second, vm::gateSaw, vm::gateReached, vm::gateDone)
-            }
-            GateStage.DONE, GateStage.SKIPPED -> Main(vm, a.value, now, hints)
         }
+        GateStage.QUESTIONS -> {
+            val answers by vm.gateAnswers.collectAsStateWithLifecycle()
+            GateQuestions(answers.first, answers.second, vm::gateSaw, vm::gateReached, vm::gateDone)
+        }
+        GateStage.DONE, GateStage.SKIPPED -> Main(vm, active, now, hints)
     }
 }
 
@@ -96,15 +109,19 @@ fun AppRoot(vm: MainViewModel, waiting: Boolean) {
 private fun Main(vm: MainViewModel, active: SessionEntity?, now: Long, hints: List<Hint>) {
     val categories by vm.categories.collectAsStateWithLifecycle()
     val editing by vm.editing.collectAsStateWithLifecycle()
+    val unscheduled by vm.unscheduled.collectAsStateWithLifecycle()
     if (active != null) {
         val label = categories.firstOrNull { it.id == active.categoryId }?.name.orEmpty()
+        val timingHints = listOfNotNull(
+            ReminderTexts.hint(active.id, unscheduled)?.let { Hint(it) { vm.retrySchedule(active.id) } },
+        ) + hints
         SessionFlow(
             vm, active, label, now,
             timeUp = {
                 TimingScreen(label, active.startAt, active.scheduledAt, now, hints, timeUp = true, onButton = { vm.acknowledge(active.id) })
             },
         ) {
-            TimingScreen(label, active.startAt, active.scheduledAt, now, hints, timeUp = false, onButton = { vm.stop(active.id) })
+            TimingScreen(label, active.startAt, active.scheduledAt, now, timingHints, timeUp = false, onButton = { vm.stop(active.id) })
         }
         return
     }
@@ -187,7 +204,7 @@ private fun RecordEditor(r: SessionEntity, label: String, now: Long, vm: MainVie
 private fun Tabs(vm: MainViewModel, now: Long, hints: List<Hint>) {
     val tab by vm.tab.collectAsStateWithLifecycle()
     val categories by vm.categories.collectAsStateWithLifecycle()
-    val length by vm.length.collectAsStateWithLifecycle()
+    val home by vm.home.collectAsStateWithLifecycle()
     val undo by vm.undo.collectAsStateWithLifecycle()
     val today by vm.today.collectAsStateWithLifecycle()
     val sessions by vm.todaySessions.collectAsStateWithLifecycle()
@@ -199,10 +216,11 @@ private fun Tabs(vm: MainViewModel, now: Long, hints: List<Hint>) {
                     categories = categories.filter { it.onHome }.sortedBy { it.position }.map {
                         CategoryItem(it.id, it.name, CategoryDefaults.shownNote(it.name, it.isDefault, it.note), Color(it.color))
                     },
-                    length = length,
+                    choice = home,
                     hints = hints,
                     onPreset = vm::pickPreset,
                     onCustom = vm::pickCustom,
+                    onSelect = vm::selectCategory,
                     onStart = vm::start,
                 )
                 Tab.DAY -> DayRecordScreen(

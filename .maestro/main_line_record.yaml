@@ -12,7 +12,7 @@ appId: app.timebox
     commands:
       - tapOn: "跳過"
 - extendedWaitUntil:
-    visible: "按一下就開始"
+    visible: "多久（分鐘）"
     timeout: 15000
 - takeScreenshot: main_home
 # 自訂長度 1 分鐘（輸入和確認的方式屬技術細節，照實際介面調整）
@@ -23,6 +23,7 @@ appId: app.timebox
 - waitForAnimationToEnd
 - takeScreenshot: main_custom_length_set
 - tapOn: "被動娛樂"
+- tapOn: "開始 [0-9]+ 分鐘・被動娛樂"
 - extendedWaitUntil:
     visible: "我停下來了"
     timeout: 10000
@@ -52,7 +53,7 @@ appId: app.timebox
 - takeScreenshot: main_answer_page_answered
 - tapOn: "記下來"
 - extendedWaitUntil:
-    visible: "按一下就開始"
+    visible: "多久（分鐘）"
     timeout: 10000
 - assertNotVisible: "我做完的感覺是輕鬆？"
 - takeScreenshot: main_home_after_record

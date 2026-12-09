@@ -1,0 +1,66 @@
+appId: app.timebox
+name: Time up then app killed without answering reopens answer page
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- tapOn:
+    text: "跳過"
+    optional: true
+- extendedWaitUntil:
+    visible: "先選一個分類"
+    timeout: 15000
+# 自訂 1 分鐘，再選分類、按開始
+- tapOn: "自訂"
+- eraseText
+- inputText: "1"
+- tapOn: "確定"
+- waitForAnimationToEnd
+- tapOn: "被動娛樂"
+- assertVisible:
+    text: "開始 1 分鐘・被動娛樂"
+    enabled: true
+- tapOn: "開始 1 分鐘・被動娛樂"
+- extendedWaitUntil:
+    visible: "我停下來了"
+    timeout: 10000
+- takeScreenshot: timing_one_minute
+# 等時間到，不按我知道了
+- extendedWaitUntil:
+    visible: "我知道了"
+    timeout: 150000
+- assertVisible: "時間到"
+- takeScreenshot: time_up_in_app
+# 關掉 app 再打開：直接回作答頁
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: "我做完的感覺是輕鬆？"
+    timeout: 15000
+- assertVisible: "有做到一件小事？"
+- assertVisible:
+    text: "記下來"
+    enabled: false
+- assertVisible: "跳過"
+- assertNotVisible: "我停下來了"
+- assertNotVisible: "先選一個分類"
+- takeScreenshot: answer_page_after_reopen
+# 再關一次再打開，仍回作答頁
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: "我做完的感覺是輕鬆？"
+    timeout: 15000
+- assertVisible: "有做到一件小事？"
+- assertNotVisible: "先選一個分類"
+- takeScreenshot: answer_page_after_second_reopen
+# 跳過回首頁
+- tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "復原"
+    timeout: 10000
+- assertNotVisible: "我做完的感覺是輕鬆？"
+- takeScreenshot: home_after_skip_with_undo

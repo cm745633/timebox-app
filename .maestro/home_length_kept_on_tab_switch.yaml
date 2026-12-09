@@ -1,0 +1,62 @@
+appId: app.timebox
+name: Length kept on tab switch and reset after relaunch
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- tapOn:
+    text: "跳過"
+    optional: true
+- extendedWaitUntil:
+    visible: "先選一個分類"
+    timeout: 15000
+# 選 30 分鐘和分類
+- tapOn: "30"
+- tapOn: "被動娛樂"
+- assertVisible:
+    text: "開始 30 分鐘・被動娛樂"
+    enabled: true
+- takeScreenshot: home_30_selected
+# 換到別的分頁再回來：長度保留，選取清掉
+- tapOn: "一週"
+- waitForAnimationToEnd
+- tapOn: "計時"
+- waitForAnimationToEnd
+- assertVisible:
+    text: "30"
+    selected: true
+- assertVisible:
+    text: "先選一個分類"
+    enabled: false
+- assertNotVisible: "開始 30 分鐘・被動娛樂"
+- assertNotVisible:
+    text: "被動娛樂"
+    selected: true
+- takeScreenshot: home_after_tab_switch_length_kept
+# 再選分類，按鈕帶 30
+- tapOn: "基本生活"
+- assertVisible:
+    text: "開始 30 分鐘・基本生活"
+    enabled: true
+# app 被關掉再打開：長度回到 90，選取清掉
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: "先選一個分類"
+    timeout: 15000
+- assertVisible:
+    text: "90"
+    selected: true
+- assertNotVisible:
+    text: "30"
+    selected: true
+- assertVisible:
+    text: "先選一個分類"
+    enabled: false
+- tapOn: "基本生活"
+- assertVisible:
+    text: "開始 90 分鐘・基本生活"
+    enabled: true
+- takeScreenshot: home_after_relaunch_length_reset

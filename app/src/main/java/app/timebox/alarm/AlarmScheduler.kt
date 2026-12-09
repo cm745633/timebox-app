@@ -24,6 +24,7 @@ object AlarmScheduler {
             flags or PendingIntent.FLAG_IMMUTABLE,
         )
 
+    /** Throws if the system refuses the alarm. */
     fun schedule(context: Context, sessionId: Long, label: String, lengthMinutes: Int, scheduledAt: Long) {
         val show = PendingIntent.getActivity(
             context,
@@ -37,8 +38,14 @@ object AlarmScheduler {
             putExtra(Ids.EXTRA_LENGTH, lengthMinutes)
             putExtra(Ids.EXTRA_SCHEDULED, scheduledAt)
         }!!
-        context.getSystemService(AlarmManager::class.java)
-            .setAlarmClock(AlarmManager.AlarmClockInfo(scheduledAt, show), fire)
+        try {
+            context.getSystemService(AlarmManager::class.java)
+                .setAlarmClock(AlarmManager.AlarmClockInfo(scheduledAt, show), fire)
+        } catch (e: Exception) {
+            // Nothing is scheduled; do not leave the intent behind as if it were.
+            fire.cancel()
+            throw e
+        }
         context.timebox.events.log("scheduled", "session" to sessionId, "at" to scheduledAt)
     }
 

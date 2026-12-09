@@ -8,7 +8,7 @@ appId: app.timebox
       visible: "跳過"
     commands:
       - tapOn: "跳過"
-- assertVisible: "按一下就開始"
+- assertVisible: "多久（分鐘）"
 - tapOn: "自訂"
 - inputText: "0"
 - assertVisible: "1 到 300 分鐘"

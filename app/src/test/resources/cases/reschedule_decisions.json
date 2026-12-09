@@ -1,0 +1,156 @@
+{
+  "topic": "重排的邊界和細節：排定時刻剛過不到 1 分鐘、開機和更新後重發通知、已經在等作答的段",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "boot_59999ms_past",
+      "description": "開機完成時排定時刻剛過 59,999 毫秒，照原本的時刻重排，不改狀態也不記漏響",
+      "source": "計劃「2. 計時核心」2-3 出題時列出的（6）",
+      "input": {
+        "trigger": "boot_completed",
+        "now": "2026-12-16T10:30:59.999+08:00",
+        "reboot_during": true,
+        "sessions": [ { "id": "s1", "status": "running", "scheduled_alarm_at": "2026-12-16T10:30:00.000+08:00", "ring_recorded": false } ]
+      },
+      "expected": {
+        "sessions": [ { "id": "s1", "action": "reschedule_at_original", "alarm_at": "2026-12-16T10:30:00.000+08:00", "status_after": "running", "quiet_notification": null } ],
+        "missed_records": [],
+        "reschedule_record": { "trigger": "boot_completed", "results": { "s1": "reschedule_at_original" } }
+      }
+    },
+    {
+      "id": "boot_60000ms_past",
+      "description": "開機完成時排定時刻剛好過 60,000 毫秒，不補響，改成時間到還沒回答並記漏響",
+      "source": "計劃「2. 計時核心」2-3 出題時列出的（6）；2-3 的細節：漏響",
+      "input": {
+        "trigger": "boot_completed",
+        "now": "2026-12-16T10:31:00.000+08:00",
+        "reboot_during": true,
+        "sessions": [ { "id": "s1", "status": "running", "scheduled_alarm_at": "2026-12-16T10:30:00.000+08:00", "ring_recorded": false } ]
+      },
+      "expected": {
+        "sessions": [ { "id": "s1", "action": "mark_time_up_no_ring", "alarm_at": null, "status_after": "time_up_unanswered", "quiet_notification": "時間到・還沒回答", "plays_sound": false } ],
+        "missed_records": [ { "session": "s1", "scheduled_alarm_at": "2026-12-16T10:30:00.000+08:00", "reboot_during": true } ],
+        "reschedule_record": { "trigger": "boot_completed", "results": { "s1": "mark_time_up_no_ring" } }
+      }
+    },
+    {
+      "id": "update_30s_past",
+      "description": "app 更新時排定時刻剛過 30 秒，照原本的時刻重排，不記漏響",
+      "source": "計劃「2. 計時核心」2-3 出題時列出的（6）",
+      "input": {
+        "trigger": "package_replaced",
+        "now": "2026-12-16T14:00:30.000+08:00",
+        "reboot_during": false,
+        "sessions": [ { "id": "s1", "status": "running", "scheduled_alarm_at": "2026-12-16T14:00:00.000+08:00", "ring_recorded": false } ]
+      },
+      "expected": {
+        "sessions": [ { "id": "s1", "action": "reschedule_at_original", "alarm_at": "2026-12-16T14:00:00.000+08:00", "status_after": "running", "quiet_notification": null } ],
+        "missed_records": [],
+        "reschedule_record": { "trigger": "package_replaced", "results": { "s1": "reschedule_at_original" } }
+      }
+    },
+    {
+      "id": "update_59999ms_past",
+      "description": "app 更新時排定時刻剛過 59,999 毫秒，照原本的時刻重排，不記漏響",
+      "source": "計劃「2. 計時核心」2-3 出題時列出的（6）",
+      "input": {
+        "trigger": "package_replaced",
+        "now": "2026-12-16T14:00:59.999+08:00",
+        "reboot_during": false,
+        "sessions": [ { "id": "s1", "status": "running", "scheduled_alarm_at": "2026-12-16T14:00:00.000+08:00", "ring_recorded": false } ]
+      },
+      "expected": {
+        "sessions": [ { "id": "s1", "action": "reschedule_at_original", "alarm_at": "2026-12-16T14:00:00.000+08:00", "status_after": "running", "quiet_notification": null } ],
+        "missed_records": [],
+        "reschedule_record": { "trigger": "package_replaced", "results": { "s1": "reschedule_at_original" } }
+      }
+    },
+    {
+      "id": "boot_running_reposts_countdown",
+      "description": "開機完成時計時中、還沒到點的段，重新發倒數通知，不發時間到那則",
+      "source": "計劃「2. 計時核心」2-3 出題時列出的（9）",
+      "input": {
+        "trigger": "boot_completed",
+        "now": "2026-12-17T09:10:00+08:00",
+        "reboot_during": true,
+        "sessions": [ { "id": "s1", "status": "running", "scheduled_alarm_at": "2026-12-17T10:00:00+08:00", "ring_recorded": false } ]
+      },
+      "expected": {
+        "sessions": [ { "id": "s1", "action": "reschedule_at_original", "alarm_at": "2026-12-17T10:00:00+08:00", "status_after": "running", "quiet_notification": null, "countdown_notification_reposted": true } ],
+        "missed_records": [],
+        "reschedule_record": { "trigger": "boot_completed", "results": { "s1": "reschedule_at_original" } }
+      }
+    },
+    {
+      "id": "update_running_reposts_countdown",
+      "description": "app 更新後計時中、還沒到點的段，重新發倒數通知",
+      "source": "計劃「2. 計時核心」2-3 出題時列出的（9）",
+      "input": {
+        "trigger": "package_replaced",
+        "now": "2026-12-17T15:20:00+08:00",
+        "reboot_during": false,
+        "sessions": [ { "id": "s1", "status": "running", "scheduled_alarm_at": "2026-12-17T16:00:00+08:00", "ring_recorded": false } ]
+      },
+      "expected": {
+        "sessions": [ { "id": "s1", "action": "reschedule_at_original", "alarm_at": "2026-12-17T16:00:00+08:00", "status_after": "running", "quiet_notification": null, "countdown_notification_reposted": true } ],
+        "missed_records": [],
+        "reschedule_record": { "trigger": "package_replaced", "results": { "s1": "reschedule_at_original" } }
+      }
+    },
+    {
+      "id": "boot_waiting_no_ring_not_missed",
+      "description": "開機完成時那一段已經在等作答、沒有響的紀錄、排定時刻已過：不重排、不記漏響，重發時間到那則通知",
+      "source": "計劃「2. 計時核心」2-3 出題時列出的（4、5、7、11）、（8）、（9）",
+      "input": {
+        "trigger": "boot_completed",
+        "now": "2026-12-18T13:00:00+08:00",
+        "reboot_during": true,
+        "sessions": [ { "id": "s1", "status": "time_up_unanswered", "scheduled_alarm_at": "2026-12-18T12:00:00+08:00", "ring_recorded": false } ]
+      },
+      "expected": {
+        "sessions": [ { "id": "s1", "action": "none", "alarm_at": null, "status_after": "time_up_unanswered", "quiet_notification": "時間到・還沒回答", "plays_sound": false, "countdown_notification_reposted": false } ],
+        "missed_records": [],
+        "reschedule_record": { "trigger": "boot_completed", "results": {} }
+      }
+    },
+    {
+      "id": "update_stopped_early_not_rescheduled",
+      "description": "按過「我停下來了」的段（在等作答、提醒已取消、排定時刻還沒到），app 更新後不重排、不記漏響",
+      "source": "計劃「2. 計時核心」2-3 出題時列出的（4、5、7、11）、（8）；出題時發現沒寫清楚、主對話補的決定（9）",
+      "input": {
+        "trigger": "package_replaced",
+        "now": "2026-12-18T20:10:00+08:00",
+        "reboot_during": false,
+        "sessions": [ { "id": "s1", "status": "time_up_unanswered", "scheduled_alarm_at": "2026-12-18T21:00:00+08:00", "ring_recorded": false } ]
+      },
+      "expected": {
+        "sessions": [ { "id": "s1", "action": "none", "alarm_at": null, "status_after": "time_up_unanswered", "quiet_notification": "時間到・還沒回答", "plays_sound": false, "countdown_notification_reposted": false } ],
+        "missed_records": [],
+        "reschedule_record": { "trigger": "package_replaced", "results": {} }
+      }
+    },
+    {
+      "id": "boot_mixed_skipped_no_ring_and_running",
+      "description": "開機完成時一段已跳過、沒有響的紀錄、排定時刻已過，一段計時中：只重排計時中的段，只有它重發倒數通知",
+      "source": "計劃「2. 計時核心」2-3 出題時列出的（4、5、7、11）、（8）、（9）",
+      "input": {
+        "trigger": "boot_completed",
+        "now": "2026-12-19T11:00:00+08:00",
+        "reboot_during": true,
+        "sessions": [
+          { "id": "s1", "status": "skipped", "scheduled_alarm_at": "2026-12-19T09:30:00+08:00", "ring_recorded": false },
+          { "id": "s2", "status": "running", "scheduled_alarm_at": "2026-12-19T12:00:00+08:00", "ring_recorded": false }
+        ]
+      },
+      "expected": {
+        "sessions": [
+          { "id": "s1", "action": "none", "alarm_at": null, "status_after": "skipped", "quiet_notification": null, "countdown_notification_reposted": false },
+          { "id": "s2", "action": "reschedule_at_original", "alarm_at": "2026-12-19T12:00:00+08:00", "status_after": "running", "quiet_notification": null, "countdown_notification_reposted": true }
+        ],
+        "missed_records": [],
+        "reschedule_record": { "trigger": "boot_completed", "results": { "s2": "reschedule_at_original" } }
+      }
+    }
+  ]
+}

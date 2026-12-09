@@ -1,0 +1,130 @@
+{
+  "topic": "開始時排鬧鐘失敗：那一段的狀態、計時中畫面的提示、點提示和打開 app 時的重試",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "start_ok",
+      "description": "排鬧鐘成功時，計時中畫面沒有提醒沒排上的提示",
+      "source": "計劃「2. 計時核心」2-3 的細節：排鬧鐘失敗",
+      "input": {
+        "start": { "at": "2026-12-12T10:00:00+08:00", "category": "被動娛樂", "length_minutes": 90, "schedule_result": "ok" },
+        "events": []
+      },
+      "expected": {
+        "after_start": { "screen": "timing", "status": "running", "hint": null, "alarm_at": "2026-12-12T11:30:00+08:00", "failure_log": [] },
+        "after_events": []
+      }
+    },
+    {
+      "id": "start_failed",
+      "description": "排鬧鐘失敗時那一段照樣開始計時，計時中畫面多一行提示，失敗寫進日誌",
+      "source": "計劃「2. 計時核心」2-3 的細節：排鬧鐘失敗",
+      "input": {
+        "start": { "at": "2026-12-12T14:00:00+08:00", "category": "興趣創作", "length_minutes": 60, "schedule_result": "failed" },
+        "events": []
+      },
+      "expected": {
+        "after_start": { "screen": "timing", "status": "running", "hint": "提醒沒排上，時間到不會響", "alarm_at": null, "failure_log": ["schedule_failed"] },
+        "after_events": []
+      }
+    },
+    {
+      "id": "tap_hint_retry_ok",
+      "description": "點提示重排一次成功，提示消失，提醒排在原本的時刻",
+      "source": "計劃「2. 計時核心」2-3 的細節：排鬧鐘失敗（點了重排一次）",
+      "input": {
+        "start": { "at": "2026-12-13T09:00:00+08:00", "category": "基本生活", "length_minutes": 30, "schedule_result": "failed" },
+        "events": [ { "do": "tap_hint", "at": "2026-12-13T09:02:00+08:00", "retry_result": "ok" } ]
+      },
+      "expected": {
+        "after_start": { "screen": "timing", "status": "running", "hint": "提醒沒排上，時間到不會響", "alarm_at": null, "failure_log": ["schedule_failed"] },
+        "after_events": [
+          { "screen": "timing", "status": "running", "hint": null, "alarm_at": "2026-12-13T09:30:00+08:00", "retry_attempted": true, "failure_log": ["retry_ok"] }
+        ]
+      }
+    },
+    {
+      "id": "tap_hint_retry_failed",
+      "description": "點提示重排一次仍失敗，提示留著，重試失敗寫進日誌",
+      "source": "計劃「2. 計時核心」2-3 的細節：排鬧鐘失敗",
+      "input": {
+        "start": { "at": "2026-12-13T20:15:00+08:00", "category": "遊戲", "length_minutes": 120, "schedule_result": "failed" },
+        "events": [ { "do": "tap_hint", "at": "2026-12-13T20:16:00+08:00", "retry_result": "failed" } ]
+      },
+      "expected": {
+        "after_start": { "screen": "timing", "status": "running", "hint": "提醒沒排上，時間到不會響", "alarm_at": null, "failure_log": ["schedule_failed"] },
+        "after_events": [
+          { "screen": "timing", "status": "running", "hint": "提醒沒排上，時間到不會響", "alarm_at": null, "retry_attempted": true, "failure_log": ["retry_failed"] }
+        ]
+      }
+    },
+    {
+      "id": "reopen_retry_ok",
+      "description": "之後打開 app 自動重試成功，提示消失，提醒照開始時算的時刻，不從重試的時刻重算",
+      "source": "計劃「2. 計時核心」2-3 的細節：排鬧鐘失敗（每次打開 app 也自動重試）",
+      "input": {
+        "start": { "at": "2026-12-14T10:00:00+08:00", "category": "被動娛樂", "length_minutes": 60, "schedule_result": "failed" },
+        "events": [ { "do": "reopen_app", "at": "2026-12-14T10:25:00+08:00", "retry_result": "ok" } ]
+      },
+      "expected": {
+        "after_start": { "screen": "timing", "status": "running", "hint": "提醒沒排上，時間到不會響", "alarm_at": null, "failure_log": ["schedule_failed"] },
+        "after_events": [
+          { "screen": "timing", "status": "running", "hint": null, "alarm_at": "2026-12-14T11:00:00+08:00", "retry_attempted": true, "failure_log": ["retry_ok"] }
+        ]
+      }
+    },
+    {
+      "id": "reopen_failed_then_ok",
+      "description": "打開 app 重試失敗、下次打開再重試成功，每次重試都寫進日誌",
+      "source": "計劃「2. 計時核心」2-3 的細節：排鬧鐘失敗",
+      "input": {
+        "start": { "at": "2026-12-14T15:40:00+08:00", "category": "興趣創作", "length_minutes": 45, "schedule_result": "failed" },
+        "events": [
+          { "do": "reopen_app", "at": "2026-12-14T15:50:00+08:00", "retry_result": "failed" },
+          { "do": "reopen_app", "at": "2026-12-14T16:05:00+08:00", "retry_result": "ok" }
+        ]
+      },
+      "expected": {
+        "after_start": { "screen": "timing", "status": "running", "hint": "提醒沒排上，時間到不會響", "alarm_at": null, "failure_log": ["schedule_failed"] },
+        "after_events": [
+          { "screen": "timing", "status": "running", "hint": "提醒沒排上，時間到不會響", "alarm_at": null, "retry_attempted": true, "failure_log": ["retry_failed"] },
+          { "screen": "timing", "status": "running", "hint": null, "alarm_at": "2026-12-14T16:25:00+08:00", "retry_attempted": true, "failure_log": ["retry_ok"] }
+        ]
+      }
+    },
+    {
+      "id": "tap_hint_failed_then_reopen_ok",
+      "description": "點提示重試失敗後，打開 app 自動重試成功",
+      "source": "計劃「2. 計時核心」2-3 的細節：排鬧鐘失敗",
+      "input": {
+        "start": { "at": "2026-12-15T13:00:00+08:00", "category": "基本生活", "length_minutes": 90, "schedule_result": "failed" },
+        "events": [
+          { "do": "tap_hint", "at": "2026-12-15T13:01:00+08:00", "retry_result": "failed" },
+          { "do": "reopen_app", "at": "2026-12-15T13:40:00+08:00", "retry_result": "ok" }
+        ]
+      },
+      "expected": {
+        "after_start": { "screen": "timing", "status": "running", "hint": "提醒沒排上，時間到不會響", "alarm_at": null, "failure_log": ["schedule_failed"] },
+        "after_events": [
+          { "screen": "timing", "status": "running", "hint": "提醒沒排上，時間到不會響", "alarm_at": null, "retry_attempted": true, "failure_log": ["retry_failed"] },
+          { "screen": "timing", "status": "running", "hint": null, "alarm_at": "2026-12-15T14:30:00+08:00", "retry_attempted": true, "failure_log": ["retry_ok"] }
+        ]
+      }
+    },
+    {
+      "id": "reopen_after_time_passed",
+      "description": "排鬧鐘失敗後到排定時間過了才打開 app，不補響，那一段改成時間到還沒回答並回作答頁",
+      "source": "計劃「2. 計時核心」重排時排定時間已經過了；2-3 的細節：排鬧鐘失敗、漏響",
+      "input": {
+        "start": { "at": "2026-12-15T21:00:00+08:00", "category": "遊戲", "length_minutes": 30, "schedule_result": "failed" },
+        "events": [ { "do": "reopen_app", "at": "2026-12-15T21:45:00+08:00", "retry_result": "ok" } ]
+      },
+      "expected": {
+        "after_start": { "screen": "timing", "status": "running", "hint": "提醒沒排上，時間到不會響", "alarm_at": null, "failure_log": ["schedule_failed"] },
+        "after_events": [
+          { "screen": "answer_page", "status": "time_up_unanswered", "hint": null, "alarm_at": null, "quiet_notification": "時間到・還沒回答", "plays_sound": false, "retry_attempted": false, "failure_log": [], "missed_recorded": true, "missed_record": { "scheduled_alarm_at": "2026-12-15T21:30:00+08:00", "reboot_during": false } }
+        ]
+      }
+    }
+  ]
+}

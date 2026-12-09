@@ -1,0 +1,53 @@
+appId: app.timebox
+name: Home selection cleared after leaving home
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- tapOn:
+    text: "跳過"
+    optional: true
+- extendedWaitUntil:
+    visible: "先選一個分類"
+    timeout: 15000
+# 選取後換到別的分頁再回來
+- tapOn: "基本生活"
+- assertVisible:
+    text: "開始 90 分鐘・基本生活"
+    enabled: true
+- takeScreenshot: home_selected_before_tab_switch
+- tapOn: "一週"
+- waitForAnimationToEnd
+- assertNotVisible: "開始 90 分鐘・基本生活"
+- takeScreenshot: other_tab_opened
+- tapOn: "計時"
+- waitForAnimationToEnd
+- assertVisible:
+    text: "先選一個分類"
+    enabled: false
+- assertNotVisible: "開始 90 分鐘・基本生活"
+- assertNotVisible:
+    text: "基本生活"
+    selected: true
+- takeScreenshot: home_after_tab_switch_no_selection
+# 選取後 app 被關掉再打開
+- tapOn: "被動娛樂"
+- assertVisible:
+    text: "開始 90 分鐘・被動娛樂"
+    enabled: true
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: "先選一個分類"
+    timeout: 15000
+- assertVisible:
+    text: "先選一個分類"
+    enabled: false
+- assertNotVisible: "開始 90 分鐘・被動娛樂"
+- assertNotVisible:
+    text: "被動娛樂"
+    selected: true
+- assertNotVisible: "我停下來了"
+- takeScreenshot: home_after_relaunch_no_selection

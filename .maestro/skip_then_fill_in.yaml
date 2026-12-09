@@ -9,9 +9,10 @@ appId: app.timebox
     commands:
       - tapOn: "跳過"
 - tapOn: "遊戲"
+- tapOn: "開始 [0-9]+ 分鐘・遊戲"
 - tapOn: "我停下來了"
 - tapOn: "跳過"
-- assertVisible: "按一下就開始"
+- assertVisible: "多久（分鐘）"
 - extendedWaitUntil:
     notVisible: "復原"
     timeout: 20000

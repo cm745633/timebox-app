@@ -1,0 +1,19 @@
+# Used by broadcasts.sh, not part of the main suite: leaves a 90-minute session timing.
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- tapOn:
+    text: "跳過"
+    optional: true
+- extendedWaitUntil:
+    visible: "先選一個分類"
+    timeout: 15000
+- tapOn: "基本生活"
+- tapOn: "開始 90 分鐘・基本生活"
+- extendedWaitUntil:
+    visible: "我停下來了"
+    timeout: 10000
+- pressKey: Home

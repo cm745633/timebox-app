@@ -9,6 +9,7 @@ appId: app.timebox
     commands:
       - tapOn: "跳過"
 - tapOn: "被動娛樂"
+- tapOn: "開始 [0-9]+ 分鐘・被動娛樂"
 - tapOn: "我停下來了"
 - tapOn:
     text: "✓"
@@ -17,7 +18,7 @@ appId: app.timebox
     text: "×"
     index: 1
 - tapOn: "記下來"
-- assertVisible: "按一下就開始"
+- assertVisible: "多久（分鐘）"
 - tapOn: "一週"
 - assertVisible: "被動娛樂"
 - assertVisible: ".*輕鬆 ?✓.*"

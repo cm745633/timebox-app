@@ -15,10 +15,11 @@ appId: app.timebox
       visible: "跳過"
     commands:
       - tapOn: "跳過"
-- assertVisible: "按一下就開始"
+- assertVisible: "多久（分鐘）"
 - assertVisible: "通知沒開，時間到只會響聲音"
 - takeScreenshot: home_notification_hint
 - tapOn: "基本生活"
+- tapOn: "開始 [0-9]+ 分鐘・基本生活"
 - assertVisible: "我停下來了"
 - assertVisible: "通知沒開，時間到只會響聲音"
 - takeScreenshot: timing_notification_hint

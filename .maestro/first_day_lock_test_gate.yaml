@@ -9,17 +9,17 @@ appId: app.timebox
 - extendedWaitUntil:
     visible: "跳過"
     timeout: 15000
-- assertNotVisible: "按一下就開始"
+- assertNotVisible: "多久（分鐘）"
 - takeScreenshot: gate_first_launch
 - tapOn: "跳過"
 - extendedWaitUntil:
-    visible: "按一下就開始"
+    visible: "多久（分鐘）"
     timeout: 10000
 - takeScreenshot: gate_home_after_skip
 - stopApp
 - launchApp
 - extendedWaitUntil:
-    visible: "按一下就開始"
+    visible: "多久（分鐘）"
     timeout: 15000
 - assertNotVisible: "跳過"
 - takeScreenshot: gate_home_on_second_launch

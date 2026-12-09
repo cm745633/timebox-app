@@ -2,12 +2,15 @@ package app.timebox
 
 import android.app.Application
 import android.content.Context
+import android.os.SystemClock
 import app.timebox.alarm.AppEffects
 import app.timebox.alarm.Notifications
 import app.timebox.data.AppDatabase
 import app.timebox.data.Repository
 import app.timebox.data.Settings
 import app.timebox.log.EventLog
+import app.timebox.logic.ReminderCheckResult
+import app.timebox.logic.ReminderTrigger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -26,6 +29,12 @@ class TimeboxApp : Application() {
 
     /** Work that must finish even when no screen is open (records written after an alarm). */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /** Schedules the reminders again or marks the late ones (see Repository.checkReminders). */
+    suspend fun checkReminders(trigger: ReminderTrigger): ReminderCheckResult {
+        val now = System.currentTimeMillis()
+        return repo.checkReminders(trigger, now, bootAt = now - SystemClock.elapsedRealtime())
+    }
 
     override fun onCreate() {
         super.onCreate()

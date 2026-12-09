@@ -7,18 +7,39 @@ import app.timebox.data.SessionEntity
 
 /** Alarm, notifications and sound for session changes. A failure here is logged and never blocks the change. */
 class AppEffects(private val app: TimeboxApp) : SessionEffects {
-    private inline fun safely(what: String, block: () -> Unit) {
+    private inline fun safely(what: String, block: () -> Unit): Boolean =
         try {
             block()
+            true
         } catch (e: Exception) {
             app.events.error(what, e)
+            false
+        }
+
+    override fun started(session: SessionEntity, category: CategoryEntity?): Boolean {
+        val scheduled = schedule(session, category)
+        postCountdown(session, category)
+        return scheduled
+    }
+
+    override fun schedule(session: SessionEntity, category: CategoryEntity?): Boolean =
+        safely("schedule") {
+            AlarmScheduler.schedule(app, session.id, label(session, category), session.lengthMinutes, session.scheduledAt)
+        }
+
+    override fun postCountdown(session: SessionEntity, category: CategoryEntity?) {
+        safely("countdown") {
+            Notifications.postCountdown(app, session.id, label(session, category), session.scheduledAt, System.currentTimeMillis())
         }
     }
 
-    override fun started(session: SessionEntity, category: CategoryEntity) {
-        val label = label(session, category)
-        safely("schedule") { AlarmScheduler.schedule(app, session.id, label, session.lengthMinutes, session.scheduledAt) }
-        safely("countdown") { Notifications.postCountdown(app, session.id, label, session.scheduledAt, System.currentTimeMillis()) }
+    override fun postTimeUpQuietly(session: SessionEntity, category: CategoryEntity?) {
+        safely("quiet_reminder") {
+            Notifications.postReminder(
+                app,
+                Notifications.reminder(app, session.id, label(session, category), session.lengthMinutes, session.scheduledAt, quiet = true),
+            )
+        }
     }
 
     override fun cancelAlarm(sessionId: Long) {

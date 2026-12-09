@@ -10,14 +10,34 @@ import app.timebox.logic.Mark
 import app.timebox.logic.Question
 import app.timebox.logic.Session
 import app.timebox.logic.SessionRules
+import app.timebox.logic.ReminderAction
+import app.timebox.logic.ReminderCheck
+import app.timebox.logic.ReminderCheckResult
+import app.timebox.logic.ReminderInput
+import app.timebox.logic.ReminderTrigger
+import app.timebox.logic.SessionStatus
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 import java.time.ZoneId
 
 /** What has to happen outside the database when a session changes. */
 interface SessionEffects {
-    /** A session started: schedule its reminder and show the countdown. */
-    fun started(session: SessionEntity, category: CategoryEntity) {}
+    /** A session started: schedule its reminder and show the countdown. False if the reminder could not be scheduled. */
+    fun started(session: SessionEntity, category: CategoryEntity?): Boolean = true
+
+    /** Schedule the reminder of a timing session at its stored time. False if it could not be scheduled. */
+    fun schedule(session: SessionEntity, category: CategoryEntity?): Boolean = true
+
+    /** Show the countdown of a timing session again. */
+    fun postCountdown(session: SessionEntity, category: CategoryEntity?) {}
+
+    /** Show "時間到・還沒回答" without sound or full screen. */
+    fun postTimeUpQuietly(session: SessionEntity, category: CategoryEntity?) {}
 
     /** The reminder of [sessionId] is no longer wanted: cancel it and the countdown. */
     fun cancelAlarm(sessionId: Long) {}
@@ -38,6 +58,11 @@ class Repository(
 ) {
     private val mutex = Mutex()
     private val sessions get() = db.sessions()
+
+    private val _unscheduled = MutableStateFlow<Long?>(null)
+
+    /** The timing session whose reminder could not be scheduled, if any. */
+    val unscheduled: StateFlow<Long?> = _unscheduled
 
     fun dayRules(): DayRules = DayRules(zone())
 
@@ -121,7 +146,13 @@ class Repository(
                     "scheduledAt" to result.session.scheduledAt,
                     "test" to isTest,
                 )
-                effects.started(result.session, category!!)
+                val scheduled = effects.started(result.session, category)
+                if (scheduled) {
+                    _unscheduled.value = null
+                } else {
+                    _unscheduled.value = result.session.id
+                    log.log(SCHEDULE_FAILED, "session" to result.session.id)
+                }
             }
             is StartResult.Blocked -> log.log("start_blocked", "active" to result.active.id)
         }
@@ -226,4 +257,139 @@ class Repository(
     }
 
     suspend fun get(id: Long): SessionEntity? = sessions.get(id)
+
+    private suspend fun categoryOf(e: SessionEntity): CategoryEntity? =
+        db.categories().all().firstOrNull { it.id == e.categoryId }
+
+    /** Schedules the reminder of [e] again and keeps [unscheduled] and the log up to date. */
+    private suspend fun reschedule(e: SessionEntity): Boolean {
+        val ok = effects.schedule(e, categoryOf(e))
+        val wasUnscheduled = _unscheduled.value == e.id
+        if (ok) {
+            if (wasUnscheduled) {
+                _unscheduled.value = null
+                log.log(SCHEDULE_RETRY_OK, "session" to e.id)
+            }
+        } else {
+            _unscheduled.value = e.id
+            log.log(SCHEDULE_RETRY_FAILED, "session" to e.id)
+        }
+        return ok
+    }
+
+    /**
+     * Tapping "提醒沒排上": schedules the reminder of the timing session [id]
+     * again. True if it is scheduled now.
+     */
+    suspend fun retrySchedule(id: Long): Boolean {
+        val e = sessions.get(id)
+        if (e == null || e.status != SessionStatus.TIMING.code) {
+            if (_unscheduled.value == id) _unscheduled.value = null
+            return false
+        }
+        return reschedule(e)
+    }
+
+    /** Whether the database or the log says the reminder of [e] went off. */
+    private suspend fun rang(e: SessionEntity): Boolean =
+        e.firedAt != null || db.alarmRecords().firedCount(e.id) > 0 || log.contains("alarm_fired", "session" to e.id)
+
+    /**
+     * Looks at every timing session after [trigger]: schedules reminders again
+     * at their stored time; one that is a minute or more late does not ring,
+     * the session waits for answers with a silent notification, and if nothing
+     * shows it went off, a missed record is written. [bootAt] is when the phone
+     * last started.
+     */
+    suspend fun checkReminders(trigger: ReminderTrigger, now: Long, bootAt: Long): ReminderCheckResult {
+        val (result, entities) = mutex.withLock {
+            db.withTransaction {
+                val list = sessions.unfinished()
+                val inputs = list.map { e ->
+                    val status = SessionStatus.of(e.status)
+                    ReminderInput(
+                        id = e.id,
+                        status = status,
+                        scheduledAt = e.scheduledAt,
+                        rang = status == SessionStatus.TIMING && now >= e.scheduledAt && rang(e),
+                        rebooted = bootAt > e.startAt,
+                    )
+                }
+                val result = ReminderCheck.decide(trigger, now, inputs)
+                val byId = list.associateBy { it.id }
+                for (d in result.decisions) {
+                    val e = byId.getValue(d.id)
+                    if (d.action == ReminderAction.MARK_TIME_UP_NO_RING) {
+                        sessions.update(e.with(SessionRules.timeUpWithoutRing(e.toSession())))
+                    }
+                    if (d.missed) {
+                        db.alarmRecords().insert(
+                            AlarmRecordEntity(
+                                sessionId = d.id,
+                                kind = "missed",
+                                createdAt = now,
+                                scheduledAt = d.scheduledAt,
+                                rebootedSince = d.rebooted,
+                                state = buildJsonObject { put("trigger", trigger.code) }.toString(),
+                            ),
+                        )
+                    }
+                }
+                result to byId
+            }
+        }
+
+        val scheduled = mutableMapOf<Long, Boolean>()
+        for (d in result.decisions) {
+            val e = entities.getValue(d.id)
+            when (d.action) {
+                ReminderAction.RESCHEDULE_AT_ORIGINAL -> scheduled[d.id] = reschedule(e)
+                ReminderAction.MARK_TIME_UP_NO_RING -> {
+                    effects.cancelAlarm(d.id)
+                    if (_unscheduled.value == d.id) _unscheduled.value = null
+                }
+                ReminderAction.NONE -> {}
+            }
+            if (d.repostCountdown) effects.postCountdown(e, categoryOf(e))
+            if (d.quietTimeUp) effects.postTimeUpQuietly(e, categoryOf(e))
+            if (d.missed) log.log("missed", "session" to d.id, "scheduledAt" to d.scheduledAt, "rebooted" to d.rebooted, "trigger" to trigger.code)
+        }
+
+        if (result.recorded) {
+            val results = result.results
+            val state = buildJsonObject {
+                put("trigger", trigger.code)
+                put("bootAt", bootAt)
+                put("count", results.size)
+                putJsonObject("results") {
+                    for ((id, action) in results) {
+                        put(id.toString(), if (id in scheduled && scheduled[id] == false) "${action.code}_failed" else action.code)
+                    }
+                }
+            }
+            try {
+                db.alarmRecords().insert(
+                    AlarmRecordEntity(
+                        sessionId = null,
+                        kind = "rescheduled",
+                        createdAt = now,
+                        state = state.toString(),
+                    ),
+                )
+            } catch (e: Exception) {
+                log.error("record_rescheduled", e)
+            }
+            log.log("rescheduled", "trigger" to trigger.code, "count" to results.size, "results" to state["results"].toString())
+        } else if (result.decisions.any { it.action == ReminderAction.MARK_TIME_UP_NO_RING }) {
+            log.log("reminder_check", "trigger" to trigger.code, "marked" to result.decisions.count { it.action == ReminderAction.MARK_TIME_UP_NO_RING })
+        }
+        return result
+    }
+
+    companion object {
+        /** Log types for scheduling the reminder. */
+        const val SCHEDULE_FAILED = "schedule_failed"
+        const val SCHEDULE_RETRY_OK = "schedule_retry_ok"
+        const val SCHEDULE_RETRY_FAILED = "schedule_retry_failed"
+    }
 }

@@ -50,7 +50,7 @@ data class SessionEntity(
     val firedAt: Long? = null,
     val ackAt: Long? = null,
     val endAt: Long? = null,
-    /** answer, skip; later: picked, unknown. */
+    /** answer, skip. */
     val endMethod: String? = null,
     /** yes, no, or null (not answered). */
     val q1: String? = null,

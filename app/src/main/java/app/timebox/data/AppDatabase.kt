@@ -44,6 +44,10 @@ interface SessionDao {
     @Query("SELECT * FROM session WHERE status IN ('timing', 'time_up_unanswered') AND isTest = 1 ORDER BY startAt DESC LIMIT 1")
     suspend fun activeTest(): SessionEntity?
 
+    /** Real and test sessions that are timing or waiting for answers. */
+    @Query("SELECT * FROM session WHERE status IN ('timing', 'time_up_unanswered') ORDER BY startAt")
+    suspend fun unfinished(): List<SessionEntity>
+
     @Query("SELECT * FROM session WHERE status IN ('timing', 'time_up_unanswered') AND isTest = 0 ORDER BY startAt DESC LIMIT 1")
     fun observeActive(): Flow<SessionEntity?>
 
@@ -93,6 +97,10 @@ interface AlarmRecordDao {
 
     @Query("SELECT * FROM alarm_record ORDER BY id")
     suspend fun all(): List<AlarmRecordEntity>
+
+    /** How many records say the reminder of [sessionId] went off. */
+    @Query("SELECT COUNT(*) FROM alarm_record WHERE sessionId = :sessionId AND kind IN ('fire', 'test_fire')")
+    suspend fun firedCount(sessionId: Long): Int
 }
 
 @Database(

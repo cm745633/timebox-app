@@ -9,6 +9,7 @@ appId: app.timebox
     commands:
       - tapOn: "跳過"
 - tapOn: "遊戲"
+- tapOn: "開始 [0-9]+ 分鐘・遊戲"
 - assertVisible: "我停下來了"
 - tapOn: "我停下來了"
 - assertVisible: "我做完的感覺是輕鬆？"
@@ -19,7 +20,7 @@ appId: app.timebox
 - takeScreenshot: answer_save_disabled
 - tapOn: "記下來"
 - assertVisible: "我做完的感覺是輕鬆？"
-- assertNotVisible: "按一下就開始"
+- assertNotVisible: "多久（分鐘）"
 - tapOn:
     text: "×"
     index: 1
@@ -28,4 +29,4 @@ appId: app.timebox
     enabled: true
 - takeScreenshot: answer_save_enabled
 - tapOn: "記下來"
-- assertVisible: "按一下就開始"
+- assertVisible: "多久（分鐘）"

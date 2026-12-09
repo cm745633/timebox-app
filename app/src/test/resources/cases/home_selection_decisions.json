@@ -1,0 +1,98 @@
+{
+  "topic": "離開首頁再回來時長度和分類選取的去留：換分頁、一段結束後回首頁、app 被關掉、只進背景",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "tab_switch_keeps_length",
+      "description": "選 30 分鐘和分類後換分頁再回來，長度仍是 30，選取清掉；再選分類，按鈕帶 30",
+      "source": "計劃「2. 計時核心」2-3 出題時列出的（1、2、3）；「已定案」開始的方式",
+      "input": { "default_length_minutes": 90, "steps": [
+        { "do": "tap_length", "minutes": 30 },
+        { "do": "tap_category", "category": "被動娛樂" },
+        { "do": "leave_home_and_return", "via": "switch_tab" },
+        { "do": "tap_category", "category": "遊戲" }
+      ] },
+      "expected": {
+        "after_steps": [
+          { "selected": null, "length_minutes": 30, "start_enabled": false, "start_text": "先選一個分類" },
+          { "selected": "被動娛樂", "length_minutes": 30, "start_enabled": true, "start_text": "開始 30 分鐘・被動娛樂" },
+          { "selected": null, "length_minutes": 30, "start_enabled": false, "start_text": "先選一個分類" },
+          { "selected": "遊戲", "length_minutes": 30, "start_enabled": true, "start_text": "開始 30 分鐘・遊戲" }
+        ]
+      }
+    },
+    {
+      "id": "tab_switch_keeps_custom_length",
+      "description": "自訂 45 分鐘後換分頁再回來，長度仍是 45",
+      "source": "計劃「2. 計時核心」2-3 出題時列出的（1、2、3）",
+      "input": { "default_length_minutes": 90, "steps": [
+        { "do": "custom_input", "text": "45" },
+        { "do": "leave_home_and_return", "via": "switch_tab" }
+      ] },
+      "expected": {
+        "after_steps": [
+          { "selected": null, "length_minutes": 45, "start_enabled": false, "start_text": "先選一個分類", "custom_confirm_enabled": true },
+          { "selected": null, "length_minutes": 45, "start_enabled": false, "start_text": "先選一個分類" }
+        ]
+      }
+    },
+    {
+      "id": "session_end_keeps_length",
+      "description": "開始一段、結束後回首頁，長度保留，選取清掉",
+      "source": "計劃「2. 計時核心」2-3 出題時列出的（1、2、3）；「已定案」開始的方式",
+      "input": { "default_length_minutes": 90, "steps": [
+        { "do": "tap_category", "category": "興趣創作" },
+        { "do": "tap_length", "minutes": 60 },
+        { "do": "tap_start" },
+        { "do": "session_finished_return_home" },
+        { "do": "tap_category", "category": "基本生活" }
+      ] },
+      "expected": {
+        "after_steps": [
+          { "selected": "興趣創作", "length_minutes": 90, "start_enabled": true, "start_text": "開始 90 分鐘・興趣創作" },
+          { "selected": "興趣創作", "length_minutes": 60, "start_enabled": true, "start_text": "開始 60 分鐘・興趣創作" },
+          null,
+          { "selected": null, "length_minutes": 60, "start_enabled": false, "start_text": "先選一個分類" },
+          { "selected": "基本生活", "length_minutes": 60, "start_enabled": true, "start_text": "開始 60 分鐘・基本生活" }
+        ],
+        "started": { "category": "興趣創作", "length_minutes": 60 }
+      }
+    },
+    {
+      "id": "app_killed_resets_length",
+      "description": "選 30 分鐘和分類後 app 被關掉再打開，長度回到 90，選取清掉",
+      "source": "計劃「2. 計時核心」2-3 出題時列出的（1、2、3）；「已定案」開始的方式",
+      "input": { "default_length_minutes": 90, "steps": [
+        { "do": "tap_length", "minutes": 30 },
+        { "do": "tap_category", "category": "遊戲" },
+        { "do": "leave_home_and_return", "via": "app_killed" },
+        { "do": "tap_category", "category": "遊戲" }
+      ] },
+      "expected": {
+        "after_steps": [
+          { "selected": null, "length_minutes": 30, "start_enabled": false, "start_text": "先選一個分類" },
+          { "selected": "遊戲", "length_minutes": 30, "start_enabled": true, "start_text": "開始 30 分鐘・遊戲" },
+          { "selected": null, "length_minutes": 90, "start_enabled": false, "start_text": "先選一個分類" },
+          { "selected": "遊戲", "length_minutes": 90, "start_enabled": true, "start_text": "開始 90 分鐘・遊戲" }
+        ]
+      }
+    },
+    {
+      "id": "background_keeps_both",
+      "description": "只進背景（按主畫面鍵、關螢幕）再回來，長度和選取都保留",
+      "source": "計劃「2. 計時核心」2-3 出題時列出的（1、2、3）",
+      "input": { "default_length_minutes": 90, "steps": [
+        { "do": "tap_category", "category": "基本生活" },
+        { "do": "tap_length", "minutes": 120 },
+        { "do": "leave_home_and_return", "via": "background" }
+      ] },
+      "expected": {
+        "after_steps": [
+          { "selected": "基本生活", "length_minutes": 90, "start_enabled": true, "start_text": "開始 90 分鐘・基本生活" },
+          { "selected": "基本生活", "length_minutes": 120, "start_enabled": true, "start_text": "開始 120 分鐘・基本生活" },
+          { "selected": "基本生活", "length_minutes": 120, "start_enabled": true, "start_text": "開始 120 分鐘・基本生活" }
+        ]
+      }
+    }
+  ]
+}

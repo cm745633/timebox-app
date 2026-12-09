@@ -1,0 +1,57 @@
+{
+  "topic": "排鬧鐘失敗後點提示重試：仍失敗時的提示條、成功時提示消失",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "tap_hint_retry_failed_snackbar",
+      "description": "點提示重試仍失敗，提示條顯示「還是沒排上」，那行提示留著",
+      "source": "計劃「2. 計時核心」2-3 出題時列出的（12、13、14、15）",
+      "input": {
+        "start": { "at": "2026-12-16T19:00:00+08:00", "category": "被動娛樂", "length_minutes": 90, "schedule_result": "failed" },
+        "events": [ { "do": "tap_hint", "at": "2026-12-16T19:01:00+08:00", "retry_result": "failed" } ]
+      },
+      "expected": {
+        "after_start": { "screen": "timing", "status": "running", "hint": "提醒沒排上，時間到不會響", "alarm_at": null, "snackbar": null },
+        "after_events": [
+          { "screen": "timing", "status": "running", "hint": "提醒沒排上，時間到不會響", "alarm_at": null, "retry_attempted": true, "failure_log": ["retry_failed"], "snackbar": "還是沒排上" }
+        ]
+      }
+    },
+    {
+      "id": "tap_hint_retry_ok_hint_gone",
+      "description": "點提示重試成功，那行提示消失，提醒排在開始時算的時刻",
+      "source": "計劃「2. 計時核心」2-3 出題時列出的（12、13、14、15）",
+      "input": {
+        "start": { "at": "2026-12-17T08:00:00+08:00", "category": "基本生活", "length_minutes": 60, "schedule_result": "failed" },
+        "events": [ { "do": "tap_hint", "at": "2026-12-17T08:03:00+08:00", "retry_result": "ok" } ]
+      },
+      "expected": {
+        "after_start": { "screen": "timing", "status": "running", "hint": "提醒沒排上，時間到不會響", "alarm_at": null },
+        "after_events": [
+          { "screen": "timing", "status": "running", "hint": null, "alarm_at": "2026-12-17T09:00:00+08:00", "retry_attempted": true, "failure_log": ["retry_ok"] }
+        ]
+      }
+    },
+    {
+      "id": "tap_hint_failed_twice_then_ok",
+      "description": "點提示重試失敗兩次、每次都出提示條且提示留著，第三次成功提示消失",
+      "source": "計劃「2. 計時核心」2-3 出題時列出的（12、13、14、15）",
+      "input": {
+        "start": { "at": "2026-12-18T21:10:00+08:00", "category": "遊戲", "length_minutes": 30, "schedule_result": "failed" },
+        "events": [
+          { "do": "tap_hint", "at": "2026-12-18T21:11:00+08:00", "retry_result": "failed" },
+          { "do": "tap_hint", "at": "2026-12-18T21:12:00+08:00", "retry_result": "failed" },
+          { "do": "tap_hint", "at": "2026-12-18T21:15:00+08:00", "retry_result": "ok" }
+        ]
+      },
+      "expected": {
+        "after_start": { "screen": "timing", "status": "running", "hint": "提醒沒排上，時間到不會響", "alarm_at": null },
+        "after_events": [
+          { "screen": "timing", "status": "running", "hint": "提醒沒排上，時間到不會響", "alarm_at": null, "retry_attempted": true, "failure_log": ["retry_failed"], "snackbar": "還是沒排上" },
+          { "screen": "timing", "status": "running", "hint": "提醒沒排上，時間到不會響", "alarm_at": null, "retry_attempted": true, "failure_log": ["retry_failed"], "snackbar": "還是沒排上" },
+          { "screen": "timing", "status": "running", "hint": null, "alarm_at": "2026-12-18T21:40:00+08:00", "retry_attempted": true, "failure_log": ["retry_ok"] }
+        ]
+      }
+    }
+  ]
+}

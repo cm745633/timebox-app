@@ -1,0 +1,21 @@
+# Used by broadcasts.sh, not part of the main suite: ends the session and exports the records.
+appId: app.timebox
+---
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: "我停下來了"
+    timeout: 15000
+- tapOn: "我停下來了"
+- extendedWaitUntil:
+    visible: "跳過"
+    timeout: 10000
+- tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- tapOn: "設定"
+- tapOn: "匯出紀錄（存到下載）"
+- extendedWaitUntil:
+    visible: "已存到下載.*"
+    timeout: 15000

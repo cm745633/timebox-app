@@ -9,6 +9,7 @@ import app.timebox.data.SessionEntity
 import app.timebox.logic.Day
 import app.timebox.logic.Mark
 import app.timebox.logic.Question
+import app.timebox.logic.ReminderTrigger
 import app.timebox.logic.SessionRules
 import app.timebox.timebox
 import app.timebox.export.Backup
@@ -19,6 +20,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -49,7 +51,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val today: StateFlow<Day?> = _today
     val todaySessions = _today.filterNotNull().flatMapLatest { dao.observeBetween(it.start, it.end) }.state(emptyList())
 
-    val length = MutableStateFlow(LengthChoice(preset = 90, custom = null))
+    /** Length and selected category on the home screen; lives as long as the process. */
+    val home = MutableStateFlow(HomeChoice.initial(90))
 
     /** The skipped session that "復原" can still bring back. */
     val undo = MutableStateFlow<Long?>(null)
@@ -59,6 +62,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val tab = MutableStateFlow(Tab.TIMER)
 
     fun selectTab(t: Tab) {
+        if (t != tab.value) home.value = home.value.left()
         tab.value = t
         app.events.log("tab", "tab" to t.name)
     }
@@ -83,7 +87,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 repo.initialize(now())
                 val s = app.settings.current()
-                length.value = LengthChoice(preset = s.defaultLengthMinutes, custom = null)
+                home.value = HomeChoice.initial(s.defaultLengthMinutes)
             } catch (e: Exception) {
                 app.events.error("initialize", e)
             } finally {
@@ -116,6 +120,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             repo.initialize(now())
             _today.value = repo.today(now())
         }
+        act("reminder_check") { app.checkReminders(ReminderTrigger.APP_OPENED) }
         // Runs on the app scope, so leaving the screen does not cut a backup short.
         app.scope.launch { Backup.runIfDue(app) }
     }
@@ -142,22 +147,45 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun pickPreset(minutes: Int) {
-        length.value = LengthChoice(preset = minutes, custom = null)
+        home.value = home.value.preset(minutes)
         app.events.log("length_preset", "minutes" to minutes)
     }
 
-    fun pickCustom(minutes: Int) {
-        length.value = LengthChoice(preset = null, custom = minutes)
-        app.events.log("length_custom", "minutes" to minutes)
+    fun pickCustom(text: String) {
+        home.value = home.value.custom(text)
+        app.events.log("length_custom", "minutes" to home.value.length.custom)
     }
 
-    fun start(categoryId: Long) = act("start") {
-        clearUndo()
-        tab.value = Tab.TIMER
-        repo.start(categoryId, length.value.minutes, now())
+    fun selectCategory(id: Long) {
+        home.value = home.value.select(id)
+        app.events.log("category_selected", "category" to id)
+    }
+
+    /** The start button: starts the selected category with the chosen length. */
+    fun start() {
+        val choice = home.value
+        val categoryId = choice.selected ?: return
+        home.value = choice.left()
+        act("start") {
+            clearUndo()
+            tab.value = Tab.TIMER
+            repo.start(categoryId, choice.length.minutes, now())
+        }
     }
 
     fun stop(id: Long) = act("stop") { repo.stop(id, now()) }
+
+    /** The timing session whose reminder is not scheduled. */
+    val unscheduled = repo.unscheduled
+
+    /** Short messages shown in a Snackbar, such as after a retry that did not work. */
+    val snackbar = MutableSharedFlow<String>(extraBufferCapacity = 4)
+
+    /** Tapping "提醒沒排上": schedule the reminder again. */
+    fun retrySchedule(id: Long) = act("retry_schedule") {
+        val ok = repo.retrySchedule(id)
+        ReminderTexts.retryMessage(ok)?.let { snackbar.tryEmit(it) }
+    }
 
     fun acknowledge(id: Long) = act("ack") { repo.acknowledge(id, now()) }
 

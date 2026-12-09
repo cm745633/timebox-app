@@ -1,7 +1,10 @@
 package app.timebox.log
 
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.io.File
 import java.nio.file.Files
@@ -51,6 +54,17 @@ class EventLog(
         synchronized(lock) { if (file.exists()) file.readText() else "" }
     } catch (_: Throwable) {
         ""
+    }
+
+    /** Whether a line of [type] has every one of [fields] (compared as JSON text). */
+    fun contains(type: String, vararg fields: Pair<String, Any>): Boolean = try {
+        val marker = "\"type\":\"$type\""
+        readText().lineSequence().filter { marker in it }.any { line ->
+            val obj = Json.parseToJsonElement(line).jsonObject
+            fields.all { (key, value) -> obj[key]?.jsonPrimitive?.content == value.toString() }
+        }
+    } catch (_: Throwable) {
+        false
     }
 
     private fun trim() {

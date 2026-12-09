@@ -119,34 +119,42 @@ object Notifications {
     fun countdownShowing(context: Context): Boolean =
         context.getSystemService(NotificationManager::class.java).activeNotifications.any { it.id == COUNTDOWN_ID }
 
+    const val TIME_UP_TITLE = "時間到・還沒回答"
+
     /**
      * "時間到・還沒回答" with "我知道了". The full-screen intent shows the time-up
      * screen on the lock screen; while the phone is in use the system shows a
      * heads-up banner instead. Tapping the banner or the button opens the
-     * answer page directly (no broadcast in between).
+     * answer page directly (no broadcast in between). A [quiet] one has no
+     * full-screen intent and does not alert.
      */
-    fun reminder(context: Context, sessionId: Long, label: String, lengthMinutes: Int, scheduledAt: Long): Notification {
+    fun reminder(context: Context, sessionId: Long, label: String, lengthMinutes: Int, scheduledAt: Long, quiet: Boolean = false): Notification {
         val ack = Ids.action(context, "ACK")
-        val fullScreen = PendingIntent.getActivity(
-            context,
-            20,
-            AlarmActivity.intent(context, sessionId, label, lengthMinutes, scheduledAt),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        return NotificationCompat.Builder(context, Ids.reminderChannel(context))
+        val builder = NotificationCompat.Builder(context, Ids.reminderChannel(context))
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("時間到・還沒回答")
+            .setContentTitle(TIME_UP_TITLE)
             .setContentText(if (lengthMinutes > 0) "$label・$lengthMinutes 分鐘" else label)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .setFullScreenIntent(fullScreen, true)
             .setContentIntent(openApp(context, 21, ack, sessionId))
             .addAction(0, "我知道了", openApp(context, 22, ack, sessionId))
             .setDeleteIntent(dismissed(context, "reminder", sessionId, scheduledAt, 23))
             .setAutoCancel(false)
-            .build()
+        if (quiet) {
+            builder.setSilent(true).setOnlyAlertOnce(true)
+        } else {
+            val fullScreen = PendingIntent.getActivity(
+                context,
+                20,
+                AlarmActivity.intent(context, sessionId, label, lengthMinutes, scheduledAt),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            builder
+                .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+                .setFullScreenIntent(fullScreen, true)
+        }
+        return builder.build()
     }
 
     fun postReminder(context: Context, notification: Notification) {

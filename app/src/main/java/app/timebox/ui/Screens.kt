@@ -108,83 +108,97 @@ private fun Label(text: String) {
 @Composable
 fun HomeScreen(
     categories: List<CategoryItem>,
-    length: LengthChoice,
+    choice: HomeChoice,
     hints: List<Hint>,
     onPreset: (Int) -> Unit,
-    onCustom: (Int) -> Unit,
-    onStart: (Long) -> Unit,
+    onCustom: (String) -> Unit,
+    onSelect: (Long) -> Unit,
+    onStart: () -> Unit,
     modifier: Modifier = Modifier,
     customOpenAtStart: Boolean = false,
 ) {
+    val length = choice.length
     var customOpen by rememberSaveable { mutableStateOf(customOpenAtStart || length.custom != null) }
     var customText by rememberSaveable { mutableStateOf(length.custom?.toString().orEmpty()) }
     val focus = remember { FocusRequester() }
     var focusField by remember { mutableStateOf(false) }
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
-    val parsed = CustomLength.parse(customText)?.let { CustomLength.accept(it) }
+    val confirmable = HomeChoice.customValue(customText) != null
 
     fun confirm() {
-        val v = parsed ?: return
-        onCustom(v)
+        if (!confirmable) return
+        onCustom(customText)
         keyboard?.hide()
         focusManager.clearFocus()
     }
 
-    Page(modifier) {
-        Text("時間盒", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
-        Hints(hints)
-        Label("多久（分鐘）")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            PRESETS.forEach { p ->
-                LengthChip(p.toString(), selected = length.custom == null && length.preset == p) {
-                    customOpen = false
-                    onPreset(p)
+    Column(modifier.fillMaxSize()) {
+        Page(Modifier.weight(1f)) {
+            Text("時間盒", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+            Hints(hints)
+            Label("多久（分鐘）")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                PRESETS.forEach { p ->
+                    LengthChip(p.toString(), selected = length.custom == null && length.preset == p) {
+                        customOpen = false
+                        onPreset(p)
+                    }
+                }
+                LengthChip("自訂", selected = length.custom != null) {
+                    customOpen = true
+                    focusField = true
                 }
             }
-            LengthChip("自訂", selected = length.custom != null) {
-                customOpen = true
-                focusField = true
-            }
-        }
-        if (customOpen) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                BasicTextField(
-                    value = customText,
-                    onValueChange = { customText = CustomLength.filter(it) },
-                    singleLine = true,
-                    textStyle = MaterialTheme.typography.titleLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { confirm() }),
-                    modifier = Modifier
-                        .width(120.dp)
-                        .border(1.dp, Quiet.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
-                        .padding(horizontal = 12.dp, vertical = 10.dp)
-                        .focusRequester(focus)
-                        .onPreviewKeyEvent {
-                            if (it.key == Key.Enter || it.key == Key.NumPadEnter) {
-                                if (it.type == KeyEventType.KeyUp) confirm()
-                                true
-                            } else {
-                                false
-                            }
-                        },
-                )
-                ActionButton("確定", onClick = { confirm() }, enabled = parsed != null, filled = false)
-            }
-            Text("1 到 300 分鐘", color = Quiet, style = MaterialTheme.typography.bodySmall)
-            LaunchedEffect(focusField) {
-                if (focusField) {
-                    focus.requestFocus()
-                    keyboard?.show()
-                    focusField = false
+            if (customOpen) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    BasicTextField(
+                        value = customText,
+                        onValueChange = { customText = CustomLength.filter(it) },
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.titleLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { confirm() }),
+                        modifier = Modifier
+                            .width(120.dp)
+                            .border(1.dp, Quiet.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+                            .padding(horizontal = 12.dp, vertical = 10.dp)
+                            .focusRequester(focus)
+                            .onPreviewKeyEvent {
+                                if (it.key == Key.Enter || it.key == Key.NumPadEnter) {
+                                    if (it.type == KeyEventType.KeyUp) confirm()
+                                    true
+                                } else {
+                                    false
+                                }
+                            },
+                    )
+                    ActionButton("確定", onClick = { confirm() }, enabled = confirmable, filled = false)
+                }
+                Text("1 到 300 分鐘", color = Quiet, style = MaterialTheme.typography.bodySmall)
+                LaunchedEffect(focusField) {
+                    if (focusField) {
+                        focus.requestFocus()
+                        keyboard?.show()
+                        focusField = false
+                    }
                 }
             }
+            Spacer(Modifier.height(4.dp))
+            categories.forEach { c ->
+                CategoryCard(c.name, c.note, c.color, selected = c.id == choice.selected) { onSelect(c.id) }
+            }
         }
-        Spacer(Modifier.height(4.dp))
-        Label("按一下就開始")
-        categories.forEach { c -> CategoryCard(c.name, c.note, c.color) { onStart(c.id) } }
+        ActionButton(
+            choice.startText(categories.firstOrNull { it.id == choice.selected }?.name),
+            onClick = onStart,
+            enabled = choice.canStart && categories.any { it.id == choice.selected },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 8.dp)
+                .heightIn(min = 56.dp),
+        )
     }
 }
 

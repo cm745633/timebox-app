@@ -187,29 +187,43 @@ fun NoteField(value: String, onChange: (String) -> Unit, modifier: Modifier = Mo
     }
 }
 
-/** Category name and its note as separate texts; the whole card starts a session. */
+/**
+ * Category name and its note as separate texts; tapping the card selects it.
+ * The name reports the selection to accessibility, like the length chips.
+ */
 @Composable
-fun CategoryCard(name: String, note: String, color: Color, onClick: () -> Unit) {
+fun CategoryCard(name: String, note: String, color: Color, selected: Boolean, onClick: () -> Unit) {
     val current by rememberUpdatedState(onClick)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(color.copy(alpha = 0.14f))
+            .background(color.copy(alpha = if (selected) 0.30f else 0.14f))
+            .border(2.dp, if (selected) color else Color.Transparent, RoundedCornerShape(16.dp))
             .pointerInput(Unit) { detectTapGestures { current() } }
-            .semantics {
-                role = Role.Button
-                this.onClick { current(); true }
-            }
             .heightIn(min = 76.dp)
             .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Box(Modifier.size(14.dp).clip(CircleShape).background(color))
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(name, fontSize = 20.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                name,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.clearAndSetSemantics {
+                    text = AnnotatedString(name)
+                    this.selected = selected
+                    role = Role.Tab
+                    this.onClick { current(); true }
+                },
+            )
             if (note.isNotEmpty()) Text(note, color = Quiet, style = MaterialTheme.typography.bodyMedium)
+        }
+        if (selected) {
+            Text("✓", fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.clearAndSetSemantics {})
         }
     }
 }

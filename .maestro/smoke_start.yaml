@@ -13,7 +13,7 @@ appId: app.timebox
     commands:
       - tapOn: "跳過"
 - extendedWaitUntil:
-    visible: "按一下就開始"
+    visible: "多久（分鐘）"
     timeout: 15000
 - assertVisible: "時間盒"
 - assertVisible: "多久（分鐘）"
@@ -36,9 +36,10 @@ appId: app.timebox
 - takeScreenshot: smoke_home
 # 點分類就開始
 - tapOn: "被動娛樂"
+- tapOn: "開始 [0-9]+ 分鐘・被動娛樂"
 - extendedWaitUntil:
     visible: "我停下來了"
     timeout: 10000
 - assertVisible: "被動娛樂"
-- assertNotVisible: "按一下就開始"
+- assertNotVisible: "多久（分鐘）"
 - takeScreenshot: smoke_timing

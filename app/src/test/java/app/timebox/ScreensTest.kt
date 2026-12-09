@@ -11,7 +11,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -28,7 +31,9 @@ import app.timebox.ui.GateIntro
 import app.timebox.ui.GateQuestions
 import app.timebox.ui.GateWaiting
 import app.timebox.ui.Hint
+import app.timebox.ui.HomeChoice
 import app.timebox.ui.HomeScreen
+import app.timebox.ui.ReminderTexts
 import app.timebox.ui.LengthChoice
 import app.timebox.ui.NavBar
 import app.timebox.ui.RecordRow
@@ -93,23 +98,35 @@ class ScreensTest(private val dark: Boolean) {
         }
     }
 
+    @Composable
+    private fun Home(choice: HomeChoice, hints: List<Hint> = emptyList(), customOpen: Boolean = false) {
+        HomeScreen(categories, choice, hints, {}, {}, {}, {}, customOpenAtStart = customOpen)
+    }
+
     @Test
     fun home() {
-        show("home") {
-            WithNav(Tab.TIMER) {
-                HomeScreen(categories, LengthChoice(90, null), emptyList(), {}, {}, {})
-            }
-        }
+        show("home") { WithNav(Tab.TIMER) { Home(HomeChoice.initial(90)) } }
         compose.onNodeWithText("90").assertIsSelected()
         compose.onNodeWithText("被動娛樂").assertIsDisplayed()
+        compose.onNodeWithText("被動娛樂").assertIsNotSelected()
         compose.onNodeWithText("滑手機、追劇、看影片").assertIsDisplayed()
+        compose.onNodeWithText("先選一個分類").assertIsNotEnabled()
+        compose.onAllNodesWithText("按一下就開始").assertCountEquals(0)
+    }
+
+    @Test
+    fun homeSelected() {
+        show("home_selected") { WithNav(Tab.TIMER) { Home(HomeChoice.initial(90).preset(60).select(2)) } }
+        compose.onNodeWithText("興趣創作").assertIsSelected()
+        compose.onNodeWithText("被動娛樂").assertIsNotSelected()
+        compose.onNodeWithText("開始 60 分鐘・興趣創作").assertIsEnabled()
     }
 
     @Test
     fun homeWithHintsAndCustom() {
         show("home_hints_custom") {
             WithNav(Tab.TIMER) {
-                HomeScreen(categories, LengthChoice(90, null), allHints, {}, {}, {}, customOpenAtStart = true)
+                Home(HomeChoice.initial(90), allHints, customOpen = true)
             }
         }
         allHints.forEach { compose.onNodeWithText(it.text).assertIsDisplayed() }
@@ -121,7 +138,7 @@ class ScreensTest(private val dark: Boolean) {
     fun homeUndo() {
         show("home_undo") {
             WithNav(Tab.TIMER, undo = true) {
-                HomeScreen(categories, LengthChoice(null, 45), emptyList(), {}, {}, {})
+                Home(HomeChoice(LengthChoice(null, 45)))
             }
         }
         compose.onNodeWithText("自訂").assertIsSelected()
@@ -135,6 +152,17 @@ class ScreensTest(private val dark: Boolean) {
         }
         compose.onNodeWithText("1:06:48").assertIsDisplayed()
         compose.onNodeWithText("14:00 開始　15:30 到").assertIsDisplayed()
+    }
+
+    @Test
+    fun timingUnscheduled() {
+        show("timing_unscheduled") {
+            TimingScreen(
+                "被動娛樂", at(14, 0), at(15, 30), at(14, 23) + 12_000,
+                listOf(Hint(ReminderTexts.UNSCHEDULED_HINT) {}) + allHints.take(1), timeUp = false, onButton = {},
+            )
+        }
+        compose.onNodeWithText("提醒沒排上，時間到不會響").assertIsDisplayed()
     }
 
     @Test

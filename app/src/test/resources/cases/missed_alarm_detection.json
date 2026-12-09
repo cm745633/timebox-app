@@ -1,0 +1,192 @@
+{
+  "topic": "打開 app 時的漏響偵測：記不記漏響、那一段的狀態變成什麼",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "exactly_60s_no_ring",
+      "description": "排定時間剛好過了 60,000 毫秒且沒有響的紀錄，記漏響並改成時間到還沒回答",
+      "source": "計劃「2. 計時核心」2-3 的細節：漏響（≥ 60,000 毫秒）",
+      "input": {
+        "now": "2026-12-11T15:31:00.000+08:00",
+        "session": { "status": "running", "scheduled_alarm_at": "2026-12-11T15:30:00.000+08:00" },
+        "ring_in_db": false, "ring_in_log": false, "reboot_during": false
+      },
+      "expected": {
+        "missed_recorded": true,
+        "missed_record": { "scheduled_alarm_at": "2026-12-11T15:30:00.000+08:00", "reboot_during": false },
+        "status_after": "time_up_unanswered",
+        "quiet_notification": "時間到・還沒回答",
+        "plays_sound": false,
+        "screen_after_open": "answer_page"
+      }
+    },
+    {
+      "id": "under_60s_no_ring",
+      "description": "排定時間只過了 59,999 毫秒，不記漏響，狀態不變",
+      "source": "計劃「2. 計時核心」2-3 的細節：漏響",
+      "input": {
+        "now": "2026-12-11T09:00:59.999+08:00",
+        "session": { "status": "running", "scheduled_alarm_at": "2026-12-11T09:00:00.000+08:00" },
+        "ring_in_db": false, "ring_in_log": false, "reboot_during": false
+      },
+      "expected": {
+        "missed_recorded": false,
+        "status_after": "running",
+        "quiet_notification": null
+      }
+    },
+    {
+      "id": "ring_in_db_and_log",
+      "description": "資料庫和日誌都有響的紀錄，不記漏響",
+      "source": "計劃「2. 計時核心」2-3 的細節：漏響",
+      "input": {
+        "now": "2026-12-11T22:15:00+08:00",
+        "session": { "status": "time_up_unanswered", "scheduled_alarm_at": "2026-12-11T20:00:00+08:00" },
+        "ring_in_db": true, "ring_in_log": true, "reboot_during": false
+      },
+      "expected": {
+        "missed_recorded": false,
+        "status_after": "time_up_unanswered",
+        "screen_after_open": "answer_page"
+      }
+    },
+    {
+      "id": "ring_in_log_only",
+      "description": "只有日誌有響的紀錄、資料庫沒有，不記漏響",
+      "source": "計劃「2. 計時核心」2-3 的細節：漏響（資料庫和日誌都沒有才記）；app 自己記錄第 1 項（響的當下先寫日誌）",
+      "input": {
+        "now": "2026-12-12T13:20:00+08:00",
+        "session": { "status": "running", "scheduled_alarm_at": "2026-12-12T13:00:00+08:00" },
+        "ring_in_db": false, "ring_in_log": true, "reboot_during": false
+      },
+      "expected": {
+        "missed_recorded": false,
+        "status_after": "time_up_unanswered",
+        "quiet_notification": "時間到・還沒回答",
+        "plays_sound": false,
+        "screen_after_open": "answer_page"
+      }
+    },
+    {
+      "id": "ring_in_db_only",
+      "description": "只有資料庫有響的紀錄、日誌沒有，不記漏響",
+      "source": "計劃「2. 計時核心」2-3 的細節：漏響",
+      "input": {
+        "now": "2026-12-12T19:00:00+08:00",
+        "session": { "status": "time_up_unanswered", "scheduled_alarm_at": "2026-12-12T17:45:00+08:00" },
+        "ring_in_db": true, "ring_in_log": false, "reboot_during": true
+      },
+      "expected": {
+        "missed_recorded": false,
+        "status_after": "time_up_unanswered",
+        "screen_after_open": "answer_page"
+      }
+    },
+    {
+      "id": "unlock_cancelled_with_ring",
+      "description": "解鎖那步記成 cancelled、但有響的紀錄並接到作答頁，不算漏響也不算失敗",
+      "source": "計劃「2. 計時核心」2-3：解鎖那步的結果記成 cancelled，漏響偵測不能把它當成失敗",
+      "input": {
+        "now": "2026-12-13T23:04:00+08:00",
+        "session": { "status": "time_up_unanswered", "scheduled_alarm_at": "2026-12-13T23:00:00+08:00", "acknowledged_at": "2026-12-13T23:00:20+08:00" },
+        "ring_in_db": true, "ring_in_log": true, "reboot_during": false,
+        "unlock_step_result": "cancelled",
+        "answer_page_opened": true
+      },
+      "expected": {
+        "missed_recorded": false,
+        "counted_as_failure": false,
+        "status_after": "time_up_unanswered",
+        "screen_after_open": "answer_page"
+      }
+    },
+    {
+      "id": "unlock_cancelled_log_only",
+      "description": "解鎖那步記成 cancelled、只有日誌有響的紀錄，不記漏響",
+      "source": "計劃「2. 計時核心」2-3：解鎖那步記成 cancelled 不當失敗；2-3 的細節：漏響",
+      "input": {
+        "now": "2026-12-14T06:35:00+08:00",
+        "session": { "status": "running", "scheduled_alarm_at": "2026-12-14T06:30:00+08:00" },
+        "ring_in_db": false, "ring_in_log": true, "reboot_during": false,
+        "unlock_step_result": "cancelled"
+      },
+      "expected": {
+        "missed_recorded": false,
+        "counted_as_failure": false,
+        "status_after": "time_up_unanswered",
+        "quiet_notification": "時間到・還沒回答",
+        "plays_sound": false,
+        "screen_after_open": "answer_page"
+      }
+    },
+    {
+      "id": "no_ring_with_reboot",
+      "description": "期間重開機過、沒有響的紀錄，記漏響並寫明有重開機",
+      "source": "計劃「2. 計時核心」2-3 的細節：漏響（連同期間有沒有重開機）",
+      "input": {
+        "now": "2026-12-14T08:10:00+08:00",
+        "session": { "status": "running", "scheduled_alarm_at": "2026-12-14T01:30:00+08:00" },
+        "ring_in_db": false, "ring_in_log": false, "reboot_during": true
+      },
+      "expected": {
+        "missed_recorded": true,
+        "missed_record": { "scheduled_alarm_at": "2026-12-14T01:30:00+08:00", "reboot_during": true },
+        "status_after": "time_up_unanswered",
+        "quiet_notification": "時間到・還沒回答",
+        "plays_sound": false,
+        "screen_after_open": "answer_page"
+      }
+    },
+    {
+      "id": "no_ring_without_reboot",
+      "description": "期間沒有重開機、沒有響的紀錄，記漏響並寫明沒有重開機",
+      "source": "計劃「2. 計時核心」2-3 的細節：漏響",
+      "input": {
+        "now": "2026-12-14T16:40:00+08:00",
+        "session": { "status": "running", "scheduled_alarm_at": "2026-12-14T16:00:00+08:00" },
+        "ring_in_db": false, "ring_in_log": false, "reboot_during": false
+      },
+      "expected": {
+        "missed_recorded": true,
+        "missed_record": { "scheduled_alarm_at": "2026-12-14T16:00:00+08:00", "reboot_during": false },
+        "status_after": "time_up_unanswered",
+        "quiet_notification": "時間到・還沒回答",
+        "plays_sound": false,
+        "screen_after_open": "answer_page"
+      }
+    },
+    {
+      "id": "scheduled_in_future",
+      "description": "排定時間還沒到，不記漏響，打開 app 顯示計時中畫面",
+      "source": "計劃「2. 計時核心」2-3 的細節：漏響",
+      "input": {
+        "now": "2026-12-15T11:20:00+08:00",
+        "session": { "status": "running", "scheduled_alarm_at": "2026-12-15T12:00:00+08:00" },
+        "ring_in_db": false, "ring_in_log": false, "reboot_during": false
+      },
+      "expected": {
+        "missed_recorded": false,
+        "status_after": "running",
+        "quiet_notification": null,
+        "screen_after_open": "timing"
+      }
+    },
+    {
+      "id": "exactly_60s_ring_in_log",
+      "description": "剛好過了 60 秒但日誌有響的紀錄，不記漏響",
+      "source": "計劃「2. 計時核心」2-3 的細節：漏響",
+      "input": {
+        "now": "2026-12-15T18:01:00.000+08:00",
+        "session": { "status": "running", "scheduled_alarm_at": "2026-12-15T18:00:00.000+08:00" },
+        "ring_in_db": false, "ring_in_log": true, "reboot_during": false
+      },
+      "expected": {
+        "missed_recorded": false,
+        "status_after": "time_up_unanswered",
+        "quiet_notification": "時間到・還沒回答",
+        "plays_sound": false,
+        "screen_after_open": "answer_page"
+      }
+    }
+  ]
+}

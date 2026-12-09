@@ -7,16 +7,16 @@ appId: app.timebox
       notifications: unset
 - assertVisible: "Allow"
 - assertNotVisible: "跳過"
-- assertNotVisible: "按一下就開始"
+- assertNotVisible: "多久（分鐘）"
 - takeScreenshot: first_launch_permission_prompt
 - tapOn: "Allow"
 - assertVisible: "跳過"
-- assertNotVisible: "按一下就開始"
+- assertNotVisible: "多久（分鐘）"
 - takeScreenshot: first_launch_gate
 - stopApp
 - launchApp
 - assertVisible: "跳過"
-- assertNotVisible: "按一下就開始"
+- assertNotVisible: "多久（分鐘）"
 - takeScreenshot: gate_after_kill
 - tapOn: "跳過"
-- assertVisible: "按一下就開始"
+- assertVisible: "多久（分鐘）"

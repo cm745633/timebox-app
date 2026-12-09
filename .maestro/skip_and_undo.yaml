@@ -12,9 +12,10 @@ appId: app.timebox
     commands:
       - tapOn: "跳過"
 - extendedWaitUntil:
-    visible: "按一下就開始"
+    visible: "多久（分鐘）"
     timeout: 15000
 - tapOn: "被動娛樂"
+- tapOn: "開始 [0-9]+ 分鐘・被動娛樂"
 - extendedWaitUntil:
     visible: "我停下來了"
     timeout: 10000
@@ -29,7 +30,7 @@ appId: app.timebox
     visible: "復原"
     timeout: 5000
 - assertVisible: "跳過了"
-- assertVisible: "按一下就開始"
+- assertVisible: "多久（分鐘）"
 - tapOn: "復原"
 - extendedWaitUntil:
     visible: "我做完的感覺是輕鬆？"
@@ -45,20 +46,20 @@ appId: app.timebox
 - extendedWaitUntil:
     notVisible: "復原"
     timeout: 20000
-- assertVisible: "按一下就開始"
+- assertVisible: "多久（分鐘）"
 - assertNotVisible: "我做完的感覺是輕鬆？"
 - takeScreenshot: skip_home_after_undo_expired
 # 重新打開也停在首頁，不回作答頁
 - stopApp
 - launchApp
 - extendedWaitUntil:
-    visible: "按一下就開始"
+    visible: "多久（分鐘）"
     timeout: 15000
 - assertNotVisible: "我做完的感覺是輕鬆？"
 # 進當天的紀錄頁（入口找法屬技術細節，照實際介面調整）
 - tapOn: "一週"
 - waitForAnimationToEnd
-- assertNotVisible: "按一下就開始"
+- assertNotVisible: "多久（分鐘）"
 - assertVisible: "被動娛樂"
 - assertVisible: ".*還沒回答.*"
 - assertVisible: "補記"

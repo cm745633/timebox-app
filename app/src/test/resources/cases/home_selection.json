@@ -1,0 +1,266 @@
+{
+  "topic": "首頁的分類選取和開始按鈕：每一步之後的選取、按鈕能不能按、按鈕文字，以及按開始後開始的分類和長度",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "initial_state",
+      "description": "剛進首頁時沒有選取，開始按鈕按不了，寫著先選一個分類",
+      "source": "計劃「已定案」開始的方式（2026-12-09）",
+      "input": { "default_length_minutes": 90, "steps": [] },
+      "expected": {
+        "initial": { "selected": null, "length_minutes": 90, "start_enabled": false, "start_text": "先選一個分類" },
+        "after_steps": []
+      }
+    },
+    {
+      "id": "tap_category_selects",
+      "description": "點分類後變成選取，按鈕可以按，文字帶長度和分類名稱",
+      "source": "計劃「已定案」開始的方式（2026-12-09）",
+      "input": { "default_length_minutes": 90, "steps": [ { "do": "tap_category", "category": "被動娛樂" } ] },
+      "expected": {
+        "after_steps": [
+          { "selected": "被動娛樂", "length_minutes": 90, "start_enabled": true, "start_text": "開始 90 分鐘・被動娛樂" }
+        ]
+      }
+    },
+    {
+      "id": "tap_same_again_keeps",
+      "description": "再點同一個分類不會取消選取",
+      "source": "計劃「已定案」開始的方式（2026-12-09）",
+      "input": { "default_length_minutes": 90, "steps": [
+        { "do": "tap_category", "category": "興趣創作" },
+        { "do": "tap_category", "category": "興趣創作" },
+        { "do": "tap_category", "category": "興趣創作" }
+      ] },
+      "expected": {
+        "after_steps": [
+          { "selected": "興趣創作", "length_minutes": 90, "start_enabled": true, "start_text": "開始 90 分鐘・興趣創作" },
+          { "selected": "興趣創作", "length_minutes": 90, "start_enabled": true, "start_text": "開始 90 分鐘・興趣創作" },
+          { "selected": "興趣創作", "length_minutes": 90, "start_enabled": true, "start_text": "開始 90 分鐘・興趣創作" }
+        ]
+      }
+    },
+    {
+      "id": "tap_other_switches",
+      "description": "點別的分類就換選取",
+      "source": "計劃「已定案」開始的方式（2026-12-09）",
+      "input": { "default_length_minutes": 90, "steps": [
+        { "do": "tap_category", "category": "基本生活" },
+        { "do": "tap_category", "category": "遊戲" },
+        { "do": "tap_category", "category": "被動娛樂" }
+      ] },
+      "expected": {
+        "after_steps": [
+          { "selected": "基本生活", "length_minutes": 90, "start_enabled": true, "start_text": "開始 90 分鐘・基本生活" },
+          { "selected": "遊戲", "length_minutes": 90, "start_enabled": true, "start_text": "開始 90 分鐘・遊戲" },
+          { "selected": "被動娛樂", "length_minutes": 90, "start_enabled": true, "start_text": "開始 90 分鐘・被動娛樂" }
+        ]
+      }
+    },
+    {
+      "id": "length_change_after_select",
+      "description": "選取後改長度，按鈕上的分鐘數跟著變，選取不變",
+      "source": "計劃「已定案」開始的方式（2026-12-09）",
+      "input": { "default_length_minutes": 90, "steps": [
+        { "do": "tap_category", "category": "遊戲" },
+        { "do": "tap_length", "minutes": 30 },
+        { "do": "tap_length", "minutes": 120 }
+      ] },
+      "expected": {
+        "after_steps": [
+          { "selected": "遊戲", "length_minutes": 90, "start_enabled": true, "start_text": "開始 90 分鐘・遊戲" },
+          { "selected": "遊戲", "length_minutes": 30, "start_enabled": true, "start_text": "開始 30 分鐘・遊戲" },
+          { "selected": "遊戲", "length_minutes": 120, "start_enabled": true, "start_text": "開始 120 分鐘・遊戲" }
+        ]
+      }
+    },
+    {
+      "id": "length_before_select",
+      "description": "沒選分類時改長度，按鈕仍按不了；之後選分類，按鈕帶改過的長度",
+      "source": "計劃「已定案」開始的方式（2026-12-09）；「2. 計時核心」首頁",
+      "input": { "default_length_minutes": 90, "steps": [
+        { "do": "tap_length", "minutes": 60 },
+        { "do": "tap_category", "category": "基本生活" }
+      ] },
+      "expected": {
+        "after_steps": [
+          { "selected": null, "length_minutes": 60, "start_enabled": false, "start_text": "先選一個分類" },
+          { "selected": "基本生活", "length_minutes": 60, "start_enabled": true, "start_text": "開始 60 分鐘・基本生活" }
+        ]
+      }
+    },
+    {
+      "id": "custom_valid_after_select",
+      "description": "選取後用自訂長度，確認後按鈕上的分鐘數跟著變",
+      "source": "計劃「已定案」開始的方式（2026-12-09）；「2. 計時核心」自訂長度（1）",
+      "input": { "default_length_minutes": 90, "steps": [
+        { "do": "tap_category", "category": "被動娛樂" },
+        { "do": "custom_input", "text": "45" }
+      ] },
+      "expected": {
+        "after_steps": [
+          { "selected": "被動娛樂", "length_minutes": 90, "start_enabled": true, "start_text": "開始 90 分鐘・被動娛樂" },
+          { "selected": "被動娛樂", "length_minutes": 45, "start_enabled": true, "start_text": "開始 45 分鐘・被動娛樂", "custom_confirm_enabled": true }
+        ]
+      }
+    },
+    {
+      "id": "custom_bounds_after_select",
+      "description": "選取後自訂長度用 1 和 300 兩個邊界，都能確認",
+      "source": "計劃「2. 計時核心」首頁（自訂 1 到 300）；自訂長度（1）",
+      "input": { "default_length_minutes": 90, "steps": [
+        { "do": "tap_category", "category": "興趣創作" },
+        { "do": "custom_input", "text": "1" },
+        { "do": "custom_input", "text": "300" }
+      ] },
+      "expected": {
+        "after_steps": [
+          { "selected": "興趣創作", "length_minutes": 90, "start_enabled": true, "start_text": "開始 90 分鐘・興趣創作" },
+          { "selected": "興趣創作", "length_minutes": 1, "start_enabled": true, "start_text": "開始 1 分鐘・興趣創作", "custom_confirm_enabled": true },
+          { "selected": "興趣創作", "length_minutes": 300, "start_enabled": true, "start_text": "開始 300 分鐘・興趣創作", "custom_confirm_enabled": true }
+        ]
+      }
+    },
+    {
+      "id": "custom_invalid_keeps_previous",
+      "description": "自訂長度不能確認時，選取和上一個長度都不變，按開始用上一個長度",
+      "source": "計劃「2. 計時核心」補題（1、2）自訂長度欄；「已定案」開始的方式（2026-12-09）",
+      "input": { "default_length_minutes": 90, "steps": [
+        { "do": "tap_category", "category": "基本生活" },
+        { "do": "tap_length", "minutes": 60 },
+        { "do": "custom_input", "text": "0" },
+        { "do": "custom_input", "text": "301" },
+        { "do": "custom_input", "text": "" },
+        { "do": "tap_start" }
+      ] },
+      "expected": {
+        "after_steps": [
+          { "selected": "基本生活", "length_minutes": 90, "start_enabled": true, "start_text": "開始 90 分鐘・基本生活" },
+          { "selected": "基本生活", "length_minutes": 60, "start_enabled": true, "start_text": "開始 60 分鐘・基本生活" },
+          { "selected": "基本生活", "length_minutes": 60, "start_enabled": true, "start_text": "開始 60 分鐘・基本生活", "custom_confirm_enabled": false },
+          { "selected": "基本生活", "length_minutes": 60, "start_enabled": true, "start_text": "開始 60 分鐘・基本生活", "custom_confirm_enabled": false },
+          { "selected": "基本生活", "length_minutes": 60, "start_enabled": true, "start_text": "開始 60 分鐘・基本生活", "custom_confirm_enabled": false },
+          null
+        ],
+        "started": { "category": "基本生活", "length_minutes": 60 }
+      }
+    },
+    {
+      "id": "custom_before_select",
+      "description": "沒選分類時先確認自訂長度，按鈕仍按不了；選分類後帶自訂長度",
+      "source": "計劃「已定案」開始的方式（2026-12-09）；「2. 計時核心」自訂長度（1）",
+      "input": { "default_length_minutes": 90, "steps": [
+        { "do": "custom_input", "text": "25" },
+        { "do": "tap_category", "category": "遊戲" }
+      ] },
+      "expected": {
+        "after_steps": [
+          { "selected": null, "length_minutes": 25, "start_enabled": false, "start_text": "先選一個分類", "custom_confirm_enabled": true },
+          { "selected": "遊戲", "length_minutes": 25, "start_enabled": true, "start_text": "開始 25 分鐘・遊戲" }
+        ]
+      }
+    },
+    {
+      "id": "start_without_selection",
+      "description": "沒選分類時按開始按鈕，不會開始任何一段",
+      "source": "計劃「已定案」開始的方式（2026-12-09）",
+      "input": { "default_length_minutes": 90, "steps": [ { "do": "tap_start" } ] },
+      "expected": {
+        "after_steps": [
+          { "selected": null, "length_minutes": 90, "start_enabled": false, "start_text": "先選一個分類" }
+        ],
+        "started": null
+      }
+    },
+    {
+      "id": "start_with_selection",
+      "description": "選分類、改長度後按開始，開始的是選取的分類和長度",
+      "source": "計劃「已定案」開始的方式（2026-12-09）",
+      "input": { "default_length_minutes": 90, "steps": [
+        { "do": "tap_category", "category": "興趣創作" },
+        { "do": "tap_length", "minutes": 120 },
+        { "do": "tap_start" }
+      ] },
+      "expected": {
+        "after_steps": [
+          { "selected": "興趣創作", "length_minutes": 90, "start_enabled": true, "start_text": "開始 90 分鐘・興趣創作" },
+          { "selected": "興趣創作", "length_minutes": 120, "start_enabled": true, "start_text": "開始 120 分鐘・興趣創作" },
+          null
+        ],
+        "started": { "category": "興趣創作", "length_minutes": 120 }
+      }
+    },
+    {
+      "id": "start_after_switch",
+      "description": "換過選取後按開始，開始的是最後選的分類",
+      "source": "計劃「已定案」開始的方式（2026-12-09）",
+      "input": { "default_length_minutes": 90, "steps": [
+        { "do": "tap_category", "category": "被動娛樂" },
+        { "do": "tap_category", "category": "遊戲" },
+        { "do": "tap_length", "minutes": 30 },
+        { "do": "tap_start" }
+      ] },
+      "expected": {
+        "after_steps": [
+          { "selected": "被動娛樂", "length_minutes": 90, "start_enabled": true, "start_text": "開始 90 分鐘・被動娛樂" },
+          { "selected": "遊戲", "length_minutes": 90, "start_enabled": true, "start_text": "開始 90 分鐘・遊戲" },
+          { "selected": "遊戲", "length_minutes": 30, "start_enabled": true, "start_text": "開始 30 分鐘・遊戲" },
+          null
+        ],
+        "started": { "category": "遊戲", "length_minutes": 30 }
+      }
+    },
+    {
+      "id": "leave_by_tab_clears",
+      "description": "換到別的分頁再回首頁，選取清掉，按鈕回到按不了",
+      "source": "計劃「已定案」開始的方式（2026-12-09）",
+      "input": { "default_length_minutes": 90, "steps": [
+        { "do": "tap_category", "category": "被動娛樂" },
+        { "do": "leave_home_and_return", "via": "switch_tab" }
+      ] },
+      "expected": {
+        "after_steps": [
+          { "selected": "被動娛樂", "length_minutes": 90, "start_enabled": true, "start_text": "開始 90 分鐘・被動娛樂" },
+          { "selected": null, "start_enabled": false, "start_text": "先選一個分類" }
+        ]
+      }
+    },
+    {
+      "id": "leave_by_kill_clears",
+      "description": "app 被關掉再打開，選取清掉，按開始不會開始",
+      "source": "計劃「已定案」開始的方式（2026-12-09）",
+      "input": { "default_length_minutes": 90, "steps": [
+        { "do": "tap_category", "category": "遊戲" },
+        { "do": "tap_length", "minutes": 60 },
+        { "do": "leave_home_and_return", "via": "app_killed" },
+        { "do": "tap_start" }
+      ] },
+      "expected": {
+        "after_steps": [
+          { "selected": "遊戲", "length_minutes": 90, "start_enabled": true, "start_text": "開始 90 分鐘・遊戲" },
+          { "selected": "遊戲", "length_minutes": 60, "start_enabled": true, "start_text": "開始 60 分鐘・遊戲" },
+          { "selected": null, "start_enabled": false, "start_text": "先選一個分類" },
+          { "selected": null, "start_enabled": false, "start_text": "先選一個分類" }
+        ],
+        "started": null
+      }
+    },
+    {
+      "id": "leave_then_reselect",
+      "description": "離開首頁回來後重新點分類，可以照常選取",
+      "source": "計劃「已定案」開始的方式（2026-12-09）",
+      "input": { "default_length_minutes": 90, "steps": [
+        { "do": "tap_category", "category": "興趣創作" },
+        { "do": "leave_home_and_return", "via": "switch_tab" },
+        { "do": "tap_category", "category": "基本生活" }
+      ] },
+      "expected": {
+        "after_steps": [
+          { "selected": "興趣創作", "length_minutes": 90, "start_enabled": true, "start_text": "開始 90 分鐘・興趣創作" },
+          { "selected": null, "start_enabled": false, "start_text": "先選一個分類" },
+          { "selected": "基本生活", "length_minutes": 90, "start_enabled": true, "start_text": "開始 90 分鐘・基本生活" }
+        ]
+      }
+    }
+  ]
+}

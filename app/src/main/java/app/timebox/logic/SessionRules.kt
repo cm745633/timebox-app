@@ -82,6 +82,10 @@ object SessionRules {
         else -> s
     }
 
+    /** The reminder can no longer ring on time: the session waits for answers without it. */
+    fun timeUpWithoutRing(s: Session): Session =
+        if (s.status == SessionStatus.TIMING) s.copy(status = SessionStatus.TIME_UP_UNANSWERED) else s
+
     /** "我停下來了": the reminder is cancelled and the session waits for answers. */
     fun stopPressed(s: Session): Session =
         if (s.status == SessionStatus.TIMING) s.copy(status = SessionStatus.TIME_UP_UNANSWERED) else s
