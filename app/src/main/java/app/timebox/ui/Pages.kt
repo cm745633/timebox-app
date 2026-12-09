@@ -363,7 +363,7 @@ private fun Legend(page: WeekPage, colors: Map<Long, Color>, names: Map<Long, St
 
 @Composable
 private fun Detail(page: WeekPage, colors: Map<Long, Color>, names: Map<Long, String>, onOpen: (LocalDate) -> Unit) {
-    if (page.barsDrawn) Legend(page, colors, names)
+    Legend(page, colors, names)
     page.days.asReversed().forEach { d ->
         val current by rememberUpdatedState(d.date)
         Card(
