@@ -45,7 +45,7 @@ appId: app.timebox
 # 開結束時間的時間選擇器（第 0 個時刻是開始、第 1 個是結束；找元件的方式可改）
 - tapOn:
     text: "[0-9]{1,2}:[0-9]{2}"
-    index: 1
+    below: "開始"
 - waitForAnimationToEnd
 # 把結束時間設成當天 00:00（操作時間選擇器的方式可改，結果必須是結束＝當天 00:00）
 - tapOn:

@@ -68,18 +68,25 @@ private fun Modifier.choice(label: String, selected: Boolean, onClick: () -> Uni
     }
 
 /**
- * One choice out of a few, as Material segmented buttons. Selection is
- * reported as checked to accessibility (radio button role).
+ * One choice out of a few, as Material segmented buttons. Each button reports
+ * its label and its state on one node (radio button role, so checked).
  */
 @Composable
 fun <T> ChoiceRow(options: List<Pair<T, String>>, selected: T?, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
     SingleChoiceSegmentedButtonRow(modifier) {
         options.forEachIndexed { i, (value, label) ->
+            val on = value == selected
             SegmentedButton(
-                selected = value == selected,
+                selected = on,
                 onClick = { onSelect(value) },
                 shape = SegmentedButtonDefaults.itemShape(index = i, count = options.size),
                 icon = {},
+                modifier = Modifier.clearAndSetSemantics {
+                    text = AnnotatedString(label)
+                    this.selected = on
+                    role = Role.RadioButton
+                    onClick { onSelect(value); true }
+                },
             ) {
                 Text(label, maxLines = 1)
             }

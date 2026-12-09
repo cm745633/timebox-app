@@ -62,6 +62,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -177,14 +180,14 @@ fun WeekScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onOlder, enabled = page.prevEnabled) { Text("‹", fontSize = 24.sp) }
+            ArrowButton("‹", page.prevEnabled, onOlder)
             Text(
                 page.title,
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onNewer, enabled = page.nextEnabled) { Text("›", fontSize = 24.sp) }
+            ArrowButton("›", page.nextEnabled, onNewer)
         }
         ChoiceRow(
             listOf(WeekMode.OVERVIEW to "總覽", WeekMode.DETAIL to "詳細"),
@@ -197,6 +200,21 @@ fun WeekScreen(
             WeekMode.DETAIL -> Detail(page, colors, onOpen)
         }
     }
+}
+
+/** A text button whose label and enabled state are on one node. */
+@Composable
+private fun ArrowButton(label: String, enabled: Boolean, onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.clearAndSetSemantics {
+            text = AnnotatedString(label)
+            role = Role.Button
+            if (!enabled) disabled()
+            this.onClick { if (enabled) onClick(); enabled }
+        },
+    ) { Text(label, fontSize = 24.sp) }
 }
 
 /** The pieces of a day's stack in drawing order: per category, recorded time then the rest. */

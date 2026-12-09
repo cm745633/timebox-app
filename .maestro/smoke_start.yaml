@@ -22,7 +22,7 @@ appId: app.timebox
 # 長度預設停在 90
 - assertVisible:
     text: "90"
-    selected: true
+    checked: true
 - assertVisible: "120"
 - assertVisible: "自訂"
 - assertVisible: "被動娛樂"
