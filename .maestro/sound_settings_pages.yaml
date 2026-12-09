@@ -1,0 +1,35 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+- tapOn: "設定"
+- tapOn: "聲音"
+- assertVisible: "現在用的"
+- assertVisible: "手機預設鬧鐘聲"
+- assertVisible: ".*試聽"
+- assertVisible: "手機內建的聲音"
+- assertVisible: "自訂的聲音"
+- takeScreenshot: sound_page
+- tapOn: "手機內建的聲音"
+- assertVisible: "鬧鐘"
+- assertVisible: "通知"
+- assertVisible: "來電"
+- assertVisible: "手機預設鬧鐘聲"
+- takeScreenshot: sound_builtin_alarm_tab
+- tapOn: "通知"
+- takeScreenshot: sound_builtin_notification_tab
+- back
+- tapOn: "自訂的聲音"
+- assertVisible: "＋ 加入音檔"
+- takeScreenshot: sound_custom_page

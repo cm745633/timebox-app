@@ -3,7 +3,14 @@ package app.timebox.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import android.net.Uri
+import android.provider.OpenableColumns
 import app.timebox.alarm.DeviceInfo
+import app.timebox.alarm.SoundPreview
+import app.timebox.alarm.Sounds
+import app.timebox.data.CustomSound
+import app.timebox.logic.SoundChoice
+import app.timebox.logic.SoundRules
 import app.timebox.data.GateStage
 import app.timebox.data.SessionEntity
 import app.timebox.logic.BedtimeAnswers
@@ -70,6 +77,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun selectTab(t: Tab) {
         if (t != nav.value.tab) home.value = home.value.left()
         nav.value = nav.value.select(t)
+        preview.stop()
         app.events.log("tab", "tab" to t.name)
     }
 
@@ -186,11 +194,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun openSettingsPage(page: SettingsPage) {
         nav.value = nav.value.openSettings(page)
+        preview.stop()
         app.events.log("settings_open", "page" to page.name)
     }
 
     fun settingsBack() {
         nav.value = nav.value.settingsBack()
+        preview.stop()
     }
 
     /** A new default length; the home screen switches to it at once. */
@@ -219,6 +229,84 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun editCategory(id: Long, color: Int, noteField: String) =
         act("category_edit") { repo.editCategory(id, color, noteField) }
+
+    // The appearance page: changes show at once.
+
+    fun setAccent(key: String) {
+        act("set_accent") { app.settings.setAccent(key) }
+        app.events.log("setting_changed", "what" to "accent", "value" to key)
+    }
+
+    fun setDarkMode(key: String) {
+        act("set_dark_mode") { app.settings.setDarkMode(key) }
+        app.events.log("setting_changed", "what" to "dark_mode", "value" to key)
+    }
+
+    // The sound pages.
+
+    val customSounds = MutableStateFlow<List<CustomSound>>(emptyList())
+    val previewKey = MutableStateFlow<String?>(null)
+    val soundMessage = MutableStateFlow<String?>(null)
+    private val preview = SoundPreview(app, { previewKey.value = it }, { app.events.error("preview", it) })
+
+    fun refreshCustomSounds() = act("custom_sounds") {
+        customSounds.value = withContext(Dispatchers.IO) { Sounds.files(app).list() }
+    }
+
+    /** A row tapped on the phone or custom sound page: chosen and played. */
+    fun chooseSound(key: String, choice: SoundChoice) {
+        act("choose_sound") { app.settings.setSound(SoundRules.encode(choice)) }
+        app.events.log("setting_changed", "what" to "sound", "kind" to SoundRules.kindOf(choice))
+        preview.play(key, choice)
+    }
+
+    /** "▶ 試聽" and "■ 停止" on the sound page. */
+    fun togglePreview(choice: SoundChoice) {
+        if (previewKey.value != null) preview.stop() else preview.play(PREVIEW_NOW, choice)
+    }
+
+    fun stopPreview() = preview.stop()
+
+    /** "＋ 加入音檔": a copy is kept only if it plays; otherwise a message. */
+    fun addCustomSound(uri: Uri) = act("add_sound") {
+        val added = withContext(Dispatchers.IO) {
+            try {
+                val name = displayName(uri)
+                app.contentResolver.openInputStream(uri)?.let { Sounds.files(app).add(name, it, Sounds::playable) }
+            } catch (e: Exception) {
+                app.events.error("add_sound", e)
+                null
+            }
+        }
+        app.events.log("sound_added", "ok" to (added != null))
+        if (added == null) soundMessage.value = SoundRules.NOT_PLAYABLE
+        customSounds.value = withContext(Dispatchers.IO) { Sounds.files(app).list() }
+    }
+
+    /** Deletes the copy; deleting the sound in use goes back to the phone's default alarm sound. */
+    fun deleteCustomSound(id: String) = act("delete_sound") {
+        preview.stop()
+        withContext(Dispatchers.IO) { Sounds.files(app).delete(id) }
+        val current = SoundRules.decode(app.settings.current().sound)
+        val next = SoundRules.afterDelete(current, id)
+        if (next != current) app.settings.setSound(SoundRules.encode(next))
+        app.events.log("sound_deleted", "wasInUse" to (next != current))
+        customSounds.value = withContext(Dispatchers.IO) { Sounds.files(app).list() }
+    }
+
+    fun soundMessageShown() {
+        soundMessage.value = null
+    }
+
+    /** The original file name; the documentation notes it may be missing. */
+    private fun displayName(uri: Uri): String =
+        app.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        } ?: uri.lastPathSegment ?: "sound"
+
+    override fun onCleared() {
+        preview.stop()
+    }
 
     fun exportToDownloads() = act("export") {
         exportMessage.value = "匯出中…"

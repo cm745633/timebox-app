@@ -218,7 +218,7 @@ fun WeekScreen(
         )
         when (mode) {
             WeekMode.OVERVIEW -> Overview(page, colors, names, onOpen)
-            WeekMode.DETAIL -> Detail(page, colors, onOpen)
+            WeekMode.DETAIL -> Detail(page, colors, names, onOpen)
         }
     }
 }
@@ -344,20 +344,26 @@ private fun Overview(page: WeekPage, colors: Map<Long, Color>, names: Map<Long, 
             }
         }
     }
-    if (page.legend.isNotEmpty()) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            page.legend.forEach { id ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(Modifier.size(10.dp).clip(CircleShape).background(colors[id] ?: Quiet))
-                    Text(names[id].orEmpty(), style = MaterialTheme.typography.bodyMedium)
-                }
+    Legend(page, colors, names)
+}
+
+/** The colour of each category drawn this week, in category order. */
+@Composable
+private fun Legend(page: WeekPage, colors: Map<Long, Color>, names: Map<Long, String>) {
+    if (page.legend.isEmpty()) return
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        page.legend.forEach { id ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(Modifier.size(10.dp).clip(CircleShape).background(colors[id] ?: Quiet))
+                Text(names[id].orEmpty(), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
 }
 
 @Composable
-private fun Detail(page: WeekPage, colors: Map<Long, Color>, onOpen: (LocalDate) -> Unit) {
+private fun Detail(page: WeekPage, colors: Map<Long, Color>, names: Map<Long, String>, onOpen: (LocalDate) -> Unit) {
+    if (page.barsDrawn) Legend(page, colors, names)
     page.days.asReversed().forEach { d ->
         val current by rememberUpdatedState(d.date)
         Card(

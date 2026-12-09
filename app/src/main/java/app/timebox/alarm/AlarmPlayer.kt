@@ -1,7 +1,6 @@
 package app.timebox.alarm
 
 import android.content.Context
-import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
@@ -9,22 +8,19 @@ import android.os.SystemClock
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.VibratorManager
-import android.provider.Settings
-import app.timebox.R
 import app.timebox.log.EventLog
+import app.timebox.logic.SoundChoice
+import app.timebox.logic.SoundRules
 
 /**
  * Plays the reminder on the alarm volume, with transient audio focus (other
- * apps duck) and vibration. Uses the phone's default alarm sound; if it cannot
- * be loaded or started, plays the tone bundled with the app instead.
+ * apps duck) and vibration. Tries the sound chosen in settings, then the
+ * phone's default alarm sound, then the tone bundled with the app.
  */
 class AlarmPlayer(private val context: Context, private val events: EventLog) {
     private val audio = context.getSystemService(AudioManager::class.java)
     private val vibrator = context.getSystemService(VibratorManager::class.java).defaultVibrator
-    private val attributes = AudioAttributes.Builder()
-        .setUsage(AudioAttributes.USAGE_ALARM)
-        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-        .build()
+    private val attributes = Sounds.alarmAttributes
     private val focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
         .setAudioAttributes(attributes)
         .build()
@@ -36,7 +32,7 @@ class AlarmPlayer(private val context: Context, private val events: EventLog) {
     /** When the sound began (epoch ms) or why it did not, which source played, and where it went. */
     data class Start(val at: Long?, val source: String, val failure: String?, val outputDevice: Int?, val focusGranted: Boolean)
 
-    fun start(): Start {
+    fun start(choice: SoundChoice): Start {
         startedAtElapsed = SystemClock.elapsedRealtime()
         val focus = try {
             audio.requestAudioFocus(focusRequest)
@@ -45,15 +41,16 @@ class AlarmPlayer(private val context: Context, private val events: EventLog) {
             -1
         }
 
-        var source = "default_alarm"
-        var at = tryStart("sound_default") { setDataSource(context, Settings.System.DEFAULT_ALARM_ALERT_URI) }
-        if (at == null) {
-            source = "bundled"
-            at = tryStart("sound_bundled") {
-                context.resources.openRawResourceFd(R.raw.fallback_tone).use { setDataSource(it) }
+        // The chosen sound, then the phone's default alarm sound, then the bundled tone.
+        var source = "none"
+        var at: Long? = null
+        for (s in SoundRules.attempts(choice)) {
+            at = tryStart("sound_${s.logName}") { Sounds.setSource(this, context, s, choice) }
+            if (at != null) {
+                source = s.logName
+                break
             }
         }
-        if (at == null) source = "none"
 
         try {
             vibrator.vibrate(
@@ -68,7 +65,7 @@ class AlarmPlayer(private val context: Context, private val events: EventLog) {
         } catch (_: Throwable) {
             null
         }
-        events.log("play_start", "source" to source, "focus" to focus, "soundAt" to at, "device" to device)
+        events.log("play_start", "source" to source, "chosen" to SoundRules.kindOf(choice), "focus" to focus, "soundAt" to at, "device" to device)
         return Start(at, source, if (at == null) "no_sound" else null, device, focus == AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
     }
 

@@ -1,0 +1,165 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+# record one segment first so the week view has a bar
+- tapOn: "興趣創作"
+- tapOn: "開始 90 分鐘・興趣創作"
+- extendedWaitUntil:
+    visible: "我停下來了"
+    timeout: 10000
+- tapOn: "我停下來了"
+- tapOn:
+    text: "✓"
+    index: 0
+- tapOn: "記下來"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- tapOn: "設定"
+- scrollUntilVisible:
+    element:
+      text: "外觀"
+    direction: DOWN
+- tapOn: "外觀"
+- assertVisible: "主色"
+- assertVisible: "青灰"
+- assertVisible: "陶土"
+- assertVisible: "靛藍"
+- assertVisible: "深色模式"
+- assertVisible: "跟著手機.*"
+- assertVisible: "一律淺色"
+- assertVisible: "一律深色"
+# the check mark may be an icon instead of text
+- assertVisible:
+    text: "✓"
+    rightOf: "青灰"
+- assertVisible:
+    text: "✓"
+    rightOf: "跟著手機.*"
+- takeScreenshot: appearance_default
+# dark + terracotta
+- tapOn: "一律深色"
+- waitForAnimationToEnd
+- assertVisible:
+    text: "✓"
+    rightOf: "一律深色"
+- takeScreenshot: appearance_dark_teal
+- tapOn: "陶土"
+- waitForAnimationToEnd
+- assertVisible:
+    text: "✓"
+    rightOf: "陶土"
+- takeScreenshot: appearance_dark_terracotta
+- back
+- tapOn: "計時"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- takeScreenshot: home_dark_terracotta
+- tapOn: "一週"
+- waitForAnimationToEnd
+- takeScreenshot: week_dark_terracotta
+# light + terracotta
+- tapOn: "設定"
+- scrollUntilVisible:
+    element:
+      text: "外觀"
+    direction: DOWN
+- tapOn: "外觀"
+- tapOn: "一律淺色"
+- waitForAnimationToEnd
+- assertVisible:
+    text: "✓"
+    rightOf: "一律淺色"
+- assertVisible:
+    text: "✓"
+    rightOf: "陶土"
+- takeScreenshot: appearance_light_terracotta
+- back
+- tapOn: "計時"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- takeScreenshot: home_light_terracotta
+- tapOn: "一週"
+- waitForAnimationToEnd
+- takeScreenshot: week_light_terracotta
+# light + indigo
+- tapOn: "設定"
+- scrollUntilVisible:
+    element:
+      text: "外觀"
+    direction: DOWN
+- tapOn: "外觀"
+- tapOn: "靛藍"
+- waitForAnimationToEnd
+- assertVisible:
+    text: "✓"
+    rightOf: "靛藍"
+- assertVisible:
+    text: "✓"
+    rightOf: "一律淺色"
+- takeScreenshot: appearance_light_indigo
+- back
+- tapOn: "計時"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- takeScreenshot: home_light_indigo
+- tapOn: "一週"
+- waitForAnimationToEnd
+- takeScreenshot: week_light_indigo
+# dark + indigo
+- tapOn: "設定"
+- scrollUntilVisible:
+    element:
+      text: "外觀"
+    direction: DOWN
+- tapOn: "外觀"
+- tapOn: "一律深色"
+- waitForAnimationToEnd
+- assertVisible:
+    text: "✓"
+    rightOf: "一律深色"
+- assertVisible:
+    text: "✓"
+    rightOf: "靛藍"
+- takeScreenshot: appearance_dark_indigo
+- back
+- tapOn: "計時"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- takeScreenshot: home_dark_indigo
+- tapOn: "一週"
+- waitForAnimationToEnd
+- takeScreenshot: week_dark_indigo
+# back to defaults
+- tapOn: "設定"
+- scrollUntilVisible:
+    element:
+      text: "外觀"
+    direction: DOWN
+- tapOn: "外觀"
+- tapOn: "青灰"
+- tapOn: "跟著手機.*"
+- waitForAnimationToEnd
+- assertVisible:
+    text: "✓"
+    rightOf: "青灰"
+- assertVisible:
+    text: "✓"
+    rightOf: "跟著手機.*"
+- takeScreenshot: appearance_back_to_default

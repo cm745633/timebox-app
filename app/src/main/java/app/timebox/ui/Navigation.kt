@@ -11,6 +11,9 @@ enum class SettingsPage(val parent: SettingsPage?) {
     HOME(null), EXPORT(HOME), CATEGORIES(HOME), SOUND(HOME), SOUND_PHONE(SOUND), SOUND_CUSTOM(SOUND), APPEARANCE(HOME),
 }
 
+/** The preview key of "▶ 試聽" on the sound page. */
+const val PREVIEW_NOW = "now"
+
 /**
  * Where the main screens are. The week tab shows the week view, or the
  * record page of [recordDate]. The editor and the bedtime page cover

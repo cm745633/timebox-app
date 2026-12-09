@@ -22,8 +22,8 @@ import java.io.File
 /**
  * category_management.json and its decisions, run through the repository on
  * an in-memory database: each operation is what the category page does for
- * that tap. Cancelling a dialog stores nothing, so the cancel operations make
- * no call.
+ * that tap. Cancelling the delete, add or edit dialog stores nothing, so
+ * those operations make no call.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
@@ -57,8 +57,10 @@ class CategoryCasesTest {
                             "restoreDefaults" -> repo.restoreDefaultCategories()
                             "editNote" -> repo.editCategory(target!!.id, target.color, op.str("noteText")!!)
                             "editColor" -> repo.editCategory(target!!.id, hex(op.str("color")!!), CategoryRules.editNoteField(target))
-                            "editSaveUnchanged" -> repo.editCategory(target!!.id, target.color, CategoryRules.editNoteField(target))
-                            "deleteCancel", "addCancel", "editColorCancel", "editPaletteCancel" -> null
+                            // The colour dialog was cancelled, then "儲存": saved with the colour it had.
+                            "editSaveUnchanged", "editPaletteCancel" ->
+                                repo.editCategory(target!!.id, target.color, CategoryRules.editNoteField(target))
+                            "deleteCancel", "addCancel", "editColorCancel" -> null
                             else -> error("unknown op ${op.str("op")}")
                         }
                         val step = steps[i]

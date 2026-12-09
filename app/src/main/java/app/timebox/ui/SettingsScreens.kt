@@ -1,12 +1,16 @@
 package app.timebox.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -29,6 +33,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.Role
@@ -45,6 +51,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import app.timebox.logic.Appearance
 import app.timebox.logic.CustomLength
 import app.timebox.logic.DefaultLengthField
 import app.timebox.logic.SettingsAction
@@ -95,15 +102,6 @@ fun SettingsRow(title: String, value: String?, subtitle: String? = null, opensPa
         },
         modifier = Modifier.clickable(onClick = onClick).padding(horizontal = 8.dp),
     )
-}
-
-/** A settings page under the home page: a back bar and its content. */
-@Composable
-fun SettingsSubPage(title: String, onBack: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Column(modifier.fillMaxSize()) {
-        BackTopBar(title, onBack)
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) { content() }
-    }
 }
 
 /** The export page. The two buttons are the ones step 2 put on the settings tab. */
@@ -170,4 +168,38 @@ fun DefaultLengthDialog(current: Int, onConfirm: (Int) -> Unit, onDismiss: () ->
         dismissButton = { DialogButton("取消", onClick = onDismiss) },
     )
     LaunchedEffect(Unit) { focus.requestFocus() }
+}
+
+/** The appearance page: accent and dark mode, the chosen row ticked; a tap applies it at once. */
+@Composable
+fun AppearancePage(accent: String, darkMode: String, onAccent: (String) -> Unit, onDarkMode: (String) -> Unit, onBack: () -> Unit) {
+    val chosenAccent = Appearance.accent(accent).key
+    val chosenMode = Appearance.mode(darkMode).key
+    Column(Modifier.fillMaxSize()) {
+        BackTopBar("外觀", onBack)
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            GroupTitle("主色")
+            Appearance.ACCENTS.forEach { a ->
+                TickRow(a.name, a.key == chosenAccent, swatch = Color(a.light)) { onAccent(a.key) }
+            }
+            HorizontalDivider()
+            GroupTitle("深色模式")
+            Appearance.MODES.forEach { m ->
+                TickRow(m.name, m.key == chosenMode) { onDarkMode(m.key) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TickRow(text: String, ticked: Boolean, swatch: Color? = null, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 24.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        if (swatch != null) Box(Modifier.size(20.dp).clip(CircleShape).background(swatch))
+        Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        if (ticked) Text("✓", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
+    }
 }

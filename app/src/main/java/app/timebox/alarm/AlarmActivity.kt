@@ -11,7 +11,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import app.timebox.MainActivity
-import app.timebox.TimeboxTheme
+import app.timebox.AppTheme
 import app.timebox.timebox
 import app.timebox.ui.TimeUpScreen
 import kotlinx.coroutines.launch
@@ -39,7 +39,7 @@ class AlarmActivity : ComponentActivity() {
             app.scope.launch { AlarmService.fullScreenShown(app, sessionId, shownAt, locked) }
         }
         setContent {
-            TimeboxTheme {
+            AppTheme {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     TimeUpScreen(label, length, System.currentTimeMillis(), onAck = ::acknowledge)
                 }

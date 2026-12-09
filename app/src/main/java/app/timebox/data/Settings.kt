@@ -67,6 +67,13 @@ class Settings(private val store: DataStore<Preferences>) {
 
     suspend fun setBedtimeBarMinute(minute: Int) = store.edit { it[BEDTIME_BAR_MINUTE] = minute }
 
+    suspend fun setAccent(key: String) = store.edit { it[ACCENT] = key }
+
+    suspend fun setDarkMode(key: String) = store.edit { it[DARK_MODE] = key }
+
+    /** Null is the phone's default alarm sound. */
+    suspend fun setSound(stored: String?) = store.edit { if (stored == null) it.remove(SOUND) else it[SOUND] = stored }
+
     private companion object {
         val DEFAULT_LENGTH = intPreferencesKey("default_length_minutes")
         val BEDTIME_BAR_MINUTE = intPreferencesKey("bedtime_bar_minute")

@@ -10,8 +10,13 @@ import android.os.Looper
 import androidx.core.app.ServiceCompat
 import app.timebox.data.AlarmRecordEntity
 import app.timebox.timebox
+import app.timebox.logic.SoundChoice
+import app.timebox.logic.SoundRules
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Foreground service that plays the reminder for [PLAY_MS], then stops.
@@ -66,7 +71,7 @@ class AlarmService : Service() {
         player = newPlayer
         finished = false
         current = this
-        val sound = newPlayer.start()
+        val sound = newPlayer.start(chosenSound())
         handler.removeCallbacks(stopRunnable)
         handler.postDelayed(stopRunnable, PLAY_MS)
 
@@ -123,8 +128,20 @@ class AlarmService : Service() {
         super.onDestroy()
     }
 
+    /**
+     * The sound chosen in settings. A short read; when it takes too long or
+     * fails, the phone's default alarm sound is used so the ringing never waits.
+     */
+    private fun chosenSound(): SoundChoice = try {
+        SoundRules.decode(runBlocking(Dispatchers.IO) { withTimeoutOrNull(SETTINGS_READ_MS) { timebox.settings.current().sound } })
+    } catch (e: Exception) {
+        timebox.events.error("read_sound_setting", e)
+        SoundChoice.PhoneDefault
+    }
+
     companion object {
         const val PLAY_MS = 8_000L
+        private const val SETTINGS_READ_MS = 500L
         const val EXTRA_FIRED_AT = "fired_at"
 
         @Volatile

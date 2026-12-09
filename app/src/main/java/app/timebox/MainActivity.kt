@@ -42,7 +42,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            TimeboxTheme {
+            AppTheme {
                 Box(Modifier.fillMaxSize().safeDrawingPadding()) {
                     AppRoot(vm, waiting)
                 }

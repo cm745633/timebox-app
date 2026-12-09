@@ -12,11 +12,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.graphics.Color
+import app.timebox.alarm.PhoneSound
+import app.timebox.data.CustomSound
 import app.timebox.logic.AddView
+import app.timebox.logic.SoundChoice
+import app.timebox.logic.SoundRules
+import app.timebox.ui.AppearancePage
+import app.timebox.ui.CustomSoundsPage
+import app.timebox.ui.PhoneSoundsPage
+import app.timebox.ui.SoundPage
+import java.io.File
 import app.timebox.logic.SettingsHome
 import app.timebox.ui.AddCategoryDialog
 import app.timebox.ui.CategoriesPage
@@ -177,5 +188,51 @@ class SettingsScreensTest(private val dark: Boolean) {
         compose.mainClock.advanceTimeBy(500)
         compose.onNodeWithText("確定").assertIsNotEnabled()
         compose.onNodeWithText("色碼要像 #F47230").assertExists()
+    }
+
+    @Test
+    fun soundPage() {
+        show("sound_page") { WithNav { SoundPage(SoundRules.now(SoundChoice.PhoneDefault, true), false, {}, {}, {}, {}) } }
+        compose.onNodeWithText("▶ 試聽").assertExists()
+    }
+
+    @Test
+    fun soundPageUnreadable() {
+        val chosen = SoundChoice.Custom("00000001", "Chime.mp3")
+        show("sound_page_unreadable") { WithNav { SoundPage(SoundRules.now(chosen, false), true, {}, {}, {}, {}) } }
+        compose.onNodeWithText("原本選的聲音讀不到").assertExists()
+        compose.onNodeWithText("■ 停止").assertExists()
+    }
+
+    @Test
+    fun phoneSoundsPage() {
+        val sounds = listOf(PhoneSound("Argon", "content://media/1"), PhoneSound("Bright morning", "content://media/2"), PhoneSound("Calm", "content://media/3"))
+        show("sound_phone") {
+            WithNav { PhoneSoundsPage("alarm", {}, sounds, SoundChoice.Phone("alarm", "content://media/2", "Bright morning"), { _, _ -> }, {}) }
+        }
+        compose.onNodeWithText("手機預設鬧鐘聲").assertExists()
+        compose.onNodeWithText("✓").assertExists()
+    }
+
+    @Test
+    fun customSoundsPage() {
+        val sounds = listOf(CustomSound("00000001", "Chime.mp3", File("a")), CustomSound("00000002", "A very long file name for a sound that was added.ogg", File("b")))
+        show("sound_custom") { WithNav { CustomSoundsPage(sounds, SoundChoice.Custom("00000001", "Chime.mp3"), { _, _ -> }, {}, {}, null, {}, {}) } }
+    }
+
+    @Test
+    fun deleteSoundDialog() {
+        val sounds = listOf(CustomSound("00000001", "Chime.mp3", File("a")))
+        showScreen("delete_sound_dialog") {
+            WithNav { CustomSoundsPage(sounds, SoundChoice.PhoneDefault, { _, _ -> }, {}, {}, null, {}, {}, deletingAtStart = "00000001") }
+        }
+        compose.onNodeWithText("刪除這個聲音？").assertExists()
+    }
+
+    @Test
+    fun appearancePage() {
+        show("appearance") { WithNav { AppearancePage("terracotta", "system", {}, {}, {}) } }
+        compose.onNodeWithText("跟著手機（預設）").assertExists()
+        compose.onAllNodesWithText("✓").assertCountEquals(2)
     }
 }

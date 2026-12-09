@@ -250,70 +250,10 @@ class ScreensTest(private val dark: Boolean) {
         compose.onNodeWithText("記下來").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Disabled))
     }
 
-    /** A week of sample records, written to an in-memory database and read back. */
-    private class Sample(val rules: DayRules, val categories: List<CategoryEntity>, val days: List<app.timebox.logic.Day>, val sessions: List<SessionEntity>) {
-        val segments = sessions.map { Segment(it.id, it.toSession(), it.isTest) }
-        fun page(now: Long): WeekPage = WeekSummary.page(
-            rules,
-            days,
-            categories.map { WeekCategory(it.id, it.name, it.color, it.position) },
-            segments,
-            now,
-            0,
-        )
-        val colors = categories.associate { it.id to Color(it.color) }
-        val names = categories.associate { it.id to it.name }
-    }
-
-    private val zone = ZoneId.of("Asia/Taipei")
-    private fun t(day: Int, h: Int, m: Int) = LocalDateTime.of(2026, 12, day, h, m).atZone(zone).toInstant().toEpochMilli()
-    private val sampleNow get() = t(9, 15, 0)
-
-    private fun sample(): Sample = runBlocking {
-        val db = AppDatabase.open(ApplicationProvider.getApplicationContext(), name = null)
-        try {
-            val repo = Repository(db, EventLog(File.createTempFile("log", ".jsonl")), { zone })
-            repo.initialize(t(3, 9, 0))
-            val cats = db.categories().all()
-            suspend fun add(name: String, day: Int, h: Int, m: Int, length: Int, used: Int?, q1: Mark?, q2: Mark?) {
-                val start = t(day, h, m)
-                val scheduled = start + length * 60_000L
-                db.sessions().insert(
-                    SessionEntity(
-                        categoryId = cats.first { it.name == name }.id,
-                        lengthMinutes = length,
-                        startAt = start,
-                        scheduledAt = scheduled,
-                        status = if (used != null) "recorded" else "skipped",
-                        endAt = used?.let { start + it * 60_000L },
-                        endMethod = if (used != null) "answer" else "skip",
-                        q1 = q1?.code,
-                        q2 = q2?.code,
-                        skippedAt = if (used == null) scheduled + 60_000L else null,
-                    ),
-                )
-            }
-            add("基本生活", 3, 9, 30, 30, 30, Mark.YES, Mark.YES)
-            add("被動娛樂", 3, 14, 0, 90, 100, Mark.NO, Mark.YES)
-            add("興趣創作", 3, 20, 0, 60, 55, Mark.YES, null)
-            repo.saveBedtime(LocalDate.of(2026, 12, 3), BedtimeAnswers(Mark.YES, Mark.YES, Mark.YES), t(3, 22, 30))
-            add("遊戲", 4, 10, 0, 120, 120, Mark.YES, Mark.NO)
-            add("被動娛樂", 4, 15, 0, 60, null, null, null)
-            repo.saveBedtime(LocalDate.of(2026, 12, 4), BedtimeAnswers(Mark.NO, Mark.YES, null), t(4, 23, 0))
-            add("基本生活", 6, 11, 0, 30, 40, Mark.YES, Mark.YES)
-            add("興趣創作", 6, 13, 0, 90, 90, Mark.YES, Mark.YES)
-            add("被動娛樂", 7, 21, 0, 60, 75, Mark.NO, Mark.NO)
-            add("遊戲", 8, 19, 0, 90, null, null, null)
-            add("基本生活", 8, 12, 0, 30, 30, Mark.YES, Mark.YES)
-            repo.saveBedtime(LocalDate.of(2026, 12, 8), BedtimeAnswers(Mark.YES, Mark.NO, Mark.YES), t(8, 23, 30))
-            add("基本生活", 9, 9, 30, 30, 35, Mark.YES, Mark.YES)
-            add("被動娛樂", 9, 13, 0, 60, 62, Mark.YES, null)
-            repo.days(sampleNow)
-            Sample(DayRules(zone), cats, db.days().all().map { it.toDay() }, db.sessions().allReal())
-        } finally {
-            db.close()
-        }
-    }
+    private val zone = SAMPLE_ZONE
+    private fun t(day: Int, h: Int, m: Int) = sampleTime(day, h, m)
+    private val sampleNow get() = SAMPLE_NOW
+    private fun sample(): Sample = weekSample()
 
     @Test
     fun weekOverview() {

@@ -24,6 +24,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -54,7 +55,11 @@ import app.timebox.logic.WeekSummary
 import app.timebox.logic.Mark
 import app.timebox.logic.SessionStatus
 import app.timebox.timebox
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import app.timebox.alarm.Sounds
+import app.timebox.logic.SoundRules
 import java.time.LocalDate
 
 /** Which screen a session that is timing or waiting for answers shows. */
@@ -382,6 +387,11 @@ private fun SettingsTab(vm: MainViewModel, page: SettingsPage, categories: List<
     val context = LocalContext.current
     if (page != SettingsPage.HOME) BackHandler { vm.settingsBack() }
     var dialog by rememberSaveable { mutableStateOf<SettingsAction?>(null) }
+    val sound = SoundRules.decode(s.sound)
+    // Checked again each time a page shows it, and after a change.
+    val soundReadable by produceState(true, s.sound, page) {
+        value = withContext(Dispatchers.IO) { Sounds.readable(context, sound) }
+    }
     when (page) {
         SettingsPage.HOME -> {
             val groups = SettingsHome.groups(
@@ -389,8 +399,8 @@ private fun SettingsTab(vm: MainViewModel, page: SettingsPage, categories: List<
                     homeCategoryCount = categories.count { it.onHome },
                     defaultLength = s.defaultLengthMinutes,
                     bedtimeMinute = s.bedtimeBarMinute,
-                    soundName = SOUND_DEFAULT_NAME,
-                    soundReadable = true,
+                    soundName = SoundRules.name(sound),
+                    soundReadable = soundReadable,
                     notificationsEnabled = device.notifications,
                     fullScreenEnabled = device.fullScreen,
                     isXiaomi = DeviceInfo.isXiaomi(),
@@ -412,7 +422,8 @@ private fun SettingsTab(vm: MainViewModel, page: SettingsPage, categories: List<
         }
         SettingsPage.EXPORT -> ExportPage(vm::exportToDownloads, vm::share, exportMessage, vm::settingsBack)
         SettingsPage.CATEGORIES -> CategoriesSettings(vm, categories)
-        else -> SettingsSubPage(page.name, vm::settingsBack) {}
+        SettingsPage.SOUND, SettingsPage.SOUND_PHONE, SettingsPage.SOUND_CUSTOM -> SoundSettings(vm, page, sound, soundReadable)
+        SettingsPage.APPEARANCE -> AppearancePage(s.accent, s.darkMode, vm::setAccent, vm::setDarkMode, vm::settingsBack)
     }
     when (dialog) {
         SettingsAction.DEFAULT_LENGTH -> DefaultLengthDialog(
@@ -437,7 +448,7 @@ private fun SettingsTab(vm: MainViewModel, page: SettingsPage, categories: List<
 }
 
 /** The name shown for the phone's default alarm sound. */
-const val SOUND_DEFAULT_NAME = "手機預設鬧鐘聲"
+const val SOUND_DEFAULT_NAME = SoundRules.PHONE_DEFAULT_NAME
 
 @Composable
 private fun RecordTab(
