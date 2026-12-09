@@ -10,6 +10,7 @@ import app.timebox.data.Repository
 import app.timebox.data.SessionEffects
 import app.timebox.data.SessionEntity
 import app.timebox.log.EventLog
+import app.timebox.logic.ReminderAction
 import app.timebox.logic.ReminderTrigger
 import app.timebox.ui.ReminderTexts
 import app.timebox.ui.SessionView
@@ -163,7 +164,8 @@ class ReminderCasesTest {
                         val key = e.str("id")!!
                         val id = ids.getValue(key)
                         val where = key
-                        eq("$where action", e.str("action"), byId[id]?.action?.code)
+                        // Recorded and skipped sessions are not looked at, which is "none".
+                        eq("$where action", e.str("action"), byId[id]?.action?.code ?: ReminderAction.NONE.code)
                         if (e.containsKey("alarm_at")) eq("$where alarm_at", e.time("alarm_at"), w.effects.alarms[id])
                         e.str("status_after")?.let { eq("$where status_after", it, statusCode(w.db.sessions().get(id)!!.status)) }
                         checkQuiet(where, e, w, id)
