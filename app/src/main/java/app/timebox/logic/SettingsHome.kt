@@ -35,6 +35,13 @@ object SettingsHome {
     data class Group(val title: String, val rows: List<Row>)
 
     const val UNREADABLE = "讀不到"
+
+    /** The value of the 聲音 row: the name, "讀不到", or none while it is being checked. */
+    fun soundValue(name: String, readable: Boolean?): String? = when (readable) {
+        true -> name
+        false -> UNREADABLE
+        null -> null
+    }
     const val ON = "已開"
     const val OFF = "沒開"
 
@@ -48,7 +55,7 @@ object SettingsHome {
         ),
         Group(
             "提醒",
-            listOf(Row("聲音", when (i.soundReadable) { true -> i.soundName; false -> UNREADABLE; null -> null }, SettingsAction.SOUND, opensPage = true)),
+            listOf(Row("聲音", soundValue(i.soundName, i.soundReadable), SettingsAction.SOUND, opensPage = true)),
         ),
         Group("睡前三題", listOf(Row("首頁出現的時間", ClockText.hhmm(i.bedtimeMinute), SettingsAction.BEDTIME_TIME))),
         Group("紀錄", listOf(Row("匯出", null, SettingsAction.EXPORT, opensPage = true))),

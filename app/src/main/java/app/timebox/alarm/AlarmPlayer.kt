@@ -42,15 +42,12 @@ class AlarmPlayer(private val context: Context, private val events: EventLog) {
         }
 
         // The chosen sound, then the phone's default alarm sound, then the bundled tone.
-        var source = "none"
         var at: Long? = null
-        for (s in SoundRules.attempts(choice)) {
+        val started = SoundRules.firstStarted(choice) { s ->
             at = tryStart("sound_${s.logName}") { Sounds.setSource(this, context, s, choice) }
-            if (at != null) {
-                source = s.logName
-                break
-            }
+            at != null
         }
+        val source = SoundRules.logName(started)
 
         try {
             vibrator.vibrate(

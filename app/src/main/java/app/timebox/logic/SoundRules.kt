@@ -34,6 +34,16 @@ object SoundRules {
     fun attempts(choice: SoundChoice): List<Source> =
         if (choice == SoundChoice.PhoneDefault) listOf(Source.PHONE_DEFAULT, Source.BUILT_IN) else Source.entries
 
+    /**
+     * The source the alarm plays: the first in [attempts] order for which
+     * [starts] succeeds (it starts playing), or null when none does.
+     */
+    inline fun firstStarted(choice: SoundChoice, starts: (Source) -> Boolean): Source? =
+        attempts(choice).firstOrNull { starts(it) }
+
+    /** The source as the reminder log writes it. */
+    fun logName(started: Source?): String = started?.logName ?: "none"
+
     /** "現在用的" on the sound page: the name, and a grey line under it or null. */
     data class Now(val name: String, val hint: String?)
 

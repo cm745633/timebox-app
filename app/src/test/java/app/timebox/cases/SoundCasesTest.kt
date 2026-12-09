@@ -70,17 +70,18 @@ class SoundCasesTest {
                 // The settings row: the name, or "讀不到" (SettingsHome, checked by settings_home_rows.json).
                 e.str("settingsValue")?.let {
                     val readable = choice == SoundChoice.PhoneDefault || selectedReadable
-                    eq("settingsValue", it, if (readable) SoundRules.name(choice) else app.timebox.logic.SettingsHome.UNREADABLE)
+                    eq("settingsValue", it, app.timebox.logic.SettingsHome.soundValue(SoundRules.name(choice), readable))
                 }
-                val rang = SoundRules.attempts(choice).first { s ->
+                // The same choice AlarmPlayer makes: a source "starts" when it can be read.
+                val rang = SoundRules.firstStarted(choice) { s ->
                     when (s) {
                         SoundRules.Source.SELECTED -> selectedReadable
                         SoundRules.Source.PHONE_DEFAULT -> phoneDefaultReadable
                         SoundRules.Source.BUILT_IN -> true
                     }
                 }
-                e.str("alarmSource")?.let { eq("alarmSource", it, tableName[rang]) }
-                e.str("loggedSource")?.let { eq("loggedSource", it, loggedName[rang.logName]) }
+                e.str("alarmSource")?.let { eq("alarmSource", it, rang?.let { r -> tableName[r] }) }
+                e.str("loggedSource")?.let { eq("loggedSource", it, loggedName[SoundRules.logName(rang)]) }
                 e.arr("customFilesAfter")?.let { eq("customFilesAfter", it.map { n -> n.asString() }, files.list().map { s -> s.name }) }
             } finally {
                 dir.deleteRecursively()

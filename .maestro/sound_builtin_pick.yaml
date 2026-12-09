@@ -24,7 +24,14 @@ appId: app.timebox
     below: "手機預設鬧鐘聲"
     index: 0
 - waitForAnimationToEnd
-- assertVisible: "✓"
+# the check mark is in the tapped row: the row holding the same text the tap found
+- assertVisible:
+    text: "✓"
+    childOf:
+      containsChild:
+        text: ".+"
+        below: "手機預設鬧鐘聲"
+        index: 0
 - takeScreenshot: sound_builtin_picked
 - back
 - assertNotVisible: "手機預設鬧鐘聲"

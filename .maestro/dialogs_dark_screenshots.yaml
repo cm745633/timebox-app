@@ -25,7 +25,8 @@ appId: app.timebox
 - waitForAnimationToEnd
 - assertVisible:
     text: "✓"
-    rightOf: "一律深色"
+    childOf:
+      containsChild: "一律深色"
 - back
 - scrollUntilVisible:
     element:

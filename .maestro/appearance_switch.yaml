@@ -44,23 +44,27 @@ appId: app.timebox
 # the check mark may be an icon instead of text
 - assertVisible:
     text: "✓"
-    rightOf: "青灰"
+    childOf:
+      containsChild: "青灰"
 - assertVisible:
     text: "✓"
-    rightOf: "跟著手機.*"
+    childOf:
+      containsChild: "跟著手機.*"
 - takeScreenshot: appearance_default
 # dark + terracotta
 - tapOn: "一律深色"
 - waitForAnimationToEnd
 - assertVisible:
     text: "✓"
-    rightOf: "一律深色"
+    childOf:
+      containsChild: "一律深色"
 - takeScreenshot: appearance_dark_teal
 - tapOn: "陶土"
 - waitForAnimationToEnd
 - assertVisible:
     text: "✓"
-    rightOf: "陶土"
+    childOf:
+      containsChild: "陶土"
 - takeScreenshot: appearance_dark_terracotta
 - back
 - tapOn: "計時"
@@ -82,10 +86,12 @@ appId: app.timebox
 - waitForAnimationToEnd
 - assertVisible:
     text: "✓"
-    rightOf: "一律淺色"
+    childOf:
+      containsChild: "一律淺色"
 - assertVisible:
     text: "✓"
-    rightOf: "陶土"
+    childOf:
+      containsChild: "陶土"
 - takeScreenshot: appearance_light_terracotta
 - back
 - tapOn: "計時"
@@ -107,10 +113,12 @@ appId: app.timebox
 - waitForAnimationToEnd
 - assertVisible:
     text: "✓"
-    rightOf: "靛藍"
+    childOf:
+      containsChild: "靛藍"
 - assertVisible:
     text: "✓"
-    rightOf: "一律淺色"
+    childOf:
+      containsChild: "一律淺色"
 - takeScreenshot: appearance_light_indigo
 - back
 - tapOn: "計時"
@@ -132,10 +140,12 @@ appId: app.timebox
 - waitForAnimationToEnd
 - assertVisible:
     text: "✓"
-    rightOf: "一律深色"
+    childOf:
+      containsChild: "一律深色"
 - assertVisible:
     text: "✓"
-    rightOf: "靛藍"
+    childOf:
+      containsChild: "靛藍"
 - takeScreenshot: appearance_dark_indigo
 - back
 - tapOn: "計時"
@@ -158,8 +168,10 @@ appId: app.timebox
 - waitForAnimationToEnd
 - assertVisible:
     text: "✓"
-    rightOf: "青灰"
+    childOf:
+      containsChild: "青灰"
 - assertVisible:
     text: "✓"
-    rightOf: "跟著手機.*"
+    childOf:
+      containsChild: "跟著手機.*"
 - takeScreenshot: appearance_back_to_default

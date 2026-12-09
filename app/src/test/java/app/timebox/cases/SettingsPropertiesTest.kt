@@ -326,7 +326,8 @@ class SettingsPropertiesTest {
         }
     }
 
-    // Through the repository: the stored order and positions 0..N-1.
+    // Through the repository (drag, add, delete, add a deleted name again, restore defaults, edit):
+    // the stored order and positions 0..N-1.
 
     @Test
     fun repositoryRenumbers() = runBlocking<Unit> {
@@ -338,7 +339,7 @@ class SettingsPropertiesTest {
             val sorts = all.indices.map { i -> if (i > 0) value += r.nextInt(1, 5); value }
             Triple(all, sorts, r.nextLong())
         }
-        checkAll(60, gen) { (all, sorts, seed) ->
+        checkAll(120, gen) { (all, sorts, seed) ->
             val r = Random(seed)
             val db = AppDatabase.open(ApplicationProvider.getApplicationContext(), name = null)
             val log = File.createTempFile("log", ".jsonl")
@@ -351,10 +352,17 @@ class SettingsPropertiesTest {
                 val home = CategoryRules.home(before)
                 val target = home.random(r)
                 val to = r.nextInt(home.size)
-                val expected = when (r.nextInt(3)) {
+                // A deleted category's name typed again (padded), or a home one when none is deleted.
+                val again = padded(r, (before.filter { !it.onHome }.randomOrNull(r) ?: target).name)
+                val color = customColor(r)
+                val note = anyNote(r).orEmpty()
+                val expected = when (r.nextInt(6)) {
                     0 -> CategoryRules.drag(before, target.id, to).also { repo.moveCategory(target.id, to) }
                     1 -> CategoryRules.add(before, "new one", null, "").also { repo.addCategory("new one", null, "") }
-                    else -> CategoryRules.delete(before, target.id).also { repo.deleteCategory(target.id) }
+                    2 -> CategoryRules.delete(before, target.id).also { repo.deleteCategory(target.id) }
+                    3 -> CategoryRules.add(before, again, null, note).also { repo.addCategory(again, null, note) }
+                    4 -> CategoryRules.restoreDefaults(before).also { repo.restoreDefaultCategories() }
+                    else -> CategoryRules.edit(before, target.id, color, note).also { repo.editCategory(target.id, color, note) }
                 }
                 val stored = db.categories().all()
                 if (expected == null) {
