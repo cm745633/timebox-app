@@ -1,0 +1,58 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+- tapOn: "設定"
+- tapOn: "分類"
+- tapOn:
+    text: "刪除"
+    rightOf: "被動娛樂"
+- tapOn:
+    text: "刪除"
+    below: "以前的紀錄照樣保留。"
+- assertNotVisible: "被動娛樂"
+- tapOn:
+    text: "刪除"
+    rightOf: "興趣創作"
+- tapOn:
+    text: "刪除"
+    below: "以前的紀錄照樣保留。"
+- assertNotVisible: "興趣創作"
+- tapOn:
+    text: "刪除"
+    rightOf: "基本生活"
+- tapOn:
+    text: "刪除"
+    below: "以前的紀錄照樣保留。"
+- assertNotVisible: "基本生活"
+- tapOn:
+    text: "刪除"
+    rightOf: "遊戲"
+- tapOn:
+    text: "刪除"
+    below: "以前的紀錄照樣保留。"
+- assertNotVisible: "遊戲"
+- assertVisible: "加回預設分類"
+- takeScreenshot: categories_all_deleted
+- back
+- assertVisible: "0 個"
+- tapOn: "計時"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- assertVisible: "先選一個分類"
+- assertVisible:
+    text: "先選一個分類"
+    enabled: false
+- takeScreenshot: home_no_categories

@@ -75,6 +75,7 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -114,6 +115,17 @@ fun NavBar(current: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier)
                 onClick = { onSelect(t) },
                 icon = { Icon(t.icon, contentDescription = null) },
                 label = { Text(t.label) },
+                // One node with the label that is also the one tapped, so a tab is found
+                // before a heading with the same text.
+                modifier = Modifier.clearAndSetSemantics {
+                    text = AnnotatedString(t.label)
+                    role = Role.Tab
+                    selected = t == current
+                    onClick(t.label) {
+                        onSelect(t)
+                        true
+                    }
+                },
             )
         }
     }

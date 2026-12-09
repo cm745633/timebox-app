@@ -29,6 +29,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -168,7 +178,8 @@ fun HintLine(text: String, onClick: () -> Unit) {
 
 /**
  * Note field. The placeholder is its own text, so it can be found and tapped;
- * tapping it focuses the field.
+ * tapping it focuses the field. When the field gets the focus the cursor goes
+ * to the end of the text. [autoFocus] focuses it when it first shows.
  */
 @Composable
 fun NoteField(
@@ -177,10 +188,14 @@ fun NoteField(
     modifier: Modifier = Modifier,
     placeholder: String = "備註（可以不填）",
     singleLine: Boolean = false,
+    autoFocus: Boolean = false,
 ) {
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val colors = MaterialTheme.colorScheme
+    var field by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    if (field.text != value) field = TextFieldValue(value, TextRange(value.length))
+    val scope = rememberCoroutineScope()
     Box(
         modifier
             .fillMaxWidth()
@@ -188,12 +203,19 @@ fun NoteField(
             .padding(horizontal = 12.dp, vertical = 14.dp),
     ) {
         BasicTextField(
-            value = value,
-            onValueChange = { onChange(if (singleLine) it.replace('\n', ' ') else it) },
+            value = field,
+            onValueChange = {
+                val text = if (singleLine) it.text.replace('\n', ' ') else it.text
+                field = it.copy(text = text)
+                if (text != value) onChange(text)
+            },
             singleLine = singleLine,
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
             cursorBrush = SolidColor(colors.primary),
-            modifier = Modifier.fillMaxWidth().focusRequester(focus),
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(focus)
+                .cursorToEndOnFocus(scope) { field = field.copy(selection = TextRange(field.text.length)) },
         )
         if (value.isEmpty()) {
             val currentKeyboard by rememberUpdatedState(keyboard)
@@ -210,7 +232,28 @@ fun NoteField(
             )
         }
     }
+    if (autoFocus) {
+        LaunchedEffect(Unit) {
+            focus.requestFocus()
+            keyboard?.show()
+        }
+    }
 }
+
+/**
+ * Moves the cursor to the end when the field gets the focus. It runs a moment
+ * later, after the tap that gave the focus has placed the cursor.
+ */
+fun Modifier.cursorToEndOnFocus(scope: CoroutineScope, toEnd: () -> Unit): Modifier = onFocusChanged {
+    if (it.isFocused) {
+        scope.launch {
+            delay(CURSOR_DELAY_MS)
+            toEnd()
+        }
+    }
+}
+
+private const val CURSOR_DELAY_MS = 120L
 
 /**
  * Category name and its note as separate texts; tapping the card selects it.

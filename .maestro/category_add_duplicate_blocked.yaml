@@ -1,0 +1,39 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+- tapOn: "設定"
+- tapOn: "分類"
+- tapOn: "＋ 新增分類"
+# 名稱欄假設打開時已取得焦點；找欄位的方式可以改
+- inputText: "Yoga"
+- tapOn: "新增"
+- assertVisible: "Yoga"
+- tapOn: "＋ 新增分類"
+- inputText: "Yoga"
+- assertVisible: "已經有這個分類"
+- assertVisible:
+    text: "新增"
+    enabled: false
+- takeScreenshot: add_category_dialog_duplicate
+- eraseText: 20
+- inputText: "Yoga "
+- assertVisible: "已經有這個分類"
+- assertVisible:
+    text: "新增"
+    enabled: false
+- tapOn: "取消"
+- assertNotVisible: "新增分類"
+- back
+- assertVisible: "5 個"

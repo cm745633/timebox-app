@@ -1,0 +1,45 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+- assertVisible:
+    text: "遊戲"
+    below: "基本生活"
+- tapOn: "設定"
+- tapOn: "分類"
+- takeScreenshot: categories_before_drag
+# 按住「遊戲」那列的 ≡ 往上拖到最前面；拖拉的做法可以改，結果要是「遊戲」排第一
+- swipe:
+    from:
+      text: "≡"
+      rightOf: "遊戲"
+    direction: UP
+    duration: 2000
+- waitForAnimationToEnd
+- assertVisible:
+    text: "遊戲"
+    above: "被動娛樂"
+- takeScreenshot: categories_after_drag
+- back
+- tapOn: "計時"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- assertVisible:
+    text: "遊戲"
+    above: "被動娛樂"
+- assertVisible:
+    text: "基本生活"
+    below: "興趣創作"
+- takeScreenshot: home_after_drag

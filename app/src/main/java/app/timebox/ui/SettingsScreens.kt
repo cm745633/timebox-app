@@ -33,6 +33,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -71,7 +73,7 @@ fun GroupTitle(text: String) {
         text,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 4.dp),
+        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 4.dp).semantics { heading() },
     )
 }
 
@@ -148,7 +150,7 @@ fun DefaultLengthDialog(current: Int, onConfirm: (Int) -> Unit, onDismiss: () ->
                     value = field,
                     onValueChange = {
                         val filtered = CustomLength.filter(it.text)
-                        field = TextFieldValue(filtered, TextRange(filtered.length))
+                        field = if (filtered == it.text) it else TextFieldValue(filtered, TextRange(filtered.length))
                     },
                     singleLine = true,
                     textStyle = MaterialTheme.typography.titleLarge,

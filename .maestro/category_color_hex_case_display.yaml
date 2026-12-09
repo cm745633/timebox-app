@@ -1,0 +1,32 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+- tapOn: "設定"
+- tapOn: "分類"
+- tapOn: "興趣創作"
+- tapOn: "改顏色"
+- tapOn: "#F47230"
+- eraseText: 20
+- inputText: "6a4ce2"
+# (?-i) makes the match case sensitive; Maestro text matching ignores case by default
+- assertVisible: "(?-i)6a4ce2"
+- takeScreenshot: color_hex_typed_lowercase
+- tapOn: "確定"
+- assertVisible: "儲存"
+- tapOn: "儲存"
+- tapOn: "興趣創作"
+- tapOn: "改顏色"
+- assertVisible: "(?-i)#6A4CE2"
+- takeScreenshot: color_hex_reopened_uppercase

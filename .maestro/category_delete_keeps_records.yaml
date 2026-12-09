@@ -1,0 +1,61 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+# record one segment first
+- tapOn: "遊戲"
+- tapOn: "開始 90 分鐘・遊戲"
+- extendedWaitUntil:
+    visible: "我停下來了"
+    timeout: 10000
+- tapOn: "我停下來了"
+- tapOn:
+    text: "✓"
+    index: 0
+- tapOn: "記下來"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+# delete the category in settings
+- tapOn: "設定"
+- tapOn: "分類"
+- tapOn:
+    text: "刪除"
+    rightOf: "遊戲"
+- assertVisible: "刪除「遊戲」？"
+- tapOn:
+    text: "刪除"
+    below: "以前的紀錄照樣保留。"
+- assertNotVisible: ".*遊戲.*"
+- takeScreenshot: categories_after_delete
+- back
+- tapOn: "計時"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- assertNotVisible: ".*遊戲.*"
+- takeScreenshot: home_after_delete
+# old records keep the category name
+- tapOn: "一週"
+- waitForAnimationToEnd
+- assertVisible: ".*遊戲.*"
+- takeScreenshot: week_overview_after_delete
+- tapOn: "詳細"
+- waitForAnimationToEnd
+- assertVisible: ".*遊戲.*"
+- takeScreenshot: week_detail_after_delete
+- tapOn: "總覽"
+- tapOn: "今天"
+- assertVisible: ".*遊戲.*"
+- takeScreenshot: day_record_after_delete

@@ -1,0 +1,48 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+- tapOn: "設定"
+- tapOn: "分類"
+- assertVisible: "被動娛樂"
+- assertVisible: "滑手機、追劇、看影片"
+- assertVisible: "＋ 新增分類"
+- assertNotVisible: "加回預設分類"
+- takeScreenshot: categories_default
+- tapOn: "＋ 新增分類"
+- assertVisible: "新增分類"
+- assertVisible: "改顏色"
+# 名稱欄假設打開時已取得焦點；找欄位的方式可以改
+- inputText: "Yoga"
+- tapOn: "可不填"
+- inputText: "Stretch daily"
+- assertVisible:
+    text: "新增"
+    enabled: true
+- takeScreenshot: add_category_dialog_new_name
+- tapOn: "新增"
+- assertVisible: "Yoga"
+- assertVisible: "Stretch daily"
+- takeScreenshot: categories_after_add
+- back
+- assertVisible: "5 個"
+- tapOn: "計時"
+- scrollUntilVisible:
+    element:
+      text: "Yoga"
+    direction: DOWN
+- assertVisible:
+    text: "Stretch daily"
+    below: "Yoga"
+- takeScreenshot: home_after_add

@@ -1,0 +1,64 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+- tapOn: "設定"
+- tapOn: "分類"
+- tapOn: "興趣創作"
+- tapOn: "改顏色"
+- assertVisible: "「興趣創作」的顏色"
+- assertVisible: "#F47230"
+- takeScreenshot: color_picker_open
+- tapOn: "#F47230"
+- eraseText: 20
+- inputText: "#F4723"
+- assertVisible: "色碼要像 #F47230"
+- assertVisible:
+    text: "確定"
+    enabled: false
+- takeScreenshot: color_picker_invalid_hex
+- eraseText: 20
+- inputText: "6a4ce2"
+- assertNotVisible: "色碼要像 #F47230"
+- assertVisible:
+    text: "確定"
+    enabled: true
+- tapOn: "確定"
+- assertVisible: "儲存"
+- takeScreenshot: edit_dialog_new_color
+- tapOn: "儲存"
+- takeScreenshot: categories_after_color_edit
+- back
+- tapOn: "計時"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- tapOn: "興趣創作"
+- tapOn: "開始 90 分鐘・興趣創作"
+- extendedWaitUntil:
+    visible: "我停下來了"
+    timeout: 10000
+- tapOn: "我停下來了"
+- tapOn:
+    text: "✓"
+    index: 0
+- tapOn: "記下來"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- tapOn: "一週"
+- assertVisible: "興趣創作"
+- takeScreenshot: week_overview_new_color
+- tapOn: "詳細"
+- takeScreenshot: week_detail_new_color

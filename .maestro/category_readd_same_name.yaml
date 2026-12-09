@@ -1,0 +1,53 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+- tapOn: "設定"
+- tapOn: "分類"
+- tapOn: "＋ 新增分類"
+# 名稱欄假設打開時已取得焦點；找欄位的方式可以改
+- inputText: "Yoga"
+- tapOn: "可不填"
+- inputText: "Stretch daily"
+- tapOn: "新增"
+- assertVisible: "Yoga"
+- tapOn:
+    text: "刪除"
+    rightOf: "Yoga"
+- assertVisible: "刪除「Yoga」？"
+- tapOn:
+    text: "刪除"
+    below: "以前的紀錄照樣保留。"
+- assertNotVisible: "Yoga"
+- tapOn: "＋ 新增分類"
+- inputText: "Yoga"
+- assertVisible: "用過這個名稱，顏色照上次的"
+- assertVisible:
+    text: "新增"
+    enabled: true
+- takeScreenshot: add_category_dialog_used_name
+- tapOn: "新增"
+- assertVisible: "Yoga"
+- assertVisible: "Stretch daily"
+- back
+- assertVisible: "5 個"
+- tapOn: "計時"
+- scrollUntilVisible:
+    element:
+      text: "Yoga"
+    direction: DOWN
+- assertVisible:
+    text: "Stretch daily"
+    below: "Yoga"
+- takeScreenshot: home_after_readd

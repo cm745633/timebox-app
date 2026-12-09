@@ -1,0 +1,44 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+- tapOn: "設定"
+- tapOn: "分類"
+- tapOn: "興趣創作"
+- assertVisible: "改顏色"
+- assertVisible: "備註"
+- assertVisible:
+    text: "畫畫、寫東西、做模型"
+    below: "備註"
+- assertVisible: "儲存"
+- takeScreenshot: edit_category_dialog
+- tapOn:
+    text: "畫畫、寫東西、做模型"
+    below: "備註"
+- eraseText: 30
+- inputText: "Sketch, paint"
+- tapOn: "儲存"
+- assertVisible: "Sketch, paint"
+- assertNotVisible: "畫畫、寫東西、做模型"
+- takeScreenshot: categories_after_note_edit
+- back
+- tapOn: "計時"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- assertVisible:
+    text: "Sketch, paint"
+    below: "興趣創作"
+- assertNotVisible: "畫畫、寫東西、做模型"
+- takeScreenshot: home_after_note_edit

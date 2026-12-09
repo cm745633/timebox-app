@@ -1,0 +1,62 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+- tapOn: "設定"
+- tapOn: "分類"
+- tapOn:
+    text: "刪除"
+    rightOf: "被動娛樂"
+- assertVisible: "刪除「被動娛樂」？"
+- assertVisible: "以前的紀錄照樣保留。"
+- takeScreenshot: delete_category_confirm
+- tapOn: "取消"
+- assertNotVisible: "刪除「被動娛樂」？"
+- assertVisible: "被動娛樂"
+- assertNotVisible: "加回預設分類"
+- tapOn:
+    text: "刪除"
+    rightOf: "被動娛樂"
+- tapOn:
+    text: "刪除"
+    below: "以前的紀錄照樣保留。"
+- assertNotVisible: "被動娛樂"
+- assertVisible: "加回預設分類"
+- takeScreenshot: categories_after_delete
+- back
+- assertVisible: "3 個"
+- tapOn: "計時"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- assertNotVisible: "被動娛樂"
+- assertVisible: "遊戲"
+- takeScreenshot: home_after_delete
+- tapOn: "設定"
+- tapOn: "分類"
+- tapOn: "加回預設分類"
+- assertVisible: "被動娛樂"
+- assertNotVisible: "加回預設分類"
+- takeScreenshot: categories_after_restore
+- back
+- assertVisible: "4 個"
+- tapOn: "計時"
+- scrollUntilVisible:
+    element:
+      text: "被動娛樂"
+    direction: DOWN
+- assertVisible:
+    text: "被動娛樂"
+    below: "遊戲"
+- takeScreenshot: home_after_restore

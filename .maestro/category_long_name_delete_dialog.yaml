@@ -1,0 +1,28 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+- tapOn: "設定"
+- tapOn: "分類"
+- tapOn: "＋ 新增分類"
+# 名稱欄假設打開時已取得焦點；找欄位的方式可以改
+- inputText: "Weekly review of personal reading goals"
+- tapOn: "新增"
+- assertVisible: "Weekly review.*"
+- tapOn:
+    text: "刪除"
+    rightOf: "Weekly review.*"
+- assertVisible: "刪除「Weekly review.*"
+- takeScreenshot: long_name_delete_dialog
+- tapOn: "取消"

@@ -206,6 +206,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         app.events.log("setting_changed", "what" to "bedtime_time", "value" to minute)
     }
 
+    // The category page.
+
+    fun addCategory(typedName: String, pickedColor: Int?, noteText: String) =
+        act("category_add") { repo.addCategory(typedName, pickedColor, noteText) }
+
+    fun deleteCategory(id: Long) = act("category_delete") { repo.deleteCategory(id) }
+
+    fun moveCategory(id: Long, toHomeIndex: Int) = act("category_move") { repo.moveCategory(id, toHomeIndex) }
+
+    fun restoreDefaultCategories() = act("category_restore") { repo.restoreDefaultCategories() }
+
+    fun editCategory(id: Long, color: Int, noteField: String) =
+        act("category_edit") { repo.editCategory(id, color, noteField) }
+
     fun exportToDownloads() = act("export") {
         exportMessage.value = "匯出中…"
         exportMessage.value = try {

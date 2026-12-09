@@ -24,6 +24,12 @@ interface CategoryDao {
 
     @Insert
     suspend fun insertAll(items: List<CategoryEntity>)
+
+    @Insert
+    suspend fun insert(item: CategoryEntity): Long
+
+    @Update
+    suspend fun updateAll(items: List<CategoryEntity>)
 }
 
 @Dao

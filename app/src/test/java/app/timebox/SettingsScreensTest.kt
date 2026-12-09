@@ -15,7 +15,14 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.graphics.Color
+import app.timebox.logic.AddView
 import app.timebox.logic.SettingsHome
+import app.timebox.ui.AddCategoryDialog
+import app.timebox.ui.CategoriesPage
+import app.timebox.ui.CategoryRow
+import app.timebox.ui.ColorPickerDialog
+import app.timebox.ui.EditCategoryDialog
 import app.timebox.ui.DefaultLengthDialog
 import app.timebox.ui.ExportPage
 import app.timebox.ui.NavBar
@@ -49,12 +56,18 @@ class SettingsScreensTest(private val dark: Boolean) {
 
     private val mode get() = if (dark) "dark" else "light"
 
+    /**
+     * The clock is advanced by hand: a focused text field keeps scheduling its
+     * cursor blink, so waiting for an idle clock would never end.
+     */
     private fun set(content: @Composable () -> Unit) {
+        compose.mainClock.autoAdvance = false
         compose.setContent {
             TimeboxTheme(darkTheme = dark) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { content() }
             }
         }
+        compose.mainClock.advanceTimeBy(1_000)
     }
 
     private fun show(name: String, content: @Composable () -> Unit) {
@@ -108,6 +121,61 @@ class SettingsScreensTest(private val dark: Boolean) {
     fun defaultLengthDialogOutOfRange() {
         set { DefaultLengthDialog(90, {}, {}) }
         compose.onNodeWithText("90").performTextReplacement("301")
+        compose.mainClock.advanceTimeBy(500)
         compose.onNodeWithText("確定").assertIsNotEnabled()
+    }
+
+    private val categoryRows = listOf(
+        CategoryRow(1, "被動娛樂", "滑手機、追劇、看影片", Color(0xFF257DE0)),
+        CategoryRow(2, "興趣創作", "畫畫、寫東西、做模型", Color(0xFFF47230)),
+        CategoryRow(3, "基本生活", "", Color(0xFF00B894)),
+        CategoryRow(4, "Weekly review of personal reading goals", "A note long enough to be cut at the end of the line", Color(0xFF6A4CE2)),
+    )
+
+    @Test
+    fun categoriesPage() {
+        show("categories") { WithNav { CategoriesPage(categoryRows, true, {}, {}, {}, { _, _ -> }, {}, {}) } }
+        compose.onNodeWithText("加回預設分類").assertExists()
+        compose.onNodeWithText("＋ 新增分類").assertExists()
+    }
+
+    @Test
+    fun deleteCategoryDialog() {
+        showScreen("delete_category_dialog") {
+            WithNav { CategoriesPage(categoryRows, false, {}, {}, {}, { _, _ -> }, {}, {}, deletingAtStart = 4) }
+        }
+        compose.onNodeWithText("刪除「Weekly review of personal reading goals」？").assertExists()
+    }
+
+    @Test
+    fun addCategoryDialog() {
+        val view = AddView(canAdd = false, hint = "已經有這個分類", swatch = 0xFFEE7FAC.toInt(), paletteTitle = "「遊戲」的顏色")
+        showScreen("add_category_dialog") {
+            WithNav { CategoriesPage(categoryRows, false, {}, {}, {}, { _, _ -> }, {}, {}) }
+            AddCategoryDialog("遊戲", "", view, {}, {}, {}, {}, {})
+        }
+        compose.onNodeWithText("新增").assertIsNotEnabled()
+    }
+
+    @Test
+    fun editCategoryDialog() {
+        showScreen("edit_category_dialog") {
+            WithNav { CategoriesPage(categoryRows, false, {}, {}, {}, { _, _ -> }, {}, {}) }
+            EditCategoryDialog("興趣創作", 0xFFF47230.toInt(), "畫畫、寫東西、做模型", {}, {}, {}, {})
+        }
+        compose.onNodeWithText("儲存").assertIsEnabled()
+    }
+
+    @Test
+    fun colorPickerDialog() {
+        showScreen("color_picker_dialog") {
+            WithNav { CategoriesPage(categoryRows, false, {}, {}, {}, { _, _ -> }, {}, {}) }
+            ColorPickerDialog("「興趣創作」的顏色", 0xFFF47230.toInt(), {}, {})
+        }
+        compose.onNodeWithText("#F47230").assertExists()
+        compose.onNodeWithText("#F47230").performTextReplacement("#F4723")
+        compose.mainClock.advanceTimeBy(500)
+        compose.onNodeWithText("確定").assertIsNotEnabled()
+        compose.onNodeWithText("色碼要像 #F47230").assertExists()
     }
 }

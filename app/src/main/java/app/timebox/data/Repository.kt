@@ -5,6 +5,7 @@ import app.timebox.log.EventLog
 import app.timebox.logic.BedtimeAnswers
 import app.timebox.logic.CategoryDefaults
 import app.timebox.logic.CategoryName
+import app.timebox.logic.CategoryRules
 import app.timebox.logic.Day
 import app.timebox.logic.DayRules
 import app.timebox.logic.Mark
@@ -100,6 +101,68 @@ class Repository(
         dao.insertAll(items)
         log.log("categories_seeded", "count" to items.size)
     }
+
+    // Categories.
+
+    private fun CategoryEntity.toCategory() = app.timebox.logic.Category(id, name, color, note, onHome, isDefault)
+
+    /** All categories in their order, as the category page sees them. */
+    suspend fun categoryOrder(): List<app.timebox.logic.Category> = db.categories().all().map { it.toCategory() }
+
+    /**
+     * Applies one change of the category page: [change] gets the whole order
+     * and returns the new one (or null for no change). Stored categories get
+     * their new position (0, 1, 2, ...) and values; a new one is inserted.
+     * Returns the new order, or null when nothing changed.
+     */
+    private suspend fun changeCategories(
+        what: String,
+        change: (List<app.timebox.logic.Category>) -> List<app.timebox.logic.Category>?,
+    ): List<app.timebox.logic.Category>? = mutex.withLock {
+        db.withTransaction {
+            val dao = db.categories()
+            val stored = dao.all()
+            val next = change(stored.map { it.toCategory() }) ?: return@withTransaction null
+            val byId = stored.associateBy { it.id }
+            val updates = mutableListOf<CategoryEntity>()
+            next.forEachIndexed { i, c ->
+                val old = byId[c.id]
+                if (old == null) {
+                    dao.insert(
+                        CategoryEntity(
+                            name = c.name,
+                            nameKey = CategoryName.key(c.name),
+                            color = c.color,
+                            note = c.note,
+                            position = i,
+                            onHome = c.onHome,
+                            isDefault = c.isDefault,
+                        ),
+                    )
+                } else {
+                    val updated = old.copy(color = c.color, note = c.note, position = i, onHome = c.onHome)
+                    if (updated != old) updates += updated
+                }
+            }
+            if (updates.isNotEmpty()) dao.updateAll(updates)
+            next
+        }
+    }.also { log.log("category_$what", "changed" to (it != null)) }
+
+    /** "新增" in the add dialog; null when it cannot be added. */
+    suspend fun addCategory(typedName: String, pickedColor: Int?, noteText: String) =
+        changeCategories("add") { CategoryRules.add(it, typedName, pickedColor, noteText) }
+
+    suspend fun deleteCategory(id: Long) = changeCategories("delete") { CategoryRules.delete(it, id) }
+
+    /** Dragged to [toHomeIndex] among the home categories. */
+    suspend fun moveCategory(id: Long, toHomeIndex: Int) = changeCategories("move") { CategoryRules.drag(it, id, toHomeIndex) }
+
+    suspend fun restoreDefaultCategories() = changeCategories("restore_defaults") { CategoryRules.restoreDefaults(it) }
+
+    /** "儲存" in the edit dialog: the colour, and the note field as it is now. */
+    suspend fun editCategory(id: Long, color: Int, noteField: String) =
+        changeCategories("edit") { CategoryRules.edit(it, id, color, noteField) }
 
     /** Creates the first day, or ends days up to [now]; returns all days. */
     private suspend fun updateDays(now: Long): List<Day> {

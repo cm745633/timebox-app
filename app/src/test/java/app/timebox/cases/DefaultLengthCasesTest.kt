@@ -43,7 +43,7 @@ class DefaultLengthCasesTest {
     private fun storedDefault(): Int = runBlocking { app.settings.current().defaultLengthMinutes }
 
     @After
-    fun resetDefault() = runBlocking { app.settings.setDefaultLength(90) }
+    fun resetDefault() = runBlocking<Unit> { app.settings.setDefaultLength(90) }
 
     @Test
     fun defaultLength() = run("default_length_setting.json")

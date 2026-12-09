@@ -64,9 +64,8 @@ object CategoryDefaults {
         0xFF6A4CE2, // purple
     ).map { it.toInt() }
 
-    /** The first palette colour no category on the home screen uses; when all are used, start over. */
-    fun nextColor(usedOnHome: List<Int>): Int =
-        PALETTE.firstOrNull { it !in usedOnHome } ?: PALETTE[usedOnHome.size % PALETTE.size]
+    /** The palette colour used least on the home screen; the earliest one on a tie. */
+    fun nextColor(usedOnHome: List<Int>): Int = PALETTE.minBy { c -> usedOnHome.count { it == c } }
 
     fun defaultNote(name: String): String? = DEFAULTS.firstOrNull { CategoryName.same(it.name, name) }?.note
 

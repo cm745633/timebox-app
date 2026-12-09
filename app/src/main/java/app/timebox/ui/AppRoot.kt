@@ -411,6 +411,7 @@ private fun SettingsTab(vm: MainViewModel, page: SettingsPage, categories: List<
             })
         }
         SettingsPage.EXPORT -> ExportPage(vm::exportToDownloads, vm::share, exportMessage, vm::settingsBack)
+        SettingsPage.CATEGORIES -> CategoriesSettings(vm, categories)
         else -> SettingsSubPage(page.name, vm::settingsBack) {}
     }
     when (dialog) {

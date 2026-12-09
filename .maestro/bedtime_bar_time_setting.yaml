@@ -18,7 +18,7 @@ appId: app.timebox
 - tapOn: "設定"
 - tapOn: "首頁出現的時間"
 # 在時間選擇器的錶盤點 9 點（分鐘維持 00），設成 09:00；點錶盤的做法可以改
-- tapOn: "0?9"
+- tapOn: "0?9( hours)?"
 - takeScreenshot: bedtime_time_picker
 - tapOn: "確定"
 - assertVisible: "09:00"
@@ -31,7 +31,7 @@ appId: app.timebox
 - tapOn: "設定"
 - tapOn: "首頁出現的時間"
 # 設成 22:00
-- tapOn: "22"
+- tapOn: "22( hours)?"
 - tapOn: "確定"
 - tapOn: "計時"
 - extendedWaitUntil:
