@@ -47,6 +47,10 @@ appId: app.timebox
     text: "[0-9]{1,2}:[0-9]{2}"
     below: "開始"
 - waitForAnimationToEnd
+# 時間選擇器先顯示錶盤，換成鍵盤輸入再打字
+- tapOn:
+    id: "time_mode"
+- waitForAnimationToEnd
 # 把結束時間設成當天 00:00（操作時間選擇器的方式可改，結果必須是結束＝當天 00:00）
 - tapOn:
     text: "[0-9]{1,2}"

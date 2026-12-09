@@ -47,6 +47,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.material3.TimePickerDisplayMode
+import androidx.compose.material3.TimePickerDialogDefaults
+import androidx.compose.material3.TimePickerDialog
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
@@ -560,25 +567,34 @@ fun SegmentEditor(
     }
 }
 
-/** Keyboard entry first; the dial is one tap away. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** The dial first; the keyboard icon switches to typing. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
-private fun TimeDialog(initial: Long, zone: ZoneId, onPick: (Int, Int) -> Unit, onDismiss: () -> Unit) {
+internal fun TimeDialog(initial: Long, zone: ZoneId, onPick: (Int, Int) -> Unit, onDismiss: () -> Unit, startTyping: Boolean = false) {
     val t = Instant.ofEpochMilli(initial).atZone(zone)
     val state = rememberTimePickerState(initialHour = t.hour, initialMinute = t.minute, is24Hour = true)
-    var dial by remember { mutableStateOf(false) }
-    AlertDialog(
+    var typing by rememberSaveable { mutableStateOf(startTyping) }
+    val mode = if (typing) TimePickerDisplayMode.Input else TimePickerDisplayMode.Picker
+    TimePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = { TextButton(onClick = { onPick(state.hour, state.minute) }) { Text("確定") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
-        text = {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                if (dial) TimePicker(state) else TimeInput(state)
-                TextButton(onClick = { dial = !dial }) { Text(if (dial) "改用鍵盤輸入" else "改用時鐘") }
-            }
+        title = { TimePickerDialogDefaults.Title(displayMode = mode) },
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
+        modeToggleButton = {
+            TimePickerDialogDefaults.DisplayModeToggle(
+                onDisplayModeChange = { typing = !typing },
+                displayMode = mode,
+                modifier = Modifier.testTag(TIME_MODE_TAG),
+            )
         },
-    )
+        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+    ) {
+        if (typing) TimeInput(state) else TimePicker(state)
+    }
 }
+
+/** The id of the dial/keyboard switch in the time dialog. */
+const val TIME_MODE_TAG = "time_mode"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

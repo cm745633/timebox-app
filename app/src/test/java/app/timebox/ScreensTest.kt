@@ -11,6 +11,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import app.timebox.ui.TIME_MODE_TAG
+import app.timebox.ui.TimeDialog
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -323,9 +328,9 @@ class ScreensTest(private val dark: Boolean) {
         compose.onNodeWithText("›").assertIsNotEnabled()
         compose.onNodeWithText("總覽").assertIsSelected()
         listOf("睡眠", "三餐", "該做的事", "輕鬆", "小事", "多用分鐘").forEach { compose.onNodeWithText(it).assertIsDisplayed() }
-        // 12/3: three answers to the first question in start order, and 10 minutes over.
+        // 12/3: three answers to the first question in start order; 12/3 and 12/6: 10 minutes over.
         compose.onNodeWithText("✓×✓").assertIsDisplayed()
-        compose.onNodeWithText("10").assertIsDisplayed()
+        compose.onAllNodesWithText("10").assertCountEquals(2)
         // 12/7: 15 minutes over.
         compose.onNodeWithText("15").assertIsDisplayed()
     }
@@ -449,6 +454,25 @@ class ScreensTest(private val dark: Boolean) {
         compose.onNodeWithText("取消").assertIsDisplayed()
         compose.waitForIdle()
         captureScreenRoboImage("$SHOTS/delete_dialog_$mode.png")
+    }
+
+    @OptIn(ExperimentalRoborazziApi::class)
+    @Test
+    fun timeDialogStartsOnTheDial() {
+        compose.setContent {
+            TimeboxTheme(darkTheme = dark) {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    TimeDialog(t(9, 14, 2), zone, { _, _ -> }, {})
+                }
+            }
+        }
+        compose.onNodeWithText("確定").assertIsDisplayed()
+        compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+        compose.waitForIdle()
+        captureScreenRoboImage("$SHOTS/time_dialog_dial_$mode.png")
+        compose.onNodeWithTag(TIME_MODE_TAG).performClick()
+        compose.waitForIdle()
+        compose.onAllNodes(hasSetTextAction()).assertCountEquals(2)
     }
 
     @Test
