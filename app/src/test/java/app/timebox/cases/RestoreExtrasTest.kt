@@ -45,7 +45,7 @@ class RestoreExtrasTest {
      * way once and is not made again: it is the backup of database version 1.
      */
     @Test
-    fun writeVersionOneFixture() = world { w ->
+    fun writeVersionOneFixture(): Unit = world { w ->
         w.seed()
         val out = File("build/fixtures/timebox-v1.db")
         out.parentFile!!.mkdirs()
@@ -54,7 +54,7 @@ class RestoreExtrasTest {
 
     /** The committed version 1 database restores to exactly its rows. */
     @Test
-    fun versionOneBackupRestoresEveryRow() = world { w ->
+    fun versionOneBackupRestoresEveryRow(): Unit = world { w ->
         val stream = javaClass.classLoader!!.getResourceAsStream("backup/timebox-v1.db")
         assertNotNull("src/test/resources/backup/timebox-v1.db is missing: commit build/fixtures/timebox-v1.db from writeVersionOneFixture", stream)
         val bytes = stream!!.use { it.readBytes() }
@@ -113,7 +113,7 @@ class RestoreExtrasTest {
 
     /** Checking a file and then cancelling saves nothing and changes nothing. */
     @Test
-    fun cancelLeavesNoFileAndNoChange() = world { w ->
+    fun cancelLeavesNoFileAndNoChange(): Unit = world { w ->
         val zip = world { source ->
             source.seed()
             source.fullBackup(now)
@@ -130,7 +130,7 @@ class RestoreExtrasTest {
 
     /** The custom sound copies on this phone stay after a restore, whatever sound the backup chose. */
     @Test
-    fun restoreKeepsCustomSounds() = world { w ->
+    fun restoreKeepsCustomSounds(): Unit = world { w ->
         val files = Sounds.files(w.context)
         val added = files.add("木魚.ogg", ByteArrayInputStream(ByteArray(128) { 1 })) { true }!!
         w.settings.setSound(SoundRules.encode(SoundChoice.Custom(added.id, added.name)))
