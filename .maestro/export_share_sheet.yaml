@@ -25,6 +25,9 @@ appId: app.timebox
     notVisible: "文字一份、表格（CSV）一份"
     timeout: 15000
 - waitForAnimationToEnd
+# 分享畫面自己的元件（系統的 IntentResolver）
+- assertVisible:
+    id: 'com\.android\.intentresolver:id/.*'
 - takeScreenshot: export_share_sheet
 - back
 - extendedWaitUntil:

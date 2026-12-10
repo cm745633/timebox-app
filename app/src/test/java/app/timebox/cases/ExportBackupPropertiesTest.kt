@@ -1,8 +1,6 @@
 package app.timebox.cases
 
-import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import app.timebox.TimeboxApp
 import app.timebox.alarm.Sounds
 import app.timebox.data.AlarmRecordEntity
 import app.timebox.data.AppDatabase
@@ -512,29 +510,28 @@ class ExportBackupPropertiesTest {
     // daily_cleanup_keeps_full_backups
 
     @Test
-    fun dailyCleanupKeepsFullBackups() {
-        val app = ApplicationProvider.getApplicationContext<TimeboxApp>()
+    fun dailyCleanupKeepsFullBackups() = runBlocking<Unit> {
         val stampFormat = java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
-        runBlocking<Unit> {
-            checkAll(30, arbitrary { rs ->
-                val r = rs.random
-                Triple(r.nextInt(0, 13), r.nextInt(0, 5), r.nextInt(0, 5)) to r.nextLong()
-            }) { (counts, seed) ->
-                val r = Random(seed)
-                val downloads = FolderDownloads(File(app.cacheDir, "downloads-${System.nanoTime()}"))
-                app.downloads = downloads
+        checkAll(30, arbitrary { rs ->
+            val r = rs.random
+            Triple(r.nextInt(0, 13), r.nextInt(0, 5), r.nextInt(0, 5)) to r.nextLong()
+        }) { (counts, seed) ->
+            val r = Random(seed)
+            world { w ->
+                w.seed()
+                val downloads = w.downloads
                 fun stamp() = stampFormat.format(Instant.ofEpochMilli(r.nextLong(1_700_000_000_000, 1_800_000_000_000)).atZone(zone))
                 repeat(counts.first) { downloads.put(BackupRules.FOLDER, "timebox-${stamp()}.db", r.nextBytes(32)) }
                 repeat(counts.second) { downloads.put(BackupRules.FOLDER, "時間盒備份-${stamp()}.zip", r.nextBytes(32)) }
                 repeat(counts.third) { downloads.put(BackupRules.FOLDER, "時間盒還原前-${stamp()}.zip", r.nextBytes(32)) }
                 val zips = downloads.contents(BackupRules.FOLDER).filterKeys { it.endsWith(".zip") }
-                val now = (app.settings.current().lastBackupAt ?: 1_700_000_000_000L) + 21 * 60 * minute
-                Backup.runIfDue(app) { now }
+                val now = 1_800_000_000_000L + r.nextLong(0, 100L * day)
+                Backup.runIfDue(w.db, w.settings, downloads, w.events, File(w.dir, "backup")) { now }
                 val after = downloads.contents(BackupRules.FOLDER)
                 for ((name, bytes) in zips) assertTrue(name, after[name]?.contentEquals(bytes) == true)
                 assertTrue(after.keys.count { BackupRules.isDailyBackup(it) } <= Backup.KEEP)
-                assertEquals(now, app.settings.current().lastBackupAt)
-                downloads.root.deleteRecursively()
+                assertTrue(after.keys.any { it.startsWith("timebox-") })
+                assertEquals(now, w.settings.current().lastBackupAt)
             }
         }
     }

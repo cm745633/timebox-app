@@ -1,6 +1,9 @@
 package app.timebox.export
 
 import app.timebox.TimeboxApp
+import app.timebox.data.AppDatabase
+import app.timebox.data.Settings
+import app.timebox.log.EventLog
 import app.timebox.logic.BackupPolicy
 import app.timebox.logic.BackupRules
 import kotlinx.coroutines.sync.Mutex
@@ -22,19 +25,29 @@ object Backup {
      * One at a time. The time and the last backup time are both read inside,
      * so two calls close together make at most one copy.
      */
-    suspend fun runIfDue(app: TimeboxApp, clock: () -> Long = System::currentTimeMillis) = running.withLock {
+    suspend fun runIfDue(app: TimeboxApp, clock: () -> Long = System::currentTimeMillis) =
+        runIfDue(app.db, app.settings, app.downloads, app.events, File(app.cacheDir, "backup"), clock)
+
+    suspend fun runIfDue(
+        db: AppDatabase,
+        settings: Settings,
+        downloads: DownloadStore,
+        events: EventLog,
+        workDir: File,
+        clock: () -> Long,
+    ) = running.withLock {
         val now = clock()
-        val last = app.settings.current().lastBackupAt
+        val last = settings.current().lastBackupAt
         if (!BackupPolicy.shouldBackup(last, now)) return@withLock
-        val file = File(File(app.cacheDir, "backup").apply { mkdirs() }, "timebox-${Export.stamp(now)}.db")
+        val file = File(workDir.apply { mkdirs() }, "timebox-${Export.stamp(now)}.db")
         try {
-            val counts = Export.copyDatabase(app.db, file)
-            app.downloads.write(BackupRules.FOLDER, file.name, "application/octet-stream", file)
-            app.settings.setLastBackupAt(now)
-            val removed = prune(app.downloads)
-            app.events.log("backup", "counts" to counts.toString(), "removed" to removed, "previous" to last)
+            val counts = Export.copyDatabase(db, file)
+            downloads.write(BackupRules.FOLDER, file.name, "application/octet-stream", file)
+            settings.setLastBackupAt(now)
+            val removed = prune(downloads)
+            events.log("backup", "counts" to counts.toString(), "removed" to removed, "previous" to last)
         } catch (e: Exception) {
-            app.events.error("backup", e, "previous" to last)
+            events.error("backup", e, "previous" to last)
         } finally {
             file.delete()
         }
