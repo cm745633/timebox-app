@@ -57,6 +57,14 @@ jobs:
           path: app/schemas/
           if-no-files-found: warn
 
+      - name: Upload test fixtures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-fixtures
+          path: app/build/fixtures/
+          if-no-files-found: ignore
+
       - name: Exported database schemas are committed
         run: |
           changes=$(git status --porcelain -- app/schemas)

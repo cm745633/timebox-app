@@ -90,7 +90,9 @@ object ReminderCheck {
                 else -> none(s, quietTimeUp = false)
             }
         }
-        return ReminderCheckResult(trigger, decisions, recorded = trigger != ReminderTrigger.APP_OPENED)
+        val result = ReminderCheckResult(trigger, decisions, recorded = trigger != ReminderTrigger.APP_OPENED)
+        // A restore with no timing session leaves the restored records as they are.
+        return if (trigger == ReminderTrigger.RESTORE && result.results.isEmpty()) result.copy(recorded = false) else result
     }
 
     private fun timing(trigger: ReminderTrigger, now: Long, s: ReminderInput): ReminderDecision {
