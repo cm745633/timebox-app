@@ -62,32 +62,40 @@ object ExportCaseData {
         return ids to list
     }
 
-    fun days(input: JsonObject): List<Day> {
+    /**
+     * Every day from the first one to the one holding [now]: each starts where
+     * the one before ended; a day not listed ends by itself at 06:00 the next
+     * calendar day; the day holding [now] has no end.
+     */
+    fun days(input: JsonObject, rules: DayRules, now: Long): List<Day> {
         val first = input.obj("first_day")!!
-        val firstDate = CaseFiles.date(first.str("date")!!)
+        val listed = input.arr("days").orEmpty().map { it.asObject() }.associateBy { CaseFiles.date(it.str("date")!!) }
+        var date = CaseFiles.date(first.str("date")!!)
         var start = first.time("start")!!
         val out = mutableListOf<Day>()
-        var expectedDate = firstDate
-        for (e in input.arr("days").orEmpty()) {
-            val o = e.asObject()
-            val date = CaseFiles.date(o.str("date")!!)
-            check(date >= expectedDate) { "days out of order at $date" }
-            val bedtime = o.obj("bedtime")
-            val day = Day(
+        while (true) {
+            val o = listed[date]
+            val end = o?.time("end") ?: rules.autoEnd(date)
+            if (now < end) {
+                out += Day(date, start)
+                break
+            }
+            val bedtime = o?.obj("bedtime")
+            out += Day(
                 date = date,
                 start = start,
-                end = o.time("end"),
-                endReason = endKind(o.str("end_kind")),
+                end = end,
+                endReason = endKind(o?.str("end_kind")) ?: DayEnd.AUTO,
                 bedtimeFilledAt = bedtime?.time("filled_at"),
                 bedtime = bedtime?.let {
                     BedtimeAnswers(mark(it.str("sleep")), mark(it.str("meals")), mark(it.str("duties")), it.str("note"))
                 },
             )
-            out += day
-            start = day.end ?: break
-            expectedDate = date.plusDays(1)
+            start = end
+            date = date.plusDays(1)
         }
-        if (out.isEmpty()) out += Day(firstDate, start)
+        val unused = listed.keys.filter { d -> out.none { it.date == d } }
+        check(unused.isEmpty()) { "listed days not reached: $unused" }
         return out
     }
 
@@ -116,13 +124,14 @@ object ExportCaseData {
             Segment(i + 1L, session, o.bool("trial") ?: false)
         }
 
-    fun input(input: JsonObject): Input {
+    fun input(input: JsonObject, rules: DayRules = DayRules(CaseFiles.ZONE)): Input {
         val (ids, categories) = categories(input)
+        val now = input.time("now")!!
         return Input(
             categories = categories,
-            days = days(input),
+            days = days(input, rules, now),
             segments = segments(input, ids),
-            now = input.time("now")!!,
+            now = now,
             range = range(input.str("range")!!),
             includeNotes = input.bool("include_notes")!!,
         )

@@ -70,7 +70,10 @@ class ExportCasesTest {
         handled("text", e, setOf("file_name", "lines"))
         eq("text file_name", e.str("file_name"), files.textName)
         val expected = e.arr("lines")!!.map { it.asString() }
-        val actual = files.text.removeSuffix("\n").split("\n")
+        eq("text ends with LF", true, files.text.endsWith("\n"))
+        eq("text has no BOM", false, files.text.startsWith("﻿"))
+        eq("text has no CR", false, files.text.contains('\r'))
+        val actual = files.text.split("\n").dropLast(1)
         if (expected != actual) fail("text lines:\nexpected\n${expected.joinToString("\n")}\nbut was\n${actual.joinToString("\n")}")
     }
 
@@ -92,9 +95,14 @@ class ExportCasesTest {
         e.bool("has_note_column")?.let { eq("has_note_column", it, header.lastOrNull() == ExportRules.NOTE_HEADER) }
         e.arr("header")?.let { h -> eq("header", h.map { it.asString() }, header) }
         e.arr("rows")?.let { r -> eq("rows", r.map { row -> (row as JsonArray).map { it.asString() } }, rows) }
-        e.str("record_separator")?.let { sep -> eq("record_separator", true, text.endsWith(sep)) }
+        e.str("record_separator")?.let { sep ->
+            eq("record_separator (table)", "\r\n", sep)
+            eq("last record ends with CRLF", true, text.endsWith("\r\n"))
+            eq("lone CR or LF outside quotes", emptyList<Int>(), loneBreaksOutsideQuotes(text))
+        }
         e.str("raw_text")?.let { eq("raw_text", it, text) }
         e.arr("raw_records")?.let { list ->
+            eq("last record ends with CRLF", true, text.endsWith("\r\n"))
             val starts = records.map { it.characterPosition.toInt() } + text.length
             for (item in list) {
                 val o = item.asObject()
@@ -104,4 +112,20 @@ class ExportCasesTest {
             }
         }
     }
+}
+
+/** Positions of a CR not followed by LF, or an LF not after CR, outside double quotes. */
+private fun loneBreaksOutsideQuotes(text: String): List<Int> {
+    val out = mutableListOf<Int>()
+    var quoted = false
+    for (i in text.indices) {
+        val ch = text[i]
+        when {
+            ch == '"' -> quoted = !quoted
+            quoted -> {}
+            ch == '\r' && text.getOrNull(i + 1) != '\n' -> out += i
+            ch == '\n' && text.getOrNull(i - 1) != '\r' -> out += i
+        }
+    }
+    return out
 }

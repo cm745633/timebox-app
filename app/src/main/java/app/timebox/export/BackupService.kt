@@ -187,7 +187,7 @@ class BackupService(
         ) : Inspection
     }
 
-    private class Reject(val message: String, val reason: String) : Exception(reason)
+    private class Reject(val text: String, val reason: String) : Exception(reason)
 
     /**
      * Copies the picked file into the app's cache and checks the copy: a full
@@ -206,7 +206,7 @@ class BackupService(
                 }
             } catch (r: Reject) {
                 events.log("restore_check", "ok" to false, "reason" to r.reason)
-                Inspection.Rejected(r.message)
+                Inspection.Rejected(r.text)
             } catch (e: Exception) {
                 events.error("restore_check", e)
                 Inspection.Rejected(BackupRules.UNREADABLE)
@@ -305,7 +305,7 @@ class BackupService(
         sql.use { d ->
             val tables = try {
                 d.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'", null).use { c ->
-                    buildList { while (c.moveToNext()) add(c.getString(0)) }
+                    buildList<String> { while (c.moveToNext()) add(c.getString(0)) }
                 }
             } catch (_: Exception) {
                 throw Reject(BackupRules.UNREADABLE, "open")
