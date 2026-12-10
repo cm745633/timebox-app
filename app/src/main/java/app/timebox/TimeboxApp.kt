@@ -8,6 +8,9 @@ import app.timebox.alarm.Notifications
 import app.timebox.data.AppDatabase
 import app.timebox.data.Repository
 import app.timebox.data.Settings
+import app.timebox.export.BackupService
+import app.timebox.export.DownloadStore
+import app.timebox.export.MediaStoreDownloads
 import app.timebox.log.EventLog
 import app.timebox.logic.ReminderCheckResult
 import app.timebox.logic.ReminderTrigger
@@ -25,6 +28,10 @@ class TimeboxApp : Application() {
     lateinit var settings: Settings
         private set
     lateinit var repo: Repository
+        private set
+    lateinit var downloads: DownloadStore
+        private set
+    lateinit var backups: BackupService
         private set
 
     /** Work that must finish even when no screen is open (records written after an alarm). */
@@ -48,6 +55,8 @@ class TimeboxApp : Application() {
         settings = Settings(this)
         repo = Repository(db, events)
         repo.effects = AppEffects(this)
+        downloads = MediaStoreDownloads(this)
+        backups = BackupService(this, db, repo, settings, events, downloads)
         try {
             Notifications.createChannels(this)
         } catch (e: Exception) {

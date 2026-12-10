@@ -438,9 +438,9 @@ class Repository(
         return reschedule(e)
     }
 
-    /** Whether the database or the log says the reminder of [e] went off. */
-    private suspend fun rang(e: SessionEntity): Boolean =
-        e.firedAt != null || db.alarmRecords().firedCount(e.id) > 0 || log.contains("alarm_fired", "session" to e.id)
+    /** Whether the database (or, when [useLog], the log) says the reminder of [e] went off. */
+    private suspend fun rang(e: SessionEntity, useLog: Boolean): Boolean =
+        e.firedAt != null || db.alarmRecords().firedCount(e.id) > 0 || (useLog && log.contains("alarm_fired", "session" to e.id))
 
     /**
      * Looks at every timing session after [trigger]: schedules reminders again
@@ -459,7 +459,7 @@ class Repository(
                         id = e.id,
                         status = status,
                         scheduledAt = e.scheduledAt,
-                        rang = status == SessionStatus.TIMING && now >= e.scheduledAt && rang(e),
+                        rang = status == SessionStatus.TIMING && now >= e.scheduledAt && rang(e, trigger.logApplies),
                         rebooted = bootAt > e.startAt,
                     )
                 }
@@ -532,6 +532,49 @@ class Repository(
             log.log("reminder_check", "trigger" to trigger.code, "marked" to result.decisions.count { it.action == ReminderAction.MARK_TIME_UP_NO_RING })
         }
         return result
+    }
+
+    /** Every row of the four tables. */
+    data class Snapshot(
+        val categories: List<CategoryEntity>,
+        val days: List<DayEntity>,
+        val sessions: List<SessionEntity>,
+        val alarmRecords: List<AlarmRecordEntity>,
+    ) {
+        val counts: Map<String, Int>
+            get() = mapOf("category" to categories.size, "session" to sessions.size, "day" to days.size, "alarm_record" to alarmRecords.size)
+    }
+
+    /** Where a replacement can be made to fail in tests. */
+    enum class ReplaceStep { BEFORE_WRITE, MIDWAY, ALL_WRITTEN }
+
+    suspend fun snapshot(): Snapshot = mutex.withLock {
+        db.withTransaction {
+            Snapshot(db.categories().all(), db.days().all(), sessions.everything(), db.alarmRecords().all())
+        }
+    }
+
+    /**
+     * Replaces every row of the four tables with [data] in one transaction,
+     * then runs [beforeCommit] inside it: if anything throws, nothing changes.
+     * [step] is called at each [ReplaceStep] (it throws to make a test fail there).
+     */
+    suspend fun replaceAll(data: Snapshot, step: (ReplaceStep) -> Unit = {}, beforeCommit: suspend () -> Unit = {}) = mutex.withLock {
+        db.withTransaction {
+            step(ReplaceStep.BEFORE_WRITE)
+            db.categories().deleteAll()
+            db.days().deleteAll()
+            sessions.deleteAll()
+            db.alarmRecords().deleteAll()
+            db.categories().insertAll(data.categories)
+            db.days().insertAll(data.days)
+            step(ReplaceStep.MIDWAY)
+            sessions.insertAll(data.sessions)
+            db.alarmRecords().insertAll(data.alarmRecords)
+            step(ReplaceStep.ALL_WRITTEN)
+            beforeCommit()
+        }
+        _unscheduled.value = null
     }
 
     companion object {

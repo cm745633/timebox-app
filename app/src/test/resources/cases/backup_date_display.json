@@ -1,0 +1,104 @@
+{
+  "topic": "備份與還原畫面上的日期寫法和備份檔名",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "confirm_full_backup_created",
+      "description": "完整備份檔的確認視窗標題用檔案裡記的建立時刻，不用選檔畫面給的修改時刻",
+      "source": "計劃 5. 步驟 5 的細節：備份與還原頁（確認視窗的日期）；草圖第 5 輪",
+      "input": {"kind": "confirm_title", "file_kind": "完整備份", "manifest_created_at": "2026-12-01T21:50:00+08:00", "picker_modified_at": "2026-12-08T10:00:00+08:00", "now": "2026-12-09T10:00:00+08:00"},
+      "expected": {"text": "用 12/1 的備份還原？"}
+    },
+    {
+      "id": "confirm_full_backup_taipei_date",
+      "description": "建立時刻照台北時間換成日期（UTC 還是前一天）",
+      "source": "計劃 5. 步驟 5 的細節：備份與還原頁；資料結構（日曆日期照手機當下的時區）",
+      "input": {"kind": "confirm_title", "file_kind": "完整備份", "manifest_created_at": "2026-01-31T00:10:00+08:00", "picker_modified_at": null, "now": "2026-12-09T10:00:00+08:00"},
+      "expected": {"text": "用 1/31 的備份還原？"}
+    },
+    {
+      "id": "confirm_db_only_modified",
+      "description": "只有資料庫的檔用選檔畫面給的修改時刻",
+      "source": "計劃 5. 步驟 5 的細節：備份與還原頁（確認視窗的日期）",
+      "input": {"kind": "confirm_title", "file_kind": "只有資料庫", "manifest_created_at": null, "picker_modified_at": "2026-12-08T06:00:00+08:00", "now": "2026-12-09T10:00:00+08:00"},
+      "expected": {"text": "用 12/8 的備份還原？"}
+    },
+    {
+      "id": "confirm_db_only_no_time",
+      "description": "只有資料庫的檔拿不到修改時刻：寫「用這個備份還原？」",
+      "source": "計劃 5. 步驟 5 的細節：備份與還原頁（都拿不到）",
+      "input": {"kind": "confirm_title", "file_kind": "只有資料庫", "manifest_created_at": null, "picker_modified_at": null, "now": "2026-12-09T10:00:00+08:00"},
+      "expected": {"text": "用這個備份還原？"}
+    },
+    {
+      "id": "confirm_full_backup_last_year",
+      "description": "建立時刻不是今年時寫年份",
+      "source": "計劃 5. 步驟 5 的細節：備份與還原頁（年份不是今年）",
+      "input": {"kind": "confirm_title", "file_kind": "完整備份", "manifest_created_at": "2025-12-28T22:00:00+08:00", "picker_modified_at": null, "now": "2026-01-03T10:00:00+08:00"},
+      "expected": {"text": "用 2025/12/28 的備份還原？"}
+    },
+    {
+      "id": "confirm_db_only_last_year",
+      "description": "修改時刻不是今年時寫年份",
+      "source": "計劃 5. 步驟 5 的細節：備份與還原頁（年份不是今年）",
+      "input": {"kind": "confirm_title", "file_kind": "只有資料庫", "manifest_created_at": null, "picker_modified_at": "2025-11-30T07:00:00+08:00", "now": "2026-12-09T10:00:00+08:00"},
+      "expected": {"text": "用 2025/11/30 的備份還原？"}
+    },
+    {
+      "id": "last_line_never",
+      "description": "沒用「存到下載」存過完整備份：寫「還沒備份過」",
+      "source": "計劃 5. 步驟 5 的細節：備份與還原頁（完整備份）",
+      "input": {"kind": "last_line", "last_full_backup_at": null, "now": "2026-12-09T10:00:00+08:00"},
+      "expected": {"text": "還沒備份過"}
+    },
+    {
+      "id": "last_line_this_year",
+      "description": "今年存過：「上次：月/日 時:分」",
+      "source": "計劃 5. 步驟 5 的細節：備份與還原頁；草圖第 5 輪",
+      "input": {"kind": "last_line", "last_full_backup_at": "2026-12-09T21:50:00+08:00", "now": "2026-12-09T22:00:00+08:00"},
+      "expected": {"text": "上次：12/9 21:50"}
+    },
+    {
+      "id": "last_line_morning_two_digit_hour",
+      "description": "時刻用 24 小時制兩位數",
+      "source": "計劃 5. 步驟 5 的細節：備份與還原頁；步驟 4 出題時列出的（9）",
+      "input": {"kind": "last_line", "last_full_backup_at": "2026-12-09T09:05:00+08:00", "now": "2026-12-09T10:00:00+08:00"},
+      "expected": {"text": "上次：12/9 09:05"}
+    },
+    {
+      "id": "last_line_last_year",
+      "description": "不是今年存的：寫年份",
+      "source": "計劃 5. 步驟 5 的細節：備份與還原頁（年份不是今年）",
+      "input": {"kind": "last_line", "last_full_backup_at": "2025-12-31T23:59:00+08:00", "now": "2026-01-01T10:00:00+08:00"},
+      "expected": {"text": "上次：2025/12/31 23:59"}
+    },
+    {
+      "id": "file_name_full_backup",
+      "description": "完整備份的檔名用存的時刻（年月日-時分）",
+      "source": "計劃 5. 步驟 5 的細節：完整備份檔（檔名）",
+      "input": {"kind": "file_name", "file_kind": "完整備份", "at": "2026-12-09T21:50:30+08:00"},
+      "expected": {"file_name": "時間盒備份-20261209-2150.zip"}
+    },
+    {
+      "id": "file_name_full_backup_zero_padded",
+      "description": "完整備份的檔名月日時分都補零",
+      "source": "計劃 5. 步驟 5 的細節：完整備份檔（檔名）",
+      "input": {"kind": "file_name", "file_kind": "完整備份", "at": "2027-01-05T08:03:00+08:00"},
+      "expected": {"file_name": "時間盒備份-20270105-0803.zip"}
+    },
+    {
+      "id": "file_name_pre_restore",
+      "description": "還原前另存的檔名",
+      "source": "計劃 5. 步驟 5 的細節：取代第 1 步",
+      "input": {"kind": "file_name", "file_kind": "還原前另存", "at": "2026-12-09T21:50:59+08:00"},
+      "expected": {"file_name": "時間盒還原前-20261209-2150.zip"}
+    },
+    {
+      "id": "file_name_pre_restore_midnight",
+      "description": "還原前另存在午夜整點的檔名",
+      "source": "計劃 5. 步驟 5 的細節：取代第 1 步",
+      "input": {"kind": "file_name", "file_kind": "還原前另存", "at": "2027-02-01T00:00:00+08:00"},
+      "expected": {"file_name": "時間盒還原前-20270201-0000.zip"}
+    }
+  ]
+}

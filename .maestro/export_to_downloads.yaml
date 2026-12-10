@@ -1,4 +1,4 @@
-# 設定的匯出頁：匯出紀錄存到下載資料夾
+# 設定的運作紀錄頁：提醒紀錄和錯誤日誌存到下載資料夾
 appId: app.timebox
 ---
 - launchApp:
@@ -12,8 +12,13 @@ appId: app.timebox
     visible: "多久（分鐘）"
     timeout: 15000
 - tapOn: "設定"
-- tapOn: "匯出"
-- tapOn: "匯出紀錄（存到下載）"
+- scrollUntilVisible:
+    element:
+      text: "運作紀錄"
+    direction: DOWN
+- tapOn: "運作紀錄"
+- assertVisible: "分享"
+- tapOn: "存到下載"
 - extendedWaitUntil:
     visible: "已存到下載.*"
     timeout: 15000

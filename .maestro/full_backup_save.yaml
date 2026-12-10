@@ -1,0 +1,43 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+- tapOn: "設定"
+- scrollUntilVisible:
+    element:
+      text: "備份與還原"
+    direction: DOWN
+- tapOn: "備份與還原"
+- extendedWaitUntil:
+    visible: "完整備份"
+    timeout: 10000
+- assertVisible: "還沒備份過"
+- assertVisible: "存到下載"
+- assertVisible: "從備份還原"
+- assertVisible: "選備份檔"
+- takeScreenshot: backup_page_never_backed_up
+- tapOn: "存到下載"
+- extendedWaitUntil:
+    visible: "已存到下載的時間盒備份資料夾"
+    timeout: 20000
+- takeScreenshot: backup_saved_snackbar
+- assertVisible: "上次：[0-9]{1,2}/[0-9]{1,2} [0-9]{2}:[0-9]{2}"
+- assertNotVisible: "還沒備份過"
+- back
+- extendedWaitUntil:
+    visible: "紀錄"
+    timeout: 10000
+- tapOn: "備份與還原"
+- extendedWaitUntil:
+    visible: "完整備份"
+    timeout: 10000
+- assertVisible: "上次：[0-9]{1,2}/[0-9]{1,2} [0-9]{2}:[0-9]{2}"
+- takeScreenshot: backup_page_last_time_shown

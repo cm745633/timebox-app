@@ -12,6 +12,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import app.timebox.logic.UserSettings
 
 private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
@@ -36,7 +37,12 @@ class Settings(private val store: DataStore<Preferences>) {
         val gateStage: GateStage,
         val gateSessionId: Long?,
         val lastBackupAt: Long?,
-    )
+        /** Last full backup saved with "存到下載" on the backup page. */
+        val lastFullBackupAt: Long? = null,
+    ) {
+        /** The five settings a full backup carries. */
+        val user: UserSettings get() = UserSettings(defaultLengthMinutes, bedtimeBarMinute, sound, accent, darkMode)
+    }
 
     val values: Flow<Values> = store.data.map { p ->
         Values(
@@ -49,6 +55,7 @@ class Settings(private val store: DataStore<Preferences>) {
             gateStage = p[GATE_STAGE]?.let { s -> GateStage.entries.firstOrNull { it.name == s } } ?: GateStage.INTRO,
             gateSessionId = p[GATE_SESSION],
             lastBackupAt = p[LAST_BACKUP_AT],
+            lastFullBackupAt = p[LAST_FULL_BACKUP_AT],
         )
     }
 
@@ -62,6 +69,34 @@ class Settings(private val store: DataStore<Preferences>) {
     }
 
     suspend fun setLastBackupAt(at: Long) = store.edit { it[LAST_BACKUP_AT] = at }
+
+    suspend fun setLastFullBackupAt(at: Long) = store.edit { it[LAST_FULL_BACKUP_AT] = at }
+
+    /** Everything stored, to be put back with [putBack] if a later step fails. */
+    suspend fun snapshot(): Preferences = store.data.first()
+
+    suspend fun putBack(saved: Preferences) {
+        store.updateData { saved }
+    }
+
+    /**
+     * After a restore, in one write: the five settings (when the file has
+     * them), and a first-day test that was not finished counts as skipped.
+     */
+    suspend fun applyRestore(user: UserSettings?) = store.edit {
+        if (user != null) {
+            it[DEFAULT_LENGTH] = user.defaultLengthMinutes
+            it[BEDTIME_BAR_MINUTE] = user.bedtimeBarMinute
+            if (user.sound == null) it.remove(SOUND) else it[SOUND] = user.sound
+            it[ACCENT] = user.accent
+            it[DARK_MODE] = user.darkMode
+        }
+        val stage = it[GATE_STAGE]
+        if (stage != GateStage.DONE.name && stage != GateStage.SKIPPED.name) {
+            it[GATE_STAGE] = GateStage.SKIPPED.name
+            it.remove(GATE_SESSION)
+        }
+    }
 
     suspend fun setDefaultLength(minutes: Int) = store.edit { it[DEFAULT_LENGTH] = minutes }
 
@@ -84,5 +119,6 @@ class Settings(private val store: DataStore<Preferences>) {
         val GATE_STAGE = stringPreferencesKey("gate_stage")
         val GATE_SESSION = longPreferencesKey("gate_session_id")
         val LAST_BACKUP_AT = longPreferencesKey("last_backup_at")
+        val LAST_FULL_BACKUP_AT = longPreferencesKey("last_full_backup_at")
     }
 }

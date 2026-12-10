@@ -1,0 +1,55 @@
+{
+  "topic": "還原設定時聲音的合法值、多出來的鍵、試響關卡還沒出現過",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "sound_empty_string_keeps_phone",
+      "description": "聲音是空字串不合法：保留手機現在的聲音，其他照備份",
+      "source": "計劃 5. 步驟 5 出題時列出的（12）",
+      "input": {"kind": "settings", "file_kind": "完整備份", "phone": {"default_length": 90, "bedtime_time": "21:00", "sound": {"kind": "自訂", "file_name": "提示音.mp3"}, "theme_color": "青灰", "dark_mode": "跟著手機"}, "settings_json": {"default_length": {"value": 45}, "bedtime_time": {"value": "22:30"}, "sound": {"invalid": "空字串", "raw": ""}, "theme_color": {"value": "陶土"}, "dark_mode": {"value": "一律深色"}}},
+      "expected": {"settings": {"default_length": 45, "bedtime_time": "22:30", "theme_color": "陶土", "dark_mode": "一律深色", "sound": {"kind": "自訂", "file_name": "提示音.mp3"}}}
+    },
+    {
+      "id": "sound_number_keeps_phone",
+      "description": "聲音不是字串（數字）不合法：保留手機現在的聲音，其他照備份",
+      "source": "計劃 5. 步驟 5 出題時列出的（12）",
+      "input": {"kind": "settings", "file_kind": "完整備份", "phone": {"default_length": 90, "bedtime_time": "21:00", "sound": {"kind": "自訂", "file_name": "提示音.mp3"}, "theme_color": "青灰", "dark_mode": "跟著手機"}, "settings_json": {"default_length": {"value": 45}, "bedtime_time": {"value": "22:30"}, "sound": {"invalid": "數字 5", "raw": 5}, "theme_color": {"value": "陶土"}, "dark_mode": {"value": "一律深色"}}},
+      "expected": {"settings": {"default_length": 45, "bedtime_time": "22:30", "theme_color": "陶土", "dark_mode": "一律深色", "sound": {"kind": "自訂", "file_name": "提示音.mp3"}}}
+    },
+    {
+      "id": "sound_null_is_phone_default",
+      "description": "聲音是空值（null）合法，表示手機預設鬧鐘聲：照備份",
+      "source": "計劃 5. 步驟 5 出題時列出的（12）",
+      "input": {"kind": "settings", "file_kind": "完整備份", "phone": {"default_length": 90, "bedtime_time": "21:00", "sound": {"kind": "自訂", "file_name": "提示音.mp3"}, "theme_color": "青灰", "dark_mode": "跟著手機"}, "settings_json": {"default_length": {"value": 45}, "bedtime_time": {"value": "22:30"}, "sound": {"raw": null}, "theme_color": {"value": "陶土"}, "dark_mode": {"value": "一律深色"}}},
+      "expected": {"settings": {"default_length": 45, "bedtime_time": "22:30", "theme_color": "陶土", "dark_mode": "一律深色", "sound": {"kind": "手機預設鬧鐘聲"}}}
+    },
+    {
+      "id": "sound_phone_builtin_accepted",
+      "description": "聲音是手機內建的某個聲音（不是空的字串）：照備份，還原時不檢查讀不讀得到",
+      "source": "計劃 5. 步驟 5 出題時列出的（12）",
+      "input": {"kind": "settings", "file_kind": "完整備份", "phone": {"default_length": 90, "bedtime_time": "21:00", "sound": {"kind": "自訂", "file_name": "提示音.mp3"}, "theme_color": "青灰", "dark_mode": "跟著手機"}, "settings_json": {"default_length": {"value": 45}, "bedtime_time": {"value": "22:30"}, "sound": {"value": {"kind": "手機內建", "uri": "content://media/internal/audio/media/27"}}, "theme_color": {"value": "陶土"}, "dark_mode": {"value": "一律深色"}}},
+      "expected": {"settings": {"default_length": 45, "bedtime_time": "22:30", "theme_color": "陶土", "dark_mode": "一律深色", "sound": {"kind": "手機內建", "uri": "content://media/internal/audio/media/27"}}}
+    },
+    {
+      "id": "unknown_keys_ignored",
+      "description": "settings.json 多出不認得的鍵：不管，五個設定照備份",
+      "source": "計劃 5. 步驟 5 出題時列出的（12）",
+      "input": {"kind": "settings", "file_kind": "完整備份", "phone": {"default_length": 90, "bedtime_time": "21:00", "sound": {"kind": "自訂", "file_name": "提示音.mp3"}, "theme_color": "青灰", "dark_mode": "跟著手機"}, "settings_json": {"default_length": {"value": 45}, "bedtime_time": {"value": "22:30"}, "sound": {"value": {"kind": "手機預設鬧鐘聲"}}, "theme_color": {"value": "陶土"}, "dark_mode": {"value": "一律深色"}}, "extra_keys": {"font_scale": 1.2, "unknown_option": true}},
+      "expected": {"settings": {"default_length": 45, "bedtime_time": "22:30", "theme_color": "陶土", "dark_mode": "一律深色", "sound": {"kind": "手機預設鬧鐘聲"}}}
+    },
+    {
+      "id": "internal_gate_never_shown_becomes_skipped",
+      "description": "試響關卡還沒出現過：還原後當成已跳過，其他內部狀態保留這支手機的值",
+      "source": "計劃 5. 步驟 5 出題時列出的（16）",
+      "input": {"kind": "internal", "file_kind": "完整備份", "phone_internal": {"last_auto_backup_at": "2026-12-09T08:00:00+08:00", "last_full_backup_at": null, "notification_permission_asked": true, "trial_gate": "還沒出現過"}, "backup_made_at_internal": {"last_auto_backup_at": "2026-12-03T08:00:00+08:00", "last_full_backup_at": "2026-12-03T21:00:00+08:00", "notification_permission_asked": true, "trial_gate": "已走完"}, "restore_at": "2026-12-09T21:00:00+08:00"},
+      "expected": {"internal": {"last_auto_backup_at": "2026-12-09T08:00:00+08:00", "last_full_backup_at": null, "notification_permission_asked": true, "trial_gate": "已跳過"}}
+    },
+    {
+      "id": "internal_gate_never_shown_db_only",
+      "description": "只有資料庫的檔還原時，試響關卡還沒出現過也當成已跳過",
+      "source": "計劃 5. 步驟 5 出題時列出的（16）",
+      "input": {"kind": "internal", "file_kind": "只有資料庫", "phone_internal": {"last_auto_backup_at": "2026-12-09T08:00:00+08:00", "last_full_backup_at": null, "notification_permission_asked": true, "trial_gate": "還沒出現過"}, "backup_made_at_internal": null, "restore_at": "2026-12-09T21:00:00+08:00"},
+      "expected": {"internal": {"last_auto_backup_at": "2026-12-09T08:00:00+08:00", "last_full_backup_at": null, "notification_permission_asked": true, "trial_gate": "已跳過"}}
+    }
+  ]
+}

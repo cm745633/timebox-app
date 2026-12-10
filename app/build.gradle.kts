@@ -87,6 +87,7 @@ dependencies {
     implementation(libs.reorderable)
     implementation(libs.colorpicker.compose)
     implementation(libs.material.kolor)
+    implementation(libs.commons.csv)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)

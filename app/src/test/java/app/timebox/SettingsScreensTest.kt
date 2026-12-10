@@ -27,7 +27,11 @@ import java.io.File
 import app.timebox.logic.SettingsHome
 import app.timebox.ui.CategoriesPage
 import app.timebox.ui.CategoryRow
+import app.timebox.ui.BackupPage
 import app.timebox.ui.ExportPage
+import app.timebox.ui.RestoreConfirmDialog
+import app.timebox.ui.RunLogPage
+import app.timebox.logic.BackupRules
 import app.timebox.ui.NavBar
 import app.timebox.ui.SOUND_DEFAULT_NAME
 import app.timebox.ui.SettingsHomeScreen
@@ -103,7 +107,35 @@ class SettingsScreensTest(private val dark: Boolean) {
 
     @Test
     fun exportPage() {
-        show("settings_export") { WithNav { ExportPage({}, {}, "已存到下載：timebox-20261209-210000.txt", {}) } }
+        show("settings_export") { WithNav { ExportPage({ _, _ -> }, { _, _ -> }, {}) } }
+        compose.onNodeWithText("文字一份、表格（CSV）一份").assertExists()
+    }
+
+    @Test
+    fun runLogPage() {
+        show("settings_run_log") { WithNav { RunLogPage({}, {}, "已存到下載：timebox-20261209-210000.txt", {}) } }
+        compose.onNodeWithText("存到下載").assertExists()
+    }
+
+    @Test
+    fun backupPageNeverSaved() {
+        show("backup_never") { WithNav { BackupPage(BackupRules.NEVER, busy = false, {}, {}, {}) } }
+        compose.onNodeWithText("還沒備份過").assertExists()
+    }
+
+    @Test
+    fun backupPageSaved() {
+        show("backup_saved") { WithNav { BackupPage("上次：12/9 21:50", busy = false, {}, {}, {}) } }
+        compose.onNodeWithText("上次：12/9 21:50").assertExists()
+    }
+
+    @Test
+    fun restoreConfirmDialog() {
+        showScreen("restore_confirm_dialog") {
+            WithNav { BackupPage("上次：12/9 21:50", busy = false, {}, {}, {}) }
+            RestoreConfirmDialog("用 12/1 的備份還原？", {}, {})
+        }
+        compose.onNodeWithText(BackupRules.CONFIRM_TEXT).assertExists()
     }
 
     @Test

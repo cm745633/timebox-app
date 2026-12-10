@@ -1,0 +1,34 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+- tapOn: "設定"
+- scrollUntilVisible:
+    element:
+      text: "匯出"
+    direction: DOWN
+- tapOn: "匯出"
+- extendedWaitUntil:
+    visible: "文字一份、表格（CSV）一份"
+    timeout: 10000
+- tapOn: "分享"
+# 系統的分享畫面跳出後，app 的匯出頁被蓋住
+- extendedWaitUntil:
+    notVisible: "文字一份、表格（CSV）一份"
+    timeout: 15000
+- waitForAnimationToEnd
+- takeScreenshot: export_share_sheet
+- back
+- extendedWaitUntil:
+    visible: "存到下載"
+    timeout: 10000
+- assertVisible: "分享"
+- takeScreenshot: export_after_share_closed

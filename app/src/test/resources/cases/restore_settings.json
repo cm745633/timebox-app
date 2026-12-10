@@ -1,0 +1,165 @@
+{
+  "topic": "還原後的五個設定，以及不跟著還原的內部狀態",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "all_valid_replaced",
+      "description": "settings.json 五個設定都合法：全部照備份",
+      "source": "計劃 5. 步驟 5 的細節：完整備份檔（settings.json）、取代第 4 步",
+      "input": {
+        "kind": "settings",
+        "file_kind": "完整備份",
+        "phone": {"default_length": 90, "bedtime_time": "21:00", "sound": {"kind": "手機預設鬧鐘聲"}, "theme_color": "青灰", "dark_mode": "跟著手機"},
+        "settings_json": {"default_length": {"value": 45}, "bedtime_time": {"value": "22:30"}, "sound": {"value": {"kind": "自訂", "file_name": "提示音.mp3"}}, "theme_color": {"value": "陶土"}, "dark_mode": {"value": "一律深色"}}
+      },
+      "expected": {"settings": {"default_length": 45, "bedtime_time": "22:30", "sound": {"kind": "自訂", "file_name": "提示音.mp3"}, "theme_color": "陶土", "dark_mode": "一律深色"}}
+    },
+    {
+      "id": "missing_keys_keep_phone",
+      "description": "settings.json 缺了睡前時間和深色模式：這兩個保留手機現在的值，其他照備份",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔（缺的設定保留這支手機現在的值）",
+      "input": {
+        "kind": "settings",
+        "file_kind": "完整備份",
+        "phone": {"default_length": 60, "bedtime_time": "23:00", "sound": {"kind": "手機預設鬧鐘聲"}, "theme_color": "靛藍", "dark_mode": "一律淺色"},
+        "settings_json": {"default_length": {"value": 120}, "bedtime_time": {"present": false}, "sound": {"value": {"kind": "手機預設鬧鐘聲"}}, "theme_color": {"value": "青灰"}, "dark_mode": {"present": false}}
+      },
+      "expected": {"settings": {"default_length": 120, "bedtime_time": "23:00", "sound": {"kind": "手機預設鬧鐘聲"}, "theme_color": "青灰", "dark_mode": "一律淺色"}}
+    },
+    {
+      "id": "unknown_theme_and_dark_mode",
+      "description": "不認得的主色和深色模式：保留手機現在的值，其他照備份（凌晨的睡前時間合法）",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔（值不合法的設定保留這支手機現在的值）；步驟 4 的細節（睡前時間不限範圍）",
+      "input": {
+        "kind": "settings",
+        "file_kind": "完整備份",
+        "phone": {"default_length": 90, "bedtime_time": "21:00", "sound": {"kind": "手機預設鬧鐘聲"}, "theme_color": "青灰", "dark_mode": "跟著手機"},
+        "settings_json": {"default_length": {"value": 30}, "bedtime_time": {"value": "05:30"}, "sound": {"value": {"kind": "手機預設鬧鐘聲"}}, "theme_color": {"invalid": "不認得的主色「紅」"}, "dark_mode": {"invalid": "不認得的深色模式「自動」"}}
+      },
+      "expected": {"settings": {"default_length": 30, "bedtime_time": "05:30", "sound": {"kind": "手機預設鬧鐘聲"}, "theme_color": "青灰", "dark_mode": "跟著手機"}}
+    },
+    {
+      "id": "length_zero_and_bad_time",
+      "description": "預設長度 0 和不存在的時刻：保留手機現在的值",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔（值不合法）；步驟 4 的細節（預設長度照自訂長度的規則，1 到 300）",
+      "input": {
+        "kind": "settings",
+        "file_kind": "完整備份",
+        "phone": {"default_length": 75, "bedtime_time": "22:00", "sound": {"kind": "手機預設鬧鐘聲"}, "theme_color": "陶土", "dark_mode": "一律深色"},
+        "settings_json": {"default_length": {"invalid": "0"}, "bedtime_time": {"invalid": "25:10"}, "sound": {"value": {"kind": "手機預設鬧鐘聲"}}, "theme_color": {"value": "靛藍"}, "dark_mode": {"value": "跟著手機"}}
+      },
+      "expected": {"settings": {"default_length": 75, "bedtime_time": "22:00", "sound": {"kind": "手機預設鬧鐘聲"}, "theme_color": "靛藍", "dark_mode": "跟著手機"}}
+    },
+    {
+      "id": "length_301",
+      "description": "預設長度 301 不合法，保留手機現在的值",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔（值不合法）；步驟 4 的細節（預設長度 1 到 300）",
+      "input": {
+        "kind": "settings",
+        "file_kind": "完整備份",
+        "phone": {"default_length": 120, "bedtime_time": "21:00", "sound": {"kind": "手機預設鬧鐘聲"}, "theme_color": "青灰", "dark_mode": "跟著手機"},
+        "settings_json": {"default_length": {"invalid": "301"}, "bedtime_time": {"value": "21:45"}, "sound": {"value": {"kind": "手機預設鬧鐘聲"}}, "theme_color": {"value": "青灰"}, "dark_mode": {"value": "一律淺色"}}
+      },
+      "expected": {"settings": {"default_length": 120, "bedtime_time": "21:45", "sound": {"kind": "手機預設鬧鐘聲"}, "theme_color": "青灰", "dark_mode": "一律淺色"}}
+    },
+    {
+      "id": "length_not_number",
+      "description": "預設長度不是數字，保留手機現在的值",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔（值不合法）",
+      "input": {
+        "kind": "settings",
+        "file_kind": "完整備份",
+        "phone": {"default_length": 60, "bedtime_time": "20:30", "sound": {"kind": "手機預設鬧鐘聲"}, "theme_color": "靛藍", "dark_mode": "一律深色"},
+        "settings_json": {"default_length": {"invalid": "文字「九十」"}, "bedtime_time": {"value": "20:30"}, "sound": {"value": {"kind": "手機預設鬧鐘聲"}}, "theme_color": {"value": "陶土"}, "dark_mode": {"value": "一律深色"}}
+      },
+      "expected": {"settings": {"default_length": 60, "bedtime_time": "20:30", "sound": {"kind": "手機預設鬧鐘聲"}, "theme_color": "陶土", "dark_mode": "一律深色"}}
+    },
+    {
+      "id": "boundary_values_valid",
+      "description": "預設長度 1、睡前時間 00:00 都合法，照備份",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔；步驟 4 的細節（預設長度、睡前時間不限範圍）",
+      "input": {
+        "kind": "settings",
+        "file_kind": "完整備份",
+        "phone": {"default_length": 90, "bedtime_time": "21:00", "sound": {"kind": "手機預設鬧鐘聲"}, "theme_color": "青灰", "dark_mode": "跟著手機"},
+        "settings_json": {"default_length": {"value": 1}, "bedtime_time": {"value": "00:00"}, "sound": {"value": {"kind": "手機預設鬧鐘聲"}}, "theme_color": {"value": "靛藍"}, "dark_mode": {"value": "一律淺色"}}
+      },
+      "expected": {"settings": {"default_length": 1, "bedtime_time": "00:00", "sound": {"kind": "手機預設鬧鐘聲"}, "theme_color": "靛藍", "dark_mode": "一律淺色"}}
+    },
+    {
+      "id": "boundary_values_valid_upper",
+      "description": "預設長度 300、睡前時間 06:00 合法，照備份",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔；步驟 4 的細節",
+      "input": {
+        "kind": "settings",
+        "file_kind": "完整備份",
+        "phone": {"default_length": 90, "bedtime_time": "21:00", "sound": {"kind": "自訂", "file_name": "木魚.ogg"}, "theme_color": "陶土", "dark_mode": "一律深色"},
+        "settings_json": {"default_length": {"value": 300}, "bedtime_time": {"value": "06:00"}, "sound": {"value": {"kind": "手機預設鬧鐘聲"}}, "theme_color": {"value": "青灰"}, "dark_mode": {"value": "跟著手機"}}
+      },
+      "expected": {"settings": {"default_length": 300, "bedtime_time": "06:00", "sound": {"kind": "手機預設鬧鐘聲"}, "theme_color": "青灰", "dark_mode": "跟著手機"}}
+    },
+    {
+      "id": "empty_settings_object",
+      "description": "settings.json 是空的 JSON 物件：五個設定都保留手機現在的值",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔（缺的設定保留這支手機現在的值）",
+      "input": {
+        "kind": "settings",
+        "file_kind": "完整備份",
+        "phone": {"default_length": 45, "bedtime_time": "22:15", "sound": {"kind": "自訂", "file_name": "提示音.mp3"}, "theme_color": "靛藍", "dark_mode": "一律淺色"},
+        "settings_json": {"default_length": {"present": false}, "bedtime_time": {"present": false}, "sound": {"present": false}, "theme_color": {"present": false}, "dark_mode": {"present": false}}
+      },
+      "expected": {"settings": {"default_length": 45, "bedtime_time": "22:15", "sound": {"kind": "自訂", "file_name": "提示音.mp3"}, "theme_color": "靛藍", "dark_mode": "一律淺色"}}
+    },
+    {
+      "id": "db_only_settings_untouched",
+      "description": "只有資料庫的檔：設定完全不動",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔（只還原資料，設定不動）",
+      "input": {
+        "kind": "settings",
+        "file_kind": "只有資料庫",
+        "phone": {"default_length": 30, "bedtime_time": "23:30", "sound": {"kind": "手機預設鬧鐘聲"}, "theme_color": "陶土", "dark_mode": "一律深色"},
+        "settings_json": null
+      },
+      "expected": {"settings": {"default_length": 30, "bedtime_time": "23:30", "sound": {"kind": "手機預設鬧鐘聲"}, "theme_color": "陶土", "dark_mode": "一律深色"}}
+    },
+    {
+      "id": "internal_kept_gate_done",
+      "description": "上次每天自動備份的時刻、上次完整備份的時刻、通知權限問過沒有都保留這支手機的值；試響關卡已走完的維持已走完",
+      "source": "計劃 5. 步驟 5 的細節：完整備份檔（不放進備份、還原時保留這支手機原本的值）",
+      "input": {
+        "kind": "internal",
+        "file_kind": "完整備份",
+        "phone_internal": {"last_auto_backup_at": "2026-12-09T08:00:00+08:00", "last_full_backup_at": "2026-12-05T21:50:00+08:00", "notification_permission_asked": true, "trial_gate": "已走完"},
+        "backup_made_at_internal": {"last_auto_backup_at": "2026-12-01T09:00:00+08:00", "last_full_backup_at": "2026-11-30T20:00:00+08:00", "notification_permission_asked": true, "trial_gate": "已跳過"},
+        "restore_at": "2026-12-09T21:00:00+08:00"
+      },
+      "expected": {"internal": {"last_auto_backup_at": "2026-12-09T08:00:00+08:00", "last_full_backup_at": "2026-12-05T21:50:00+08:00", "notification_permission_asked": true, "trial_gate": "已走完"}}
+    },
+    {
+      "id": "internal_gate_in_progress_becomes_skipped",
+      "description": "試響關卡還沒走完時，還原後當成已跳過；沒有完整備份過的手機，還原前另存不算上次完整備份",
+      "source": "計劃 5. 步驟 5 的細節：完整備份檔（試響關卡還沒走完當成跳過）、取代第 1 步（不算上次完整備份）",
+      "input": {
+        "kind": "internal",
+        "file_kind": "完整備份",
+        "phone_internal": {"last_auto_backup_at": "2026-12-09T09:00:00+08:00", "last_full_backup_at": null, "notification_permission_asked": true, "trial_gate": "進行中"},
+        "backup_made_at_internal": {"last_auto_backup_at": "2026-12-02T09:00:00+08:00", "last_full_backup_at": "2026-12-02T21:00:00+08:00", "notification_permission_asked": true, "trial_gate": "已走完"},
+        "restore_at": "2026-12-09T10:00:00+08:00"
+      },
+      "expected": {"internal": {"last_auto_backup_at": "2026-12-09T09:00:00+08:00", "last_full_backup_at": null, "notification_permission_asked": true, "trial_gate": "已跳過"}}
+    },
+    {
+      "id": "internal_db_only_gate_skipped_kept",
+      "description": "只有資料庫的檔還原時，內部狀態一樣保留手機的值；已跳過的關卡維持已跳過",
+      "source": "計劃 5. 步驟 5 的細節：完整備份檔（不放進備份、還原時保留這支手機原本的值）",
+      "input": {
+        "kind": "internal",
+        "file_kind": "只有資料庫",
+        "phone_internal": {"last_auto_backup_at": "2027-01-04T07:30:00+08:00", "last_full_backup_at": "2027-01-01T22:10:00+08:00", "notification_permission_asked": true, "trial_gate": "已跳過"},
+        "backup_made_at_internal": null,
+        "restore_at": "2027-01-04T12:00:00+08:00"
+      },
+      "expected": {"internal": {"last_auto_backup_at": "2027-01-04T07:30:00+08:00", "last_full_backup_at": "2027-01-01T22:10:00+08:00", "notification_permission_asked": true, "trial_gate": "已跳過"}}
+    }
+  ]
+}

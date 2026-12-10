@@ -1,0 +1,41 @@
+{
+  "topic": "還原後判斷有沒有響只看備份的提醒紀錄；還原時記的那筆重排紀錄",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "phone_log_ring_ignored_past",
+      "description": "這支手機日誌有同編號的響的紀錄、備份裡沒有：照樣當成沒響，改成時間到還沒回答並記漏響",
+      "source": "計劃 5. 步驟 5 出題時列出的（14）",
+      "input": {"kind": "segment", "restore_at": "2026-12-09T21:00:00+08:00", "segment": {"status": "計時中", "scheduled": "2026-12-09T20:00:00+08:00", "ring_record_in_backup": false, "phone_log_ring_same_id": true}},
+      "expected": {"status": "時間到還沒回答", "rescheduled_at": null, "notification": "時間到・還沒回答（安靜）", "missed_record": {"trigger": "還原"}}
+    },
+    {
+      "id": "phone_log_ring_ignored_future",
+      "description": "這支手機日誌有同編號的響的紀錄、排定時刻還沒到：照原時刻重排",
+      "source": "計劃 5. 步驟 5 出題時列出的（14）；計劃 5. 步驟 5 的細節：取代第 5 步",
+      "input": {"kind": "segment", "restore_at": "2026-12-09T21:00:00+08:00", "segment": {"status": "計時中", "scheduled": "2026-12-09T21:30:00+08:00", "ring_record_in_backup": false, "phone_log_ring_same_id": true}},
+      "expected": {"status": "計時中", "rescheduled_at": "2026-12-09T21:30:00+08:00", "notification": "倒數通知", "missed_record": null}
+    },
+    {
+      "id": "backup_ring_record_counts",
+      "description": "備份的提醒紀錄有響的紀錄（手機日誌也有）：不記漏響",
+      "source": "計劃 5. 步驟 5 出題時列出的（14）",
+      "input": {"kind": "segment", "restore_at": "2026-12-09T21:00:00+08:00", "segment": {"status": "計時中", "scheduled": "2026-12-09T20:00:00+08:00", "ring_record_in_backup": true, "phone_log_ring_same_id": true}},
+      "expected": {"status": "時間到還沒回答", "rescheduled_at": null, "notification": "時間到・還沒回答（安靜）", "missed_record": null}
+    },
+    {
+      "id": "reschedule_record_running_past",
+      "description": "還原時記一筆重排紀錄，觸發是還原；處理了幾段只算計時中的段（排定時刻已過的也算）",
+      "source": "計劃 5. 步驟 5 的細節：取代第 5 步；2-3 出題時列出的（8）",
+      "input": {"kind": "reschedule_record", "restore_at": "2026-12-09T21:00:00+08:00", "segments": [{"status": "已記下", "scheduled": "2026-12-09T10:00:00+08:00", "ring_record_in_backup": true}, {"status": "已跳過", "scheduled": "2026-12-09T15:00:00+08:00", "ring_record_in_backup": false}, {"status": "計時中", "scheduled": "2026-12-09T20:00:00+08:00", "ring_record_in_backup": false}]},
+      "expected": {"reschedule_record": {"trigger": "還原", "processed_count": 1}}
+    },
+    {
+      "id": "reschedule_record_running_future",
+      "description": "還原時記一筆重排紀錄，觸發是還原；已記下、已跳過的段不算",
+      "source": "計劃 5. 步驟 5 的細節：取代第 5 步；2-3 出題時列出的（8）",
+      "input": {"kind": "reschedule_record", "restore_at": "2026-12-09T21:00:00+08:00", "segments": [{"status": "已記下", "scheduled": "2026-12-08T13:00:00+08:00", "ring_record_in_backup": true}, {"status": "已記下", "scheduled": "2026-12-09T09:00:00+08:00", "ring_record_in_backup": true}, {"status": "已跳過", "scheduled": "2026-12-09T18:00:00+08:00", "ring_record_in_backup": false}, {"status": "計時中", "scheduled": "2026-12-09T21:40:00+08:00", "ring_record_in_backup": false}]},
+      "expected": {"reschedule_record": {"trigger": "還原", "processed_count": 1}}
+    }
+  ]
+}

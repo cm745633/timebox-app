@@ -8,7 +8,7 @@ enum class WeekMode { OVERVIEW, DETAIL }
 
 /** The pages of the settings tab; the sound pages go back to the sound page, the others to [HOME]. */
 enum class SettingsPage(val parent: SettingsPage?) {
-    HOME(null), EXPORT(HOME), CATEGORIES(HOME), SOUND(HOME), SOUND_PHONE(SOUND), SOUND_CUSTOM(SOUND), APPEARANCE(HOME),
+    HOME(null), EXPORT(HOME), BACKUP(HOME), RUN_LOG(HOME), CATEGORIES(HOME), SOUND(HOME), SOUND_PHONE(SOUND), SOUND_CUSTOM(SOUND), APPEARANCE(HOME),
 }
 
 /** The preview key of "▶ 試聽" on the sound page. */

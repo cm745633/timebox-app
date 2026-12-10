@@ -1,0 +1,76 @@
+{
+  "topic": "匯出、完整備份、還原失敗時的訊息，以及資料和設定是否維持原樣",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "export_save_fails",
+      "description": "匯出存到下載失敗：訊息「沒存成功」",
+      "source": "計劃 5. 步驟 5 的細節：匯出頁",
+      "input": {"operation": "匯出", "fail_at": "寫入下載資料夾", "now": "2026-12-09T21:50:00+08:00"},
+      "expected": {"data_same_as_before": true, "settings_same_as_before": true, "message": "沒存成功"}
+    },
+    {
+      "id": "full_backup_save_fails",
+      "description": "完整備份存檔失敗：訊息「沒存成功」，「上次：」不變",
+      "source": "計劃 5. 步驟 5 的細節：備份與還原頁（完整備份）",
+      "input": {"operation": "完整備份", "fail_at": "寫入下載資料夾", "last_full_backup_at": "2026-12-05T21:50:00+08:00", "now": "2026-12-09T21:50:00+08:00"},
+      "expected": {"data_same_as_before": true, "settings_same_as_before": true, "message": "沒存成功", "last_line": "上次：12/5 21:50"}
+    },
+    {
+      "id": "full_backup_save_fails_never_saved",
+      "description": "從沒存過時完整備份存檔失敗：照樣寫「還沒備份過」",
+      "source": "計劃 5. 步驟 5 的細節：備份與還原頁（完整備份）",
+      "input": {"operation": "完整備份", "fail_at": "寫入下載資料夾", "last_full_backup_at": null, "now": "2026-12-09T21:50:00+08:00"},
+      "expected": {"data_same_as_before": true, "settings_same_as_before": true, "message": "沒存成功", "last_line": "還沒備份過"}
+    },
+    {
+      "id": "restore_pre_save_fails_full",
+      "description": "用完整備份還原時，另存現在的紀錄失敗：停下，什麼都不動",
+      "source": "計劃 5. 步驟 5 的細節：取代第 1 步",
+      "input": {"operation": "還原", "file_kind": "完整備份", "fail_at": "另存還原前的檔", "now": "2026-12-09T21:50:00+08:00"},
+      "expected": {"data_same_as_before": true, "settings_same_as_before": true, "message": "現在的紀錄存不出來，沒有還原"}
+    },
+    {
+      "id": "restore_pre_save_fails_db_only",
+      "description": "用只有資料庫的檔還原時，另存現在的紀錄失敗：停下，什麼都不動",
+      "source": "計劃 5. 步驟 5 的細節：取代第 1 步",
+      "input": {"operation": "還原", "file_kind": "只有資料庫", "fail_at": "另存還原前的檔", "now": "2026-12-09T21:50:00+08:00"},
+      "expected": {"data_same_as_before": true, "settings_same_as_before": true, "message": "現在的紀錄存不出來，沒有還原"}
+    },
+    {
+      "id": "restore_replace_fails_before_write",
+      "description": "取代資料剛開始、還沒寫入任何資料就失敗：資料和設定維持原樣",
+      "source": "計劃 5. 步驟 5 的細節：取代第 3 步",
+      "input": {"operation": "還原", "file_kind": "完整備份", "fail_at": "取代資料：開始寫入之前", "now": "2026-12-09T21:50:00+08:00"},
+      "expected": {"data_same_as_before": true, "settings_same_as_before": true, "message": "還原沒有完成，紀錄維持原樣"}
+    },
+    {
+      "id": "restore_replace_fails_midway_full",
+      "description": "取代資料寫到一半失敗：資料和設定和還原前完全相同",
+      "source": "計劃 5. 步驟 5 的細節：取代第 3 步",
+      "input": {"operation": "還原", "file_kind": "完整備份", "fail_at": "取代資料：寫到一半", "now": "2026-12-09T21:50:00+08:00"},
+      "expected": {"data_same_as_before": true, "settings_same_as_before": true, "message": "還原沒有完成，紀錄維持原樣"}
+    },
+    {
+      "id": "restore_replace_fails_midway_db_only",
+      "description": "只有資料庫的檔取代資料寫到一半失敗：資料和設定和還原前完全相同",
+      "source": "計劃 5. 步驟 5 的細節：取代第 3 步",
+      "input": {"operation": "還原", "file_kind": "只有資料庫", "fail_at": "取代資料：寫到一半", "now": "2026-12-09T21:50:00+08:00"},
+      "expected": {"data_same_as_before": true, "settings_same_as_before": true, "message": "還原沒有完成，紀錄維持原樣"}
+    },
+    {
+      "id": "restore_replace_fails_before_commit",
+      "description": "四個表都寫完、還沒確定換上就失敗：資料和還原前完全相同",
+      "source": "計劃 5. 步驟 5 的細節：取代第 3 步",
+      "input": {"operation": "還原", "file_kind": "完整備份", "fail_at": "取代資料：全部寫完、還沒確定之前", "now": "2026-12-09T21:50:00+08:00"},
+      "expected": {"data_same_as_before": true, "settings_same_as_before": true, "message": "還原沒有完成，紀錄維持原樣"}
+    },
+    {
+      "id": "restore_settings_write_fails",
+      "description": "完整備份寫入設定失敗：資料和設定都和還原前完全相同",
+      "source": "計劃 5. 步驟 5 的細節：取代第 4 步；計劃 5. 步驟 5 的細節：自動測試（還原在任何一步失敗）",
+      "input": {"operation": "還原", "file_kind": "完整備份", "fail_at": "寫入設定", "now": "2026-12-09T21:50:00+08:00"},
+      "expected": {"data_same_as_before": true, "settings_same_as_before": true, "message": "還原沒有完成，紀錄維持原樣"}
+    }
+  ]
+}

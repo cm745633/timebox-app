@@ -1,0 +1,149 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+# 記下一段基本生活
+- tapOn: "基本生活"
+- tapOn: "開始 90 分鐘・基本生活"
+- extendedWaitUntil:
+    visible: "我停下來了"
+    timeout: 10000
+- tapOn: "我停下來了"
+- extendedWaitUntil:
+    visible: "記下來"
+    timeout: 10000
+- tapOn:
+    text: "✓"
+    index: 0
+- tapOn: "記下來"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+# 存完整備份
+- tapOn: "設定"
+- scrollUntilVisible:
+    element:
+      text: "備份與還原"
+    direction: DOWN
+- tapOn: "備份與還原"
+- extendedWaitUntil:
+    visible: "完整備份"
+    timeout: 10000
+- tapOn: "存到下載"
+- extendedWaitUntil:
+    visible: "已存到下載的時間盒備份資料夾"
+    timeout: 20000
+- takeScreenshot: restore_full_backup_saved
+- back
+# 改資料：刪掉遊戲
+- scrollUntilVisible:
+    element:
+      text: "分類"
+    direction: UP
+- tapOn: "分類"
+- extendedWaitUntil:
+    visible: "＋ 新增分類"
+    timeout: 10000
+# 第四列（遊戲）的刪除
+- tapOn:
+    text: "刪除"
+    index: 3
+- extendedWaitUntil:
+    visible: "刪除「遊戲」？"
+    timeout: 10000
+- tapOn:
+    text: "刪除"
+    below: "以前的紀錄照樣保留。"
+- assertNotVisible: "遊戲"
+- back
+# 改資料：再記下一段被動娛樂
+- tapOn: "計時"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- assertNotVisible: "遊戲"
+- tapOn: "被動娛樂"
+- tapOn: "開始 90 分鐘・被動娛樂"
+- extendedWaitUntil:
+    visible: "我停下來了"
+    timeout: 10000
+- tapOn: "我停下來了"
+- extendedWaitUntil:
+    visible: "記下來"
+    timeout: 10000
+- tapOn:
+    text: "×"
+    index: 0
+- tapOn: "記下來"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- takeScreenshot: restore_full_home_before_restore
+# 選剛存的完整備份
+- tapOn: "設定"
+- scrollUntilVisible:
+    element:
+      text: "備份與還原"
+    direction: DOWN
+- tapOn: "備份與還原"
+- extendedWaitUntil:
+    visible: "選備份檔"
+    timeout: 10000
+- tapOn: "選備份檔"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible: "時間盒備份-[0-9]{8}-[0-9]{4}.*\\.zip"
+    commands:
+      - tapOn: "Show roots"
+      - tapOn: "Downloads"
+      - tapOn: "時間盒備份"
+- extendedWaitUntil:
+    visible: "時間盒備份-[0-9]{8}-[0-9]{4}.*\\.zip"
+    timeout: 15000
+- takeScreenshot: restore_full_picker
+- tapOn:
+    text: "時間盒備份-[0-9]{8}-[0-9]{4}.*\\.zip"
+    index: 0
+- extendedWaitUntil:
+    visible: "用 [0-9]{1,2}/[0-9]{1,2} 的備份還原？"
+    timeout: 20000
+- assertVisible: "現在的紀錄會被備份檔取代。還原前會先把現在的紀錄另存一份到下載資料夾。"
+- assertVisible: "取消"
+- takeScreenshot: restore_full_confirm_dialog
+- tapOn: "還原"
+- extendedWaitUntil:
+    visible: "已還原"
+    timeout: 30000
+- takeScreenshot: restore_full_done_snackbar
+- assertVisible: "上次：[0-9]{1,2}/[0-9]{1,2} [0-9]{2}:[0-9]{2}"
+# 首頁的分類回到存備份時的樣子
+- tapOn: "計時"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- assertVisible: "遊戲"
+- assertVisible: "被動娛樂"
+- assertVisible: "興趣創作"
+- assertVisible: "基本生活"
+- takeScreenshot: restore_full_home_after_restore
+# 當天紀錄回到存備份時的樣子
+- tapOn: "一週"
+- extendedWaitUntil:
+    visible: "今天"
+    timeout: 10000
+- tapOn: "今天"
+- extendedWaitUntil:
+    visible: "睡前三題"
+    timeout: 10000
+- assertVisible: "基本生活"
+- assertNotVisible: "被動娛樂"
+- takeScreenshot: restore_full_day_record_after_restore

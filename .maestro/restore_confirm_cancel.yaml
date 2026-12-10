@@ -1,0 +1,99 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+# 存完整備份（四個分類）
+- tapOn: "設定"
+- scrollUntilVisible:
+    element:
+      text: "備份與還原"
+    direction: DOWN
+- tapOn: "備份與還原"
+- extendedWaitUntil:
+    visible: "完整備份"
+    timeout: 10000
+- tapOn: "存到下載"
+- extendedWaitUntil:
+    visible: "已存到下載的時間盒備份資料夾"
+    timeout: 20000
+- back
+# 刪掉遊戲
+- scrollUntilVisible:
+    element:
+      text: "分類"
+    direction: UP
+- tapOn: "分類"
+- extendedWaitUntil:
+    visible: "＋ 新增分類"
+    timeout: 10000
+# 第四列（遊戲）的刪除
+- tapOn:
+    text: "刪除"
+    index: 3
+- extendedWaitUntil:
+    visible: "刪除「遊戲」？"
+    timeout: 10000
+- tapOn:
+    text: "刪除"
+    below: "以前的紀錄照樣保留。"
+- assertNotVisible: "遊戲"
+- back
+# 選備份檔後按取消
+- scrollUntilVisible:
+    element:
+      text: "備份與還原"
+    direction: DOWN
+- tapOn: "備份與還原"
+- extendedWaitUntil:
+    visible: "選備份檔"
+    timeout: 10000
+- tapOn: "選備份檔"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible: "時間盒備份-[0-9]{8}-[0-9]{4}.*\\.zip"
+    commands:
+      - tapOn: "Show roots"
+      - tapOn: "Downloads"
+      - tapOn: "時間盒備份"
+- extendedWaitUntil:
+    visible: "時間盒備份-[0-9]{8}-[0-9]{4}.*\\.zip"
+    timeout: 15000
+- tapOn:
+    text: "時間盒備份-[0-9]{8}-[0-9]{4}.*\\.zip"
+    index: 0
+- extendedWaitUntil:
+    visible: "用 [0-9]{1,2}/[0-9]{1,2} 的備份還原？"
+    timeout: 20000
+- takeScreenshot: restore_cancel_confirm_dialog
+- tapOn: "取消"
+- extendedWaitUntil:
+    notVisible: "現在的紀錄會被備份檔取代。還原前會先把現在的紀錄另存一份到下載資料夾。"
+    timeout: 10000
+- assertNotVisible: "已還原"
+- assertVisible: "選備份檔"
+- takeScreenshot: restore_cancel_back_on_backup_page
+# 資料不變：遊戲仍然不在
+- tapOn: "計時"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- assertNotVisible: "遊戲"
+- assertVisible: "被動娛樂"
+- assertVisible: "興趣創作"
+- assertVisible: "基本生活"
+- takeScreenshot: restore_cancel_home_unchanged
+- tapOn: "設定"
+- scrollUntilVisible:
+    element:
+      text: "分類"
+    direction: UP
+- assertVisible: "3 個"

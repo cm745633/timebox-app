@@ -1,0 +1,79 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+# 第一次打開時已存了一份 timebox-*.db；接著刪掉遊戲
+- tapOn: "設定"
+- scrollUntilVisible:
+    element:
+      text: "分類"
+    direction: UP
+- tapOn: "分類"
+- extendedWaitUntil:
+    visible: "＋ 新增分類"
+    timeout: 10000
+# 第四列（遊戲）的刪除
+- tapOn:
+    text: "刪除"
+    index: 3
+- extendedWaitUntil:
+    visible: "刪除「遊戲」？"
+    timeout: 10000
+- tapOn:
+    text: "刪除"
+    below: "以前的紀錄照樣保留。"
+- assertNotVisible: "遊戲"
+- back
+# 用每天自動備份的檔還原
+- scrollUntilVisible:
+    element:
+      text: "備份與還原"
+    direction: DOWN
+- tapOn: "備份與還原"
+- extendedWaitUntil:
+    visible: "選備份檔"
+    timeout: 10000
+- tapOn: "選備份檔"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible: "timebox-.*\\.db"
+    commands:
+      - tapOn: "Show roots"
+      - tapOn: "Downloads"
+      - tapOn: "時間盒備份"
+- extendedWaitUntil:
+    visible: "timebox-.*\\.db"
+    timeout: 15000
+- takeScreenshot: restore_daily_picker
+- tapOn:
+    text: "timebox-.*\\.db"
+    index: 0
+- extendedWaitUntil:
+    visible: "用.*備份還原？"
+    timeout: 20000
+- assertVisible: "現在的紀錄會被備份檔取代。還原前會先把現在的紀錄另存一份到下載資料夾。"
+- takeScreenshot: restore_daily_confirm_dialog
+- tapOn: "還原"
+- extendedWaitUntil:
+    visible: "已還原"
+    timeout: 30000
+- takeScreenshot: restore_daily_done_snackbar
+# 首頁回到第一次打開時的四個分類
+- tapOn: "計時"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- assertVisible: "被動娛樂"
+- assertVisible: "興趣創作"
+- assertVisible: "基本生活"
+- assertVisible: "遊戲"
+- takeScreenshot: restore_daily_home_after_restore

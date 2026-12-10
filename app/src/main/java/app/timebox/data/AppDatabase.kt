@@ -30,6 +30,9 @@ interface CategoryDao {
 
     @Update
     suspend fun updateAll(items: List<CategoryEntity>)
+
+    @Query("DELETE FROM category")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -83,6 +86,16 @@ interface SessionDao {
 
     @Query("DELETE FROM session WHERE id = :id")
     suspend fun delete(id: Long): Int
+
+    /** Every session, the first-day test included, in creation order. */
+    @Query("SELECT * FROM session ORDER BY id")
+    suspend fun everything(): List<SessionEntity>
+
+    @Insert
+    suspend fun insertAll(items: List<SessionEntity>)
+
+    @Query("DELETE FROM session")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -98,6 +111,12 @@ interface DayDao {
 
     @Upsert
     suspend fun upsert(items: List<DayEntity>)
+
+    @Insert
+    suspend fun insertAll(items: List<DayEntity>)
+
+    @Query("DELETE FROM day")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -120,11 +139,17 @@ interface AlarmRecordDao {
     /** How many records say the reminder of [sessionId] went off. */
     @Query("SELECT COUNT(*) FROM alarm_record WHERE sessionId = :sessionId AND kind IN ('fire', 'test_fire')")
     suspend fun firedCount(sessionId: Long): Int
+
+    @Insert
+    suspend fun insertAll(items: List<AlarmRecordEntity>)
+
+    @Query("DELETE FROM alarm_record")
+    suspend fun deleteAll()
 }
 
 @Database(
     entities = [CategoryEntity::class, SessionEntity::class, DayEntity::class, AlarmRecordEntity::class],
-    version = 1,
+    version = AppDatabase.VERSION,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -136,9 +161,16 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         const val NAME = "timebox.db"
 
+        /** The database version; keep it equal to the version in @Database. */
+        const val VERSION = 1
+
+        /** The tables of the app; a backup without any of them is not the app's. */
+        val TABLES = listOf("category", "session", "day", "alarm_record")
+
         /** Migrations between versions go here; there is no destructive fallback. */
         val MIGRATIONS = arrayOf<androidx.room.migration.Migration>()
 
+        /** [name] is a file name in the app's database folder or an absolute path; null keeps it in memory. */
         fun open(context: Context, name: String? = NAME): AppDatabase {
             val builder = if (name == null) {
                 Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)

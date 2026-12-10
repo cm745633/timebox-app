@@ -4,7 +4,11 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.provider.OpenableColumns
+import app.timebox.export.BackupService
+import app.timebox.logic.BackupRules
+import app.timebox.logic.ExportRange
 import app.timebox.alarm.DeviceInfo
 import app.timebox.alarm.SoundPreview
 import app.timebox.alarm.Sounds
@@ -194,12 +198,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // Settings.
 
     fun openSettingsPage(page: SettingsPage) {
+        pendingRestore.value = null
         nav.value = nav.value.openSettings(page)
         preview.stop()
         app.events.log("settings_open", "page" to page.name)
     }
 
     fun settingsBack() {
+        pendingRestore.value = null
         nav.value = nav.value.settingsBack()
         preview.stop()
     }
@@ -331,6 +337,86 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             app.events.error("share", e)
             exportMessage.value = "分享失敗"
         }
+    }
+
+    // The export and backup pages.
+
+    /** A backup, a check of a picked file or a restore is running. */
+    val backupBusy = MutableStateFlow(false)
+
+    /** A picked file that passed the check, waiting for "還原" or "取消". */
+    data class PendingRestore(val inspection: BackupService.Inspection.Accepted, val title: String)
+
+    val pendingRestore = MutableStateFlow<PendingRestore?>(null)
+
+    private fun busy(what: String, block: suspend () -> Unit) {
+        if (backupBusy.value) return
+        backupBusy.value = true
+        viewModelScope.launch {
+            try {
+                block()
+            } catch (e: Exception) {
+                app.events.error(what, e)
+            } finally {
+                backupBusy.value = false
+            }
+        }
+    }
+
+    fun exportRecords(range: ExportRange, includeNotes: Boolean) = busy("export_records") {
+        snackbar.tryEmit(app.backups.saveExport(range, includeNotes, now()))
+    }
+
+    fun shareRecords(range: ExportRange, includeNotes: Boolean) = busy("export_records_share") {
+        try {
+            app.startActivity(app.backups.shareExport(range, includeNotes, now()))
+        } catch (e: Exception) {
+            app.events.error("export_records_share", e)
+            snackbar.tryEmit(SHARE_FAILED)
+        }
+    }
+
+    fun saveFullBackup() = busy("full_backup") {
+        snackbar.tryEmit(app.backups.saveFullBackup(now()))
+    }
+
+    /** A file picked under "從備份還原": checked first; the confirm dialog shows only for a usable backup. */
+    fun pickedBackup(uri: Uri) = busy("restore_check") {
+        val modified = withContext(Dispatchers.IO) { lastModified(uri) }
+        when (val r = app.backups.inspect { app.contentResolver.openInputStream(uri) ?: error("no stream") }) {
+            is BackupService.Inspection.Rejected -> snackbar.tryEmit(r.message)
+            is BackupService.Inspection.Accepted -> pendingRestore.value =
+                PendingRestore(r, BackupRules.confirmTitle(r.kind, r.createdAt, modified, now(), zone()))
+        }
+    }
+
+    fun cancelRestore() {
+        if (pendingRestore.value != null) app.events.log("restore_cancel")
+        pendingRestore.value = null
+    }
+
+    fun confirmRestore() {
+        val p = pendingRestore.value ?: return
+        pendingRestore.value = null
+        busy("restore") {
+            val message = app.backups.restore(p.inspection, now())
+            if (message == BackupRules.RESTORED) {
+                val s = app.settings.current()
+                setAppNightMode(app, s.darkMode)
+                home.value = HomeChoice.initial(s.defaultLengthMinutes)
+            }
+            snackbar.tryEmit(message)
+        }
+    }
+
+    /** The time the file picker gives for [uri], or null. */
+    private fun lastModified(uri: Uri): Long? = try {
+        app.contentResolver.query(uri, arrayOf(DocumentsContract.Document.COLUMN_LAST_MODIFIED), null, null, null)?.use { c ->
+            if (c.moveToFirst() && !c.isNull(0)) c.getLong(0).takeIf { it > 0 } else null
+        }
+    } catch (e: Exception) {
+        app.events.error("picker_modified", e)
+        null
     }
 
     fun pickPreset(minutes: Int) {
@@ -500,5 +586,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     companion object {
         const val TEST_MINUTES = 2
+        const val SHARE_FAILED = "分享失敗"
     }
 }

@@ -139,6 +139,19 @@ object WeekSummary {
         )
     }
 
+    /**
+     * The views of [dates] in the given order, from [days] already advanced to
+     * now (the last one is today). The export writes its days from these.
+     */
+    fun dayViews(days: List<Day>, categories: List<WeekCategory>, segments: List<Segment>, dates: List<LocalDate>): List<WeekDay> {
+        val today = days.last().date
+        val byDate = days.associateBy { it.date }
+        val order = categories.sortedWith(compareBy({ it.position }, { it.id }))
+        return dates.map { date ->
+            dayView(date, date == today, byDate[date], byDate[date]?.let { sessionsOf(it, segments) }.orEmpty(), order)
+        }
+    }
+
     private fun dayView(date: LocalDate, isToday: Boolean, day: Day?, sessions: List<Segment>, order: List<WeekCategory>): WeekDay {
         val list = sessions.map { it.session }
         val stack = order.mapNotNull { c ->

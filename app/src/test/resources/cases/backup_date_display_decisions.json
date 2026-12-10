@@ -1,0 +1,34 @@
+{
+  "topic": "比今年晚的年份也寫年份（確認視窗和「上次：」）",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "confirm_full_backup_next_year",
+      "description": "完整備份的建立時刻比今年晚：寫年份",
+      "source": "計劃 5. 步驟 5 出題時列出的（19）",
+      "input": {"kind": "confirm_title", "file_kind": "完整備份", "manifest_created_at": "2027-01-02T09:00:00+08:00", "picker_modified_at": "2026-12-09T09:00:00+08:00", "now": "2026-12-09T10:00:00+08:00"},
+      "expected": {"text": "用 2027/1/2 的備份還原？"}
+    },
+    {
+      "id": "confirm_db_only_later_year",
+      "description": "只有資料庫的檔的修改時刻比今年晚：寫年份",
+      "source": "計劃 5. 步驟 5 出題時列出的（19）",
+      "input": {"kind": "confirm_title", "file_kind": "只有資料庫", "manifest_created_at": null, "picker_modified_at": "2028-03-15T07:00:00+08:00", "now": "2026-12-09T10:00:00+08:00"},
+      "expected": {"text": "用 2028/3/15 的備份還原？"}
+    },
+    {
+      "id": "last_line_next_year",
+      "description": "上次完整備份的時刻比今年晚：寫年份",
+      "source": "計劃 5. 步驟 5 出題時列出的（19）",
+      "input": {"kind": "last_line", "last_full_backup_at": "2027-02-01T08:30:00+08:00", "now": "2026-12-09T10:00:00+08:00"},
+      "expected": {"text": "上次：2027/2/1 08:30"}
+    },
+    {
+      "id": "last_line_later_same_year",
+      "description": "上次完整備份的時刻比現在晚但是同一年：不寫年份",
+      "source": "計劃 5. 步驟 5 出題時列出的（19）；計劃 5. 步驟 5 的細節：備份與還原頁",
+      "input": {"kind": "last_line", "last_full_backup_at": "2026-12-20T22:00:00+08:00", "now": "2026-12-09T10:00:00+08:00"},
+      "expected": {"text": "上次：12/20 22:00"}
+    }
+  ]
+}

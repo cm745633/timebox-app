@@ -1,17 +1,14 @@
 package app.timebox.export
 
-import android.content.ContentValues
-import android.content.Context
 import android.content.Intent
 import android.database.sqlite.SQLiteDatabase
 import android.os.Build
-import android.os.Environment
-import android.provider.MediaStore
 import androidx.core.content.FileProvider
 import app.timebox.TimeboxApp
 import app.timebox.alarm.DeviceInfo
 import app.timebox.alarm.Ids
 import app.timebox.data.AlarmRecordEntity
+import app.timebox.data.AppDatabase
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import java.io.File
@@ -21,7 +18,7 @@ import java.time.format.DateTimeFormatter
 
 /** Alarm records and the event log as text, plus a full copy of the database. */
 object Export {
-    val TABLES = listOf("category", "session", "day", "alarm_record")
+    val TABLES = AppDatabase.TABLES
     private val fileTime = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneId.systemDefault())
 
     fun stamp(t: Long): String = fileTime.format(Instant.ofEpochMilli(t))
@@ -31,11 +28,11 @@ object Export {
      * write-ahead log), then opens the copy read-only and counts the rows of
      * each table. Throws if the copy cannot be read.
      */
-    fun copyDatabase(app: TimeboxApp, target: File): Map<String, Long> {
+    fun copyDatabase(db: AppDatabase, target: File): Map<String, Long> {
         target.parentFile?.mkdirs()
         target.delete()
         val path = target.absolutePath.replace("'", "''")
-        app.db.openHelper.writableDatabase.execSQL("VACUUM INTO '$path'")
+        db.openHelper.writableDatabase.execSQL("VACUUM INTO '$path'")
         return SQLiteDatabase.openDatabase(target.absolutePath, null, SQLiteDatabase.OPEN_READONLY).use { db ->
             TABLES.associateWith { t -> db.rawQuery("SELECT COUNT(*) FROM $t", null).use { c -> c.moveToFirst(); c.getLong(0) } }
         }
@@ -92,7 +89,7 @@ object Export {
         }
         val db = File(dir, "timebox-${stamp(now)}.db")
         val counts = try {
-            copyDatabase(app, db)
+            copyDatabase(app.db, db)
         } catch (e: Exception) {
             app.events.error("export_db_copy", e)
             db.delete()
@@ -103,34 +100,13 @@ object Export {
         return Files(text, db.takeIf { counts != null }, counts)
     }
 
-    /** Saves both files to Download (MediaStore needs no storage permission for the app's own files). */
+    /** Saves both files to the top of Download. */
     suspend fun saveToDownloads(app: TimeboxApp, now: Long): Files {
         val files = prepare(app, now)
-        writeDownload(app, files.text, "text/plain", Environment.DIRECTORY_DOWNLOADS)
-        files.database?.let { writeDownload(app, it, "application/octet-stream", Environment.DIRECTORY_DOWNLOADS) }
+        app.downloads.write("", files.text.name, "text/plain", files.text)
+        files.database?.let { app.downloads.write("", it.name, "application/octet-stream", it) }
         app.events.log("export_file", "database" to (files.database != null), "counts" to files.counts?.toString())
         return files
-    }
-
-    fun writeDownload(context: Context, file: File, mime: String, relativePath: String) {
-        val values = ContentValues().apply {
-            put(MediaStore.MediaColumns.DISPLAY_NAME, file.name)
-            put(MediaStore.MediaColumns.MIME_TYPE, mime)
-            put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath)
-            put(MediaStore.MediaColumns.IS_PENDING, 1)
-        }
-        val resolver = context.contentResolver
-        val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-            ?: error("MediaStore insert returned null")
-        try {
-            resolver.openOutputStream(uri)!!.use { out -> file.inputStream().use { it.copyTo(out) } }
-            values.clear()
-            values.put(MediaStore.MediaColumns.IS_PENDING, 0)
-            resolver.update(uri, values, null, null)
-        } catch (e: Exception) {
-            resolver.delete(uri, null, null)
-            throw e
-        }
     }
 
     suspend fun share(app: TimeboxApp, now: Long): Intent {

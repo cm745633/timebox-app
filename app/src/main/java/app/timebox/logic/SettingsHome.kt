@@ -4,8 +4,8 @@ import java.util.Locale
 
 /** What a row on the settings home page opens. */
 enum class SettingsAction {
-    CATEGORIES, DEFAULT_LENGTH, SOUND, BEDTIME_TIME, EXPORT,
-    NOTIFICATIONS, FULL_SCREEN, XIAOMI_LOCK_SCREEN, LOCK_TEST, APPEARANCE,
+    CATEGORIES, DEFAULT_LENGTH, SOUND, BEDTIME_TIME, EXPORT, BACKUP,
+    NOTIFICATIONS, FULL_SCREEN, XIAOMI_LOCK_SCREEN, LOCK_TEST, APPEARANCE, RUN_LOG,
 }
 
 /** The groups and rows of the settings home page, with the value on the right of each row. */
@@ -58,7 +58,13 @@ object SettingsHome {
             listOf(Row("聲音", soundValue(i.soundName, i.soundReadable), SettingsAction.SOUND, opensPage = true)),
         ),
         Group("睡前三題", listOf(Row("首頁出現的時間", ClockText.hhmm(i.bedtimeMinute), SettingsAction.BEDTIME_TIME))),
-        Group("紀錄", listOf(Row("匯出", null, SettingsAction.EXPORT, opensPage = true))),
+        Group(
+            "紀錄",
+            listOf(
+                Row("匯出", null, SettingsAction.EXPORT, opensPage = true),
+                Row("備份與還原", null, SettingsAction.BACKUP, opensPage = true),
+            ),
+        ),
         Group(
             "權限",
             listOfNotNull(
@@ -72,7 +78,13 @@ object SettingsHome {
                 Row("再做一次鎖定試響", null, SettingsAction.LOCK_TEST, opensPage = true),
             ),
         ),
-        Group("其他", listOf(Row("外觀", null, SettingsAction.APPEARANCE, opensPage = true))),
+        Group(
+            "其他",
+            listOf(
+                Row("外觀", null, SettingsAction.APPEARANCE, opensPage = true),
+                Row("運作紀錄", null, SettingsAction.RUN_LOG, opensPage = true),
+            ),
+        ),
     )
 }
 

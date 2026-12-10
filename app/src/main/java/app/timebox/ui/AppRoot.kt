@@ -6,6 +6,9 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import app.timebox.logic.BackupRules
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -384,6 +387,8 @@ private fun Tabs(vm: MainViewModel, nav: Navigation, now: Long, hints: List<Hint
 private fun SettingsTab(vm: MainViewModel, page: SettingsPage, categories: List<CategoryEntity>, exportMessage: String?) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val device by vm.device.collectAsStateWithLifecycle()
+    val backupBusy by vm.backupBusy.collectAsStateWithLifecycle()
+    val pendingRestore by vm.pendingRestore.collectAsStateWithLifecycle()
     val s = settings ?: return
     val context = LocalContext.current
     if (page != SettingsPage.HOME) BackHandler { vm.settingsBack() }
@@ -416,6 +421,8 @@ private fun SettingsTab(vm: MainViewModel, page: SettingsPage, categories: List<
                     SettingsAction.CATEGORIES -> vm.openSettingsPage(SettingsPage.CATEGORIES)
                     SettingsAction.SOUND -> vm.openSettingsPage(SettingsPage.SOUND)
                     SettingsAction.EXPORT -> vm.openSettingsPage(SettingsPage.EXPORT)
+                    SettingsAction.BACKUP -> vm.openSettingsPage(SettingsPage.BACKUP)
+                    SettingsAction.RUN_LOG -> vm.openSettingsPage(SettingsPage.RUN_LOG)
                     SettingsAction.APPEARANCE -> vm.openSettingsPage(SettingsPage.APPEARANCE)
                     SettingsAction.DEFAULT_LENGTH, SettingsAction.BEDTIME_TIME -> dialog = a
                     SettingsAction.NOTIFICATIONS -> openSettings(context, "notifications")
@@ -425,7 +432,29 @@ private fun SettingsTab(vm: MainViewModel, page: SettingsPage, categories: List<
                 }
             })
         }
-        SettingsPage.EXPORT -> ExportPage(vm::exportToDownloads, vm::share, exportMessage, vm::settingsBack)
+        SettingsPage.EXPORT -> ExportPage(vm::exportRecords, vm::shareRecords, vm::settingsBack, busy = backupBusy)
+        SettingsPage.BACKUP -> {
+            val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                if (uri != null) vm.pickedBackup(uri)
+            }
+            var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+            LaunchedEffect(s.lastFullBackupAt) { now = System.currentTimeMillis() }
+            BackupPage(
+                lastLine = BackupRules.lastLine(s.lastFullBackupAt, now, vm.zone()),
+                busy = backupBusy,
+                onSave = vm::saveFullBackup,
+                onPick = {
+                    try {
+                        picker.launch(arrayOf("*/*"))
+                    } catch (e: Exception) {
+                        context.timebox.events.error("open_picker", e)
+                    }
+                },
+                onBack = vm::settingsBack,
+            )
+            pendingRestore?.let { p -> RestoreConfirmDialog(p.title, onRestore = vm::confirmRestore, onCancel = vm::cancelRestore) }
+        }
+        SettingsPage.RUN_LOG -> RunLogPage(vm::exportToDownloads, vm::share, exportMessage, vm::settingsBack)
         SettingsPage.CATEGORIES -> CategoriesSettings(vm, categories)
         SettingsPage.SOUND, SettingsPage.SOUND_PHONE, SettingsPage.SOUND_CUSTOM -> SoundSettings(vm, page, sound, soundReadable)
         SettingsPage.APPEARANCE -> AppearancePage(s.accent, s.darkMode, vm::setAccent, vm::setDarkMode, vm::settingsBack)

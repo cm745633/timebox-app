@@ -1,4 +1,4 @@
-# Used by broadcasts.sh, not part of the main suite: ends the session and exports the records.
+# Used by broadcasts.sh, not part of the main suite: ends the session and saves the run log.
 appId: app.timebox
 ---
 - launchApp:
@@ -15,8 +15,12 @@ appId: app.timebox
     visible: "多久（分鐘）"
     timeout: 10000
 - tapOn: "設定"
-- tapOn: "匯出"
-- tapOn: "匯出紀錄（存到下載）"
+- scrollUntilVisible:
+    element:
+      text: "運作紀錄"
+    direction: DOWN
+- tapOn: "運作紀錄"
+- tapOn: "存到下載"
 - extendedWaitUntil:
     visible: "已存到下載.*"
     timeout: 15000

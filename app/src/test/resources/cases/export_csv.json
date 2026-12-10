@@ -1,0 +1,302 @@
+{
+  "topic": "匯出的 CSV：標題列、每一列每一格的值、檔名和寫法",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "basic_recorded_and_skipped_notes_off",
+      "description": "不包含備註時沒有備註欄；開始和結束到分、秒捨去；分鐘和多用照毫秒算後捨去；已跳過的段結束和多用留空；跨午夜的段照開始時刻算日期；試響的段不列",
+      "source": "計劃 5. 步驟 5 的細節：CSV；步驟 3 的細節：每段的長度、多用分鐘",
+      "input": {
+        "categories": [
+          {"id": "c1", "name": "被動娛樂", "order": 0, "on_home": true},
+          {"id": "c2", "name": "興趣創作", "order": 1, "on_home": true},
+          {"id": "c3", "name": "基本生活", "order": 2, "on_home": true},
+          {"id": "c4", "name": "遊戲", "order": 3, "on_home": true}
+        ],
+        "first_day": {"date": "2026-12-14", "start": "2026-12-14T09:00:00+08:00"},
+        "days": [
+          {"date": "2026-12-14", "end": "2026-12-14T23:00:00+08:00", "end_kind": "填完",
+           "bedtime": {"sleep": "✓", "meals": "✓", "duties": "×", "note": null, "filled_at": "2026-12-14T23:00:00+08:00"}}
+        ],
+        "segments": [
+          {"id": "t", "category": "c1", "length_min": 2, "start": "2026-12-14T09:02:00+08:00", "scheduled": "2026-12-14T09:04:00+08:00", "end": "2026-12-14T09:05:00+08:00", "status": "已記下", "relaxed": "✓", "small_thing": "✓", "note": null, "trial": true},
+          {"id": "p1", "category": "c1", "length_min": 90, "start": "2026-12-14T13:05:45+08:00", "scheduled": "2026-12-14T14:35:45+08:00", "end": "2026-12-14T14:42:10+08:00", "status": "已記下", "relaxed": "✓", "small_thing": "×", "note": "看完一集", "trial": false},
+          {"id": "p2", "category": "c2", "length_min": 60, "start": "2026-12-14T23:10:00+08:00", "scheduled": "2026-12-15T00:10:00+08:00", "end": "2026-12-15T00:05:30+08:00", "status": "已記下", "relaxed": "×", "small_thing": null, "note": null, "trial": false},
+          {"id": "p3", "category": "c3", "length_min": 30, "start": "2026-12-15T08:00:00+08:00", "scheduled": "2026-12-15T08:30:00+08:00", "end": "2026-12-15T08:40:00+08:00", "status": "已跳過", "relaxed": null, "small_thing": null, "note": null, "trial": false}
+        ],
+        "now": "2026-12-15T18:00:00+08:00",
+        "range": "最近 7 天",
+        "include_notes": false
+      },
+      "expected": {
+        "file_name": "時間盒紀錄-20261214-20261215.csv",
+        "has_note_column": false,
+        "header": ["日期", "開始", "結束", "分類", "設定長度（分）", "分鐘", "多用（分）", "輕鬆", "小事", "狀態"],
+        "rows": [
+          ["2026-12-14", "2026-12-14 13:05", "2026-12-14 14:42", "被動娛樂", "90", "96", "6", "✓", "×", "已記下"],
+          ["2026-12-15", "2026-12-14 23:10", "2026-12-15 00:05", "興趣創作", "60", "55", "0", "×", "", "已記下"],
+          ["2026-12-15", "2026-12-15 08:00", "", "基本生活", "30", "30", "", "", "", "已跳過"]
+        ]
+      }
+    },
+    {
+      "id": "all_notes_on_deleted_category_same_start",
+      "description": "包含備註時最後多一欄備註；刪掉的分類照存的名稱；開始時刻相同的兩段照建立先後；先答一題再跳過的段照樣寫出答案；沒有備註和空備註都是空格子",
+      "source": "計劃 5. 步驟 5 的細節：CSV；步驟 3 審查時再定的（開始時刻相同照建立先後）",
+      "input": {
+        "categories": [
+          {"id": "c1", "name": "被動娛樂", "order": 0, "on_home": true},
+          {"id": "c2", "name": "讀書", "order": 1, "on_home": false},
+          {"id": "c3", "name": "基本生活", "order": 2, "on_home": true}
+        ],
+        "first_day": {"date": "2027-02-01", "start": "2027-02-01T08:00:00+08:00"},
+        "days": [],
+        "segments": [
+          {"id": "q1", "category": "c2", "length_min": 45, "start": "2027-02-01T20:00:00+08:00", "scheduled": "2027-02-01T20:45:00+08:00", "end": "2027-02-01T20:50:00+08:00", "status": "已記下", "relaxed": "✓", "small_thing": "✓", "note": "第三章", "trial": false},
+          {"id": "q2", "category": "c1", "length_min": 30, "start": "2027-02-01T20:00:00+08:00", "scheduled": "2027-02-01T20:30:00+08:00", "end": "2027-02-01T20:35:00+08:00", "status": "已跳過", "relaxed": "✓", "small_thing": null, "note": "", "trial": false},
+          {"id": "q3", "category": "c3", "length_min": 120, "start": "2027-02-02T07:00:00+08:00", "scheduled": "2027-02-02T09:00:00+08:00", "end": "2027-02-02T08:15:00+08:00", "status": "已記下", "relaxed": null, "small_thing": "✓", "note": null, "trial": false}
+        ],
+        "now": "2027-02-02T21:00:00+08:00",
+        "range": "全部",
+        "include_notes": true
+      },
+      "expected": {
+        "file_name": "時間盒紀錄-20270201-20270202.csv",
+        "has_note_column": true,
+        "header": ["日期", "開始", "結束", "分類", "設定長度（分）", "分鐘", "多用（分）", "輕鬆", "小事", "狀態", "備註"],
+        "rows": [
+          ["2027-02-01", "2027-02-01 20:00", "2027-02-01 20:50", "讀書", "45", "50", "5", "✓", "✓", "已記下", "第三章"],
+          ["2027-02-01", "2027-02-01 20:00", "", "被動娛樂", "30", "30", "", "✓", "", "已跳過", ""],
+          ["2027-02-02", "2027-02-02 07:00", "2027-02-02 08:15", "基本生活", "120", "75", "0", "", "✓", "已記下", ""]
+        ]
+      }
+    },
+    {
+      "id": "recent14_no_segment_in_range",
+      "description": "範圍內沒有任何段時只有標題列；範圍外的段和試響的段不列",
+      "source": "計劃 5. 步驟 5 的細節：CSV（沒有任何段時只有標題列）、匯出頁（哪幾天）",
+      "input": {
+        "categories": [
+          {"id": "c1", "name": "被動娛樂", "order": 0, "on_home": true},
+          {"id": "c2", "name": "興趣創作", "order": 1, "on_home": true},
+          {"id": "c3", "name": "基本生活", "order": 2, "on_home": true},
+          {"id": "c4", "name": "遊戲", "order": 3, "on_home": true}
+        ],
+        "first_day": {"date": "2027-04-01", "start": "2027-04-01T10:00:00+08:00"},
+        "days": [],
+        "segments": [
+          {"id": "t", "category": "c1", "length_min": 2, "start": "2027-04-01T10:02:00+08:00", "scheduled": "2027-04-01T10:04:00+08:00", "end": "2027-04-01T10:05:00+08:00", "status": "已記下", "relaxed": "✓", "small_thing": "✓", "note": null, "trial": true},
+          {"id": "o1", "category": "c1", "length_min": 30, "start": "2027-04-03T10:00:00+08:00", "scheduled": "2027-04-03T10:30:00+08:00", "end": "2027-04-03T10:20:00+08:00", "status": "已記下", "relaxed": "✓", "small_thing": "✓", "note": "外面", "trial": false}
+        ],
+        "now": "2027-04-20T12:00:00+08:00",
+        "range": "最近 14 天",
+        "include_notes": true
+      },
+      "expected": {
+        "file_name": "時間盒紀錄-20270407-20270420.csv",
+        "has_note_column": true,
+        "header": ["日期", "開始", "結束", "分類", "設定長度（分）", "分鐘", "多用（分）", "輕鬆", "小事", "狀態", "備註"],
+        "rows": []
+      }
+    },
+    {
+      "id": "cross_year_belongs_to_previous_day",
+      "description": "跨年時，元旦凌晨開始的段照換日規則算在 12/31；剛好 6:00 開始的段算下一天；多用不滿 1 分鐘寫 0",
+      "source": "計劃 5. 步驟 5 的細節：CSV（日期是那一段屬於哪一天）；資料結構的換日；步驟 2 的開始 ≤ t < 結束",
+      "input": {
+        "categories": [
+          {"id": "c1", "name": "被動娛樂", "order": 0, "on_home": true},
+          {"id": "c2", "name": "興趣創作", "order": 1, "on_home": true},
+          {"id": "c3", "name": "基本生活", "order": 2, "on_home": true},
+          {"id": "c4", "name": "遊戲", "order": 3, "on_home": true},
+          {"id": "c5", "name": "運動", "order": 4, "on_home": true}
+        ],
+        "first_day": {"date": "2026-12-30", "start": "2026-12-30T08:00:00+08:00"},
+        "days": [],
+        "segments": [
+          {"id": "r1", "category": "c5", "length_min": 30, "start": "2027-01-01T02:00:10+08:00", "scheduled": "2027-01-01T02:30:10+08:00", "end": "2027-01-01T02:50:09+08:00", "status": "已記下", "relaxed": "✓", "small_thing": "✓", "note": null, "trial": false},
+          {"id": "r2", "category": "c1", "length_min": 120, "start": "2027-01-01T06:00:00+08:00", "scheduled": "2027-01-01T08:00:00+08:00", "end": "2027-01-01T08:00:59+08:00", "status": "已記下", "relaxed": "×", "small_thing": "✓", "note": null, "trial": false}
+        ],
+        "now": "2027-01-01T09:00:00+08:00",
+        "range": "最近 7 天",
+        "include_notes": false
+      },
+      "expected": {
+        "file_name": "時間盒紀錄-20261230-20270101.csv",
+        "has_note_column": false,
+        "header": ["日期", "開始", "結束", "分類", "設定長度（分）", "分鐘", "多用（分）", "輕鬆", "小事", "狀態"],
+        "rows": [
+          ["2026-12-31", "2027-01-01 02:00", "2027-01-01 02:50", "運動", "30", "49", "19", "✓", "✓", "已記下"],
+          ["2027-01-01", "2027-01-01 06:00", "2027-01-01 08:00", "被動娛樂", "120", "120", "0", "×", "✓", "已記下"]
+        ]
+      }
+    },
+    {
+      "id": "format_bom_crlf",
+      "description": "CSV 開頭是 UTF-8 的 BOM，記錄之間用 CRLF；一般的資料列不加引號",
+      "source": "計劃 5. 匯出（UTF-8 加 BOM）；步驟 5 的細節：CSV（BOM、CRLF、RFC 4180）",
+      "input": {
+        "categories": [
+          {"id": "c1", "name": "被動娛樂", "order": 0, "on_home": true},
+          {"id": "c2", "name": "興趣創作", "order": 1, "on_home": true},
+          {"id": "c3", "name": "基本生活", "order": 2, "on_home": true},
+          {"id": "c4", "name": "遊戲", "order": 3, "on_home": true}
+        ],
+        "first_day": {"date": "2027-06-01", "start": "2027-06-01T09:00:00+08:00"},
+        "days": [],
+        "segments": [
+          {"id": "f1", "category": "c3", "length_min": 60, "start": "2027-06-01T10:00:00+08:00", "scheduled": "2027-06-01T11:00:00+08:00", "end": "2027-06-01T10:40:00+08:00", "status": "已記下", "relaxed": "✓", "small_thing": "✓", "note": null, "trial": false}
+        ],
+        "now": "2027-06-01T15:00:00+08:00",
+        "range": "最近 7 天",
+        "include_notes": false
+      },
+      "expected": {
+        "file_name": "時間盒紀錄-20270601-20270601.csv",
+        "starts_with_bom": true,
+        "record_separator": "\r\n",
+        "has_note_column": false,
+        "header": ["日期", "開始", "結束", "分類", "設定長度（分）", "分鐘", "多用（分）", "輕鬆", "小事", "狀態"],
+        "rows": [
+          ["2027-06-01", "2027-06-01 10:00", "2027-06-01 10:40", "基本生活", "60", "40", "0", "✓", "✓", "已記下"]
+        ],
+        "raw_records": [
+          {"row": 1, "raw": "2027-06-01,2027-06-01 10:00,2027-06-01 10:40,基本生活,60,40,0,✓,✓,已記下"}
+        ]
+      }
+    },
+    {
+      "id": "format_name_with_comma",
+      "description": "分類名稱裡有逗號時，那一格加引號；讀回來是原本的名稱",
+      "source": "計劃 5. 步驟 5 的細節：CSV（照 RFC 4180 加引號）",
+      "input": {
+        "categories": [
+          {"id": "c1", "name": "讀書,寫字", "order": 0, "on_home": true}
+        ],
+        "first_day": {"date": "2027-06-02", "start": "2027-06-02T09:00:00+08:00"},
+        "days": [],
+        "segments": [
+          {"id": "f2", "category": "c1", "length_min": 60, "start": "2027-06-02T10:00:00+08:00", "scheduled": "2027-06-02T11:00:00+08:00", "end": "2027-06-02T11:00:00+08:00", "status": "已記下", "relaxed": "✓", "small_thing": null, "note": null, "trial": false}
+        ],
+        "now": "2027-06-02T15:00:00+08:00",
+        "range": "最近 7 天",
+        "include_notes": false
+      },
+      "expected": {
+        "file_name": "時間盒紀錄-20270602-20270602.csv",
+        "starts_with_bom": true,
+        "record_separator": "\r\n",
+        "has_note_column": false,
+        "header": ["日期", "開始", "結束", "分類", "設定長度（分）", "分鐘", "多用（分）", "輕鬆", "小事", "狀態"],
+        "rows": [
+          ["2027-06-02", "2027-06-02 10:00", "2027-06-02 11:00", "讀書,寫字", "60", "60", "0", "✓", "", "已記下"]
+        ],
+        "raw_records": [
+          {"row": 1, "raw": "2027-06-02,2027-06-02 10:00,2027-06-02 11:00,\"讀書,寫字\",60,60,0,✓,,已記下"}
+        ]
+      }
+    },
+    {
+      "id": "format_note_with_quotes",
+      "description": "備註裡有雙引號時，那一格加引號、引號重複一次；讀回來是原本的備註",
+      "source": "計劃 5. 步驟 5 的細節：CSV（照 RFC 4180 加引號）",
+      "input": {
+        "categories": [
+          {"id": "c1", "name": "被動娛樂", "order": 0, "on_home": true},
+          {"id": "c2", "name": "興趣創作", "order": 1, "on_home": true},
+          {"id": "c3", "name": "基本生活", "order": 2, "on_home": true},
+          {"id": "c4", "name": "遊戲", "order": 3, "on_home": true}
+        ],
+        "first_day": {"date": "2027-06-03", "start": "2027-06-03T09:00:00+08:00"},
+        "days": [],
+        "segments": [
+          {"id": "f3", "category": "c1", "length_min": 30, "start": "2027-06-03T10:00:00+08:00", "scheduled": "2027-06-03T10:30:00+08:00", "end": "2027-06-03T10:31:00+08:00", "status": "已記下", "relaxed": "×", "small_thing": "×", "note": "看完\"第一集\"", "trial": false}
+        ],
+        "now": "2027-06-03T15:00:00+08:00",
+        "range": "最近 7 天",
+        "include_notes": true
+      },
+      "expected": {
+        "file_name": "時間盒紀錄-20270603-20270603.csv",
+        "starts_with_bom": true,
+        "record_separator": "\r\n",
+        "has_note_column": true,
+        "header": ["日期", "開始", "結束", "分類", "設定長度（分）", "分鐘", "多用（分）", "輕鬆", "小事", "狀態", "備註"],
+        "rows": [
+          ["2027-06-03", "2027-06-03 10:00", "2027-06-03 10:31", "被動娛樂", "30", "31", "1", "×", "×", "已記下", "看完\"第一集\""]
+        ],
+        "raw_records": [
+          {"row": 1, "raw": "2027-06-03,2027-06-03 10:00,2027-06-03 10:31,被動娛樂,30,31,1,×,×,已記下,\"看完\"\"第一集\"\"\""}
+        ]
+      }
+    },
+    {
+      "id": "format_note_with_newline_and_comma",
+      "description": "備註裡有換行或逗號時，那一格加引號，換行原樣留在引號裡；讀回來是原本的備註",
+      "source": "計劃 5. 步驟 5 的細節：CSV（照 RFC 4180 加引號）",
+      "input": {
+        "categories": [
+          {"id": "c1", "name": "被動娛樂", "order": 0, "on_home": true},
+          {"id": "c2", "name": "興趣創作", "order": 1, "on_home": true},
+          {"id": "c3", "name": "基本生活", "order": 2, "on_home": true},
+          {"id": "c4", "name": "遊戲", "order": 3, "on_home": true}
+        ],
+        "first_day": {"date": "2027-06-04", "start": "2027-06-04T09:00:00+08:00"},
+        "days": [],
+        "segments": [
+          {"id": "f4a", "category": "c2", "length_min": 60, "start": "2027-06-04T10:00:00+08:00", "scheduled": "2027-06-04T11:00:00+08:00", "end": "2027-06-04T11:05:00+08:00", "status": "已記下", "relaxed": "✓", "small_thing": "✓", "note": "看完一集\n明天繼續", "trial": false},
+          {"id": "f4b", "category": "c3", "length_min": 30, "start": "2027-06-04T13:00:00+08:00", "scheduled": "2027-06-04T13:30:00+08:00", "end": "2027-06-04T13:40:00+08:00", "status": "已跳過", "relaxed": null, "small_thing": null, "note": "洗碗,倒垃圾", "trial": false}
+        ],
+        "now": "2027-06-04T15:00:00+08:00",
+        "range": "最近 7 天",
+        "include_notes": true
+      },
+      "expected": {
+        "file_name": "時間盒紀錄-20270604-20270604.csv",
+        "starts_with_bom": true,
+        "record_separator": "\r\n",
+        "has_note_column": true,
+        "header": ["日期", "開始", "結束", "分類", "設定長度（分）", "分鐘", "多用（分）", "輕鬆", "小事", "狀態", "備註"],
+        "rows": [
+          ["2027-06-04", "2027-06-04 10:00", "2027-06-04 11:05", "興趣創作", "60", "65", "5", "✓", "✓", "已記下", "看完一集\n明天繼續"],
+          ["2027-06-04", "2027-06-04 13:00", "", "基本生活", "30", "30", "", "", "", "已跳過", "洗碗,倒垃圾"]
+        ],
+        "raw_records": [
+          {"row": 1, "raw": "2027-06-04,2027-06-04 10:00,2027-06-04 11:05,興趣創作,60,65,5,✓,✓,已記下,\"看完一集\n明天繼續\""},
+          {"row": 2, "raw": "2027-06-04,2027-06-04 13:00,,基本生活,30,30,,,,已跳過,\"洗碗,倒垃圾\""}
+        ]
+      }
+    },
+    {
+      "id": "format_name_with_quotes",
+      "description": "分類名稱裡有雙引號時，那一格加引號、引號重複一次；包含備註但那段沒有備註時最後一格是空的",
+      "source": "計劃 5. 步驟 5 的細節：CSV（照 RFC 4180 加引號、沒有備註就空）",
+      "input": {
+        "categories": [
+          {"id": "c1", "name": "晨跑\"五點\"", "order": 0, "on_home": true}
+        ],
+        "first_day": {"date": "2027-06-05", "start": "2027-06-05T06:10:00+08:00"},
+        "days": [],
+        "segments": [
+          {"id": "f5", "category": "c1", "length_min": 30, "start": "2027-06-05T06:30:00+08:00", "scheduled": "2027-06-05T07:00:00+08:00", "end": "2027-06-05T07:00:30+08:00", "status": "已記下", "relaxed": "✓", "small_thing": "✓", "note": null, "trial": false}
+        ],
+        "now": "2027-06-05T15:00:00+08:00",
+        "range": "最近 7 天",
+        "include_notes": true
+      },
+      "expected": {
+        "file_name": "時間盒紀錄-20270605-20270605.csv",
+        "starts_with_bom": true,
+        "record_separator": "\r\n",
+        "has_note_column": true,
+        "header": ["日期", "開始", "結束", "分類", "設定長度（分）", "分鐘", "多用（分）", "輕鬆", "小事", "狀態", "備註"],
+        "rows": [
+          ["2027-06-05", "2027-06-05 06:30", "2027-06-05 07:00", "晨跑\"五點\"", "30", "30", "0", "✓", "✓", "已記下", ""]
+        ],
+        "raw_records": [
+          {"row": 1, "raw": "2027-06-05,2027-06-05 06:30,2027-06-05 07:00,\"晨跑\"\"五點\"\"\",30,30,0,✓,✓,已記下,"}
+        ]
+      }
+    }
+  ]
+}

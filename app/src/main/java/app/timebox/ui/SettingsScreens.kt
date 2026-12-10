@@ -15,6 +15,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
+import app.timebox.logic.BackupRules
+import app.timebox.logic.ExportRange
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.AlertDialog
@@ -104,17 +116,123 @@ fun SettingsRow(title: String, value: String?, subtitle: String? = null, opensPa
     )
 }
 
-/** The export page. The two buttons are the ones step 2 put on the settings tab. */
+/** The run log page: the reminder records, the event log and a database copy, saved to Download or shared. */
 @Composable
-fun ExportPage(onExport: () -> Unit, onShare: () -> Unit, message: String?, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun RunLogPage(onSave: () -> Unit, onShare: () -> Unit, message: String?, onBack: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize()) {
-        BackTopBar("匯出", onBack)
+        BackTopBar("運作紀錄", onBack)
         Page(Modifier.weight(1f)) {
-            ActionButton("匯出紀錄（存到下載）", onClick = onExport, modifier = Modifier.fillMaxWidth())
-            ActionButton("分享紀錄", onClick = onShare, filled = false, modifier = Modifier.fillMaxWidth())
+            ActionButton("存到下載", onClick = onSave, modifier = Modifier.fillMaxWidth())
+            ActionButton("分享", onClick = onShare, filled = false, modifier = Modifier.fillMaxWidth())
             if (message != null) Text(message, color = Quiet)
         }
     }
+}
+
+/** A row that is one choice of a single-choice list: radio button, then the label. */
+@Composable
+private fun RadioRow(label: String, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .selectable(selected = selected, onClick = onClick, role = Role.Tab)
+            .clearAndSetSemantics {
+                text = AnnotatedString(label)
+                this.selected = selected
+                role = Role.Tab
+                this.onClick { onClick(); true }
+            }
+            .padding(horizontal = 24.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Text(label, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+/**
+ * The export page: range, notes on or off, and the same two files saved to
+ * Download or shared. It opens on "最近 7 天" with notes off every time.
+ */
+@Composable
+fun ExportPage(onSave: (ExportRange, Boolean) -> Unit, onShare: (ExportRange, Boolean) -> Unit, onBack: () -> Unit, busy: Boolean = false) {
+    var range by rememberSaveable { mutableStateOf(ExportRange.LAST_7) }
+    var notes by rememberSaveable { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize()) {
+        BackTopBar("匯出", onBack)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            GroupTitle("範圍")
+            Column(Modifier.selectableGroup()) {
+                ExportRange.entries.forEach { r -> RadioRow(r.label, r == range) { range = r } }
+            }
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .toggleable(value = notes, onValueChange = { notes = it }, role = Role.Switch)
+                    .clearAndSetSemantics {
+                        text = AnnotatedString("包含備註")
+                        toggleableState = ToggleableState(notes)
+                        role = Role.Switch
+                        this.onClick { notes = !notes; true }
+                    }
+                    .padding(horizontal = 24.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("包含備註", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Switch(checked = notes, onCheckedChange = null)
+            }
+            Text(
+                "文字一份、表格（CSV）一份",
+                color = Quiet,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
+            )
+            Column(Modifier.padding(horizontal = 24.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                ActionButton("存到下載", onClick = { onSave(range, notes) }, enabled = !busy, modifier = Modifier.fillMaxWidth())
+                ActionButton("分享", onClick = { onShare(range, notes) }, enabled = !busy, filled = false, modifier = Modifier.fillMaxWidth())
+            }
+        }
+    }
+}
+
+/**
+ * The backup page: "完整備份" with the time of the last one, and "從備份還原".
+ * While [busy] the buttons are off and a progress circle shows.
+ */
+@Composable
+fun BackupPage(lastLine: String, busy: Boolean, onSave: () -> Unit, onPick: () -> Unit, onBack: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        BackTopBar("備份與還原", onBack)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            GroupTitle("完整備份")
+            Text(
+                lastLine,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
+            )
+            ActionButton("存到下載", onClick = onSave, enabled = !busy, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp).fillMaxWidth())
+            HorizontalDivider(Modifier.padding(top = 8.dp))
+            GroupTitle("從備份還原")
+            ActionButton("選備份檔", onClick = onPick, enabled = !busy, filled = false, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp).fillMaxWidth())
+            if (busy) {
+                Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            }
+        }
+    }
+}
+
+/** "用 12/1 的備份還原？" with "取消" and "還原". */
+@Composable
+fun RestoreConfirmDialog(title: String, onRestore: () -> Unit, onCancel: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text(title) },
+        text = { Text(BackupRules.CONFIRM_TEXT) },
+        confirmButton = { DialogButton("還原", onClick = onRestore) },
+        dismissButton = { DialogButton("取消", onClick = onCancel) },
+    )
 }
 
 /** A dialog button whose text and enabled state are on one accessibility node. */

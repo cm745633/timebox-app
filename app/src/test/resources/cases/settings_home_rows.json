@@ -5,7 +5,7 @@
     {
       "id": "fresh_install_not_xiaomi",
       "description": "剛裝好、不是小米手機、權限都開",
-      "source": "計劃 4. 設定・步驟 4 的細節・設定首頁；草圖第 6 輪",
+      "source": "計劃 4. 設定・步驟 4 的細節・設定首頁；草圖第 6 輪；計劃 5・步驟 5 的細節・設定首頁",
       "input": {
         "homeCategoryCount": 4,
         "defaultLength": 90,
@@ -57,6 +57,10 @@
               {
                 "title": "匯出",
                 "value": null
+              },
+              {
+                "title": "備份與還原",
+                "value": null
               }
             ]
           },
@@ -82,12 +86,15 @@
               {
                 "title": "外觀",
                 "value": null
+              },
+              {
+                "title": "運作紀錄",
+                "value": null
               }
             ]
           }
         ],
         "absentRows": [
-          "備份與還原",
           "使用說明",
           "鎖定畫面顯示（小米）"
         ]
@@ -96,7 +103,7 @@
     {
       "id": "xiaomi_permissions_off",
       "description": "小米手機、通知和全螢幕都沒開、其他設定改過",
-      "source": "計劃 4. 設定・步驟 4 的細節・設定首頁；草圖第 6 輪",
+      "source": "計劃 4. 設定・步驟 4 的細節・設定首頁；草圖第 6 輪；計劃 5・步驟 5 的細節・設定首頁",
       "input": {
         "homeCategoryCount": 6,
         "defaultLength": 45,
@@ -148,6 +155,10 @@
               {
                 "title": "匯出",
                 "value": null
+              },
+              {
+                "title": "備份與還原",
+                "value": null
               }
             ]
           },
@@ -178,12 +189,15 @@
               {
                 "title": "外觀",
                 "value": null
+              },
+              {
+                "title": "運作紀錄",
+                "value": null
               }
             ]
           }
         ],
         "absentRows": [
-          "備份與還原",
           "使用說明"
         ]
       }
@@ -191,7 +205,7 @@
     {
       "id": "no_categories_sound_unreadable",
       "description": "首頁沒有分類、聲音讀不到、只開了通知",
-      "source": "計劃 4. 設定・步驟 4 的細節・設定首頁、聲音（讀不到時）",
+      "source": "計劃 4. 設定・步驟 4 的細節・設定首頁、聲音（讀不到時）；計劃 5・步驟 5 的細節・設定首頁",
       "input": {
         "homeCategoryCount": 0,
         "defaultLength": 120,
@@ -243,6 +257,10 @@
               {
                 "title": "匯出",
                 "value": null
+              },
+              {
+                "title": "備份與還原",
+                "value": null
               }
             ]
           },
@@ -268,12 +286,15 @@
               {
                 "title": "外觀",
                 "value": null
+              },
+              {
+                "title": "運作紀錄",
+                "value": null
               }
             ]
           }
         ],
         "absentRows": [
-          "備份與還原",
           "使用說明",
           "鎖定畫面顯示（小米）"
         ]
@@ -282,7 +303,7 @@
     {
       "id": "bedtime_nine_two_digits",
       "description": "睡前時間 9 點寫成兩位數的 09:00",
-      "source": "計劃 4. 設定・步驟 4 的細節・步驟 4 出題時列出的（9）",
+      "source": "計劃 4. 設定・步驟 4 的細節・步驟 4 出題時列出的（9）；計劃 5・步驟 5 的細節・設定首頁",
       "input": {
         "homeCategoryCount": 4,
         "defaultLength": 90,
@@ -334,6 +355,10 @@
               {
                 "title": "匯出",
                 "value": null
+              },
+              {
+                "title": "備份與還原",
+                "value": null
               }
             ]
           },
@@ -359,12 +384,15 @@
               {
                 "title": "外觀",
                 "value": null
+              },
+              {
+                "title": "運作紀錄",
+                "value": null
               }
             ]
           }
         ],
         "absentRows": [
-          "備份與還原",
           "使用說明",
           "鎖定畫面顯示（小米）"
         ]

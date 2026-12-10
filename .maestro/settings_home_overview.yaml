@@ -27,10 +27,11 @@ appId: app.timebox
 - takeScreenshot: settings_home_top
 - scrollUntilVisible:
     element:
-      text: "外觀"
+      text: "運作紀錄"
     direction: DOWN
 - assertVisible: "紀錄"
 - assertVisible: "匯出"
+- assertVisible: "備份與還原"
 - assertVisible: "權限"
 - assertVisible: "通知"
 - assertVisible: "已開"
@@ -38,11 +39,17 @@ appId: app.timebox
 - assertVisible: "再做一次鎖定試響"
 - assertVisible: "其他"
 - assertVisible: "外觀"
-- assertNotVisible: "備份與還原"
+- assertVisible: "運作紀錄"
 - assertNotVisible: "使用說明"
 - assertNotVisible: "鎖定畫面顯示（小米）"
 - takeScreenshot: settings_home_bottom
 - tapOn: "匯出"
-- assertVisible: "匯出紀錄（存到下載）"
-- assertVisible: "分享紀錄"
+- assertVisible: "最近 7 天"
+- assertVisible: "最近 14 天"
+- assertVisible: "全部"
+- assertVisible: "包含備註"
+- assertVisible: "存到下載"
+- assertVisible: "分享"
+- assertNotVisible: "匯出紀錄（存到下載）"
+- assertNotVisible: "在手機上看"
 - takeScreenshot: settings_export_page

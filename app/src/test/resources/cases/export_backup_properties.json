@@ -1,0 +1,118 @@
+{
+  "topic": "匯出、備份與還原一定永遠成立的性質（屬性測試用隨機資料）",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "backup_restore_roundtrip",
+      "description": "存完整備份後再用它還原，四個表每一列和五個設定都和備份前相同",
+      "source": "計劃 5. 步驟 5 的細節：自動測試（性質）",
+      "input": {"generate": "隨機的分類（含不在首頁的）、天、段（各種狀態、有無備註、試響的段）、提醒紀錄，隨機的五個合法設定；段裡沒有計時中和時間到還沒回答（避免還原後的重排改到狀態）"},
+      "expected": {"property": "存完整備份，接著把資料和設定改成另一組隨機內容，再用剛存的檔還原；分類、天、段、提醒紀錄四個表的每一列每一欄，以及五個設定，都和存備份當時完全相同"}
+    },
+    {
+      "id": "restore_failure_keeps_data",
+      "description": "還原在任何一步失敗，資料都和還原前相同",
+      "source": "計劃 5. 步驟 5 的細節：自動測試（性質）、取代",
+      "input": {"generate": "隨機的現有資料和設定、隨機的合法備份檔；隨機選一個失敗的地方：另存還原前的檔、複製到暫存、檢查、升級、取代資料表的中途、寫入設定"},
+      "expected": {"property": "失敗後四個表每一列和五個設定都和按「還原」之前完全相同，排著的提醒也和之前相同"}
+    },
+    {
+      "id": "check_does_not_touch_source",
+      "description": "檢查選的檔時不改動原檔",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔（檢查都在暫存資料夾的複本上做，原檔不動）",
+      "input": {"generate": "隨機的檔：合法的完整備份、合法的資料庫複本、各種不收的檔"},
+      "expected": {"property": "檢查前後原檔的每個位元組都相同"}
+    },
+    {
+      "id": "pre_restore_file_restores_previous_state",
+      "description": "還原前另存的檔再拿來還原，回到還原前的樣子",
+      "source": "計劃 5. 步驟 5 的細節：取代第 1 步",
+      "input": {"generate": "隨機的現有資料和設定（段裡沒有計時中和時間到還沒回答）、隨機的合法備份檔"},
+      "expected": {"property": "用備份檔還原後，再用這次產生的「時間盒還原前-*.zip」還原，四個表和五個設定都和第一次還原之前相同"}
+    },
+    {
+      "id": "csv_roundtrip",
+      "description": "CSV 用程式庫讀回來，每一格和原本的值相同",
+      "source": "計劃 5. 步驟 5 的細節：自動測試（性質）",
+      "input": {"generate": "隨機的分類名稱和備註，含逗號、雙引號、LF、CR、CRLF、中文、前後空白、全形空白；隨機的段和範圍；包含備註開和關"},
+      "expected": {"property": "去掉開頭的 BOM 後用 CSV 程式庫照 RFC 4180 讀回，每一列的分類格等於那一段的分類存的名稱，備註格等於那一段的備註去掉前後空白後的值（沒有備註、或去掉後是空的，是空字串），列數等於範圍內不是試響的段數"}
+    },
+    {
+      "id": "csv_known_end_columns",
+      "description": "結束和多用只有已記下的段有值",
+      "source": "計劃 5. 步驟 5 的細節：CSV",
+      "input": {"generate": "隨機的段，各種狀態"},
+      "expected": {"property": "狀態格是「已記下」的列，結束格和多用格都有值，多用 ≥ 0；其他列結束格和多用格都是空的；每一列分鐘格 ≥ 0"}
+    },
+    {
+      "id": "csv_sorted_old_to_new",
+      "description": "CSV 的列照開始時刻由舊到新",
+      "source": "計劃 5. 步驟 5 的細節：CSV",
+      "input": {"generate": "隨機的段，建立順序和開始時刻打亂，可能有開始時刻相同的段"},
+      "expected": {"property": "每一列的開始時刻都不早於前一列；開始時刻相同的列照建立的先後"}
+    },
+    {
+      "id": "text_total_equals_category_sum",
+      "description": "文字檔每天的總時間等於分類那一行相加",
+      "source": "計劃 5. 步驟 5 的細節：自動測試（性質）",
+      "input": {"generate": "隨機的分類、天、段（含不到 1 分鐘的段、已跳過的段、刪掉的分類）、範圍"},
+      "expected": {"property": "每一天標題上的總時間（換回分鐘）等於分類那一行各分類的分鐘相加；沒有分類那一行時總時間是「0 分」或沒寫"}
+    },
+    {
+      "id": "text_total_equals_csv_minutes",
+      "description": "文字檔每天的總時間等於 CSV 裡那一天各列分鐘相加",
+      "source": "計劃 5. 步驟 5 的細節：文字檔、CSV（分鐘照一週檢視的每段長度）",
+      "input": {"generate": "同一組隨機資料、範圍，同時產生文字檔和 CSV"},
+      "expected": {"property": "每個日期在文字檔標題上的總時間，等於 CSV 裡日期格是那一天的各列分鐘格相加；CSV 沒有那一天的列時，文字檔標題不寫總時間"}
+    },
+    {
+      "id": "text_days_match_range",
+      "description": "文字檔的天數和順序照範圍",
+      "source": "計劃 5. 步驟 5 的細節：匯出頁（哪幾天）、文字檔",
+      "input": {"generate": "隨機的第一天、今天、範圍"},
+      "expected": {"property": "文字檔裡天的段數等於範圍列出的日期數，日期由新到舊、一天不缺；範圍列出的日期連續、最後一個是今天、沒有早於第一天的；最近 7 天和最近 14 天的天數是 7 或 14 和（今天 − 第一天 + 1）的較小者"}
+    },
+    {
+      "id": "text_notes_toggle",
+      "description": "不包含備註的文字檔就是包含備註的文字檔拿掉備註那幾行",
+      "source": "計劃 5. 步驟 5 的細節：文字檔（包含備註時）",
+      "input": {"generate": "隨機資料（備註含 LF、CR、CRLF、連續換行、tab、前後空白、只有空白或全形空白），分類名稱不以「・」開頭"},
+      "expected": {"property": "包含備註的檔拿掉所有以「・」開頭的行，等於不包含備註的檔；每一行都不含 CR 或 LF 字元"}
+    },
+    {
+      "id": "trial_never_exported",
+      "description": "試響的段永遠不進匯出",
+      "source": "計劃 5. 步驟 5 的細節：匯出頁（第一天的鎖定試響不算）",
+      "input": {"generate": "隨機資料，加上隨機的試響段"},
+      "expected": {"property": "加上或拿掉試響的段，文字檔和 CSV 的內容都完全相同"}
+    },
+    {
+      "id": "daily_cleanup_keeps_full_backups",
+      "description": "每天自動備份的清理不刪完整備份和還原前另存的檔",
+      "source": "計劃 5. 步驟 5 的細節：完整備份檔（只動 timebox-*.db）",
+      "input": {"generate": "時間盒備份資料夾裡隨機數量的 timebox-*.db、時間盒備份-*.zip、時間盒還原前-*.zip，然後觸發每天自動備份"},
+      "expected": {"property": "所有時間盒備份-*.zip 和時間盒還原前-*.zip 都還在、內容不變；timebox-*.db 最多留 7 份"}
+    },
+    {
+      "id": "restore_no_overdue_running",
+      "description": "還原後沒有排定時刻已過 1 分鐘以上還在計時中的段",
+      "source": "計劃 5. 步驟 5 的細節：取代第 5 步",
+      "input": {"generate": "備份裡隨機一段計時中或時間到還沒回答的段，排定時刻和還原時刻隨機（含相差 59,999、60,000、60,001 毫秒）"},
+      "expected": {"property": "還原後狀態是計時中的段，排定時刻都晚於（還原時刻 − 60,000 毫秒），而且都排了提醒在原本的排定時刻；排定時刻 ≤（還原時刻 − 60,000 毫秒）的計時中段都變成時間到還沒回答"}
+    },
+    {
+      "id": "full_backup_zip_contents",
+      "description": "完整備份檔的 zip 裡剛好三個檔，manifest 記了該記的欄位",
+      "source": "計劃 5. 步驟 5 的細節：完整備份檔；步驟 5 出題時列出的（7、8、9、10）",
+      "input": {"generate": "隨機的分類、天、段、提醒紀錄，隨機的時鐘時刻，用「存到下載」存一份完整備份"},
+      "expected": {"property": "zip 裡剛好是 timebox.db、settings.json、manifest.json 三個檔，沒有別的檔或資料夾；manifest.json 是 JSON，格式版本是 1，app 的版本名稱和版本號等於這個 app 的，資料庫版本等於 app 現在的資料庫版本，也等於 timebox.db 檔頭的 user_version，建立時刻換成台北時間後和存檔時的時鐘比到分相同；timebox.db 的 PRAGMA integrity_check 是 ok"}
+    },
+    {
+      "id": "full_backup_settings_only_five",
+      "description": "完整備份檔的 settings.json 只有五個設定，不放自訂音檔和內部狀態",
+      "source": "計劃 5. 步驟 5 的細節：完整備份檔（settings.json、自訂聲音的音檔不放進備份、不放進備份的內部狀態）",
+      "input": {"generate": "隨機的五個合法設定（聲音含手機預設鬧鐘聲、手機內建的聲音、自訂的聲音且複本在 app 裡），隨機的內部狀態（上次每天自動備份的時刻、上次完整備份的時刻、通知權限問過沒有、試響關卡的狀態）"},
+      "expected": {"property": "settings.json 是 JSON 物件，鍵剛好是五個設定（預設長度、睡前那條的時間、聲音、主色、深色模式），讀回來的值和存檔時的設定相同；zip 裡沒有任何音檔，選的是自訂聲音時 settings.json 照樣記著選了它；設定和資料相同、只換一組內部狀態再存一次（時鐘相同），兩份的 settings.json 和 manifest.json 內容完全相同"}
+    }
+  ]
+}

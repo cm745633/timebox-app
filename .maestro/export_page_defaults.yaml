@@ -1,0 +1,70 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+- tapOn: "設定"
+- scrollUntilVisible:
+    element:
+      text: "匯出"
+    direction: DOWN
+- tapOn: "匯出"
+- extendedWaitUntil:
+    visible: "文字一份、表格（CSV）一份"
+    timeout: 10000
+- assertVisible: "最近 7 天"
+- assertVisible: "最近 14 天"
+- assertVisible: "全部"
+- assertVisible: "包含備註"
+- assertVisible: "存到下載"
+- assertVisible: "分享"
+- assertNotVisible: "在手機上看"
+- assertVisible:
+    text: "最近 7 天"
+    selected: true
+- assertVisible:
+    text: "全部"
+    selected: false
+- assertVisible:
+    text: "包含備註"
+    checked: false
+- takeScreenshot: export_page_defaults
+- tapOn: "存到下載"
+- extendedWaitUntil:
+    visible: "已存到下載"
+    timeout: 15000
+- takeScreenshot: export_saved_snackbar
+- tapOn: "全部"
+- tapOn: "包含備註"
+- assertVisible:
+    text: "全部"
+    selected: true
+- assertVisible:
+    text: "包含備註"
+    checked: true
+- takeScreenshot: export_page_changed
+- back
+- extendedWaitUntil:
+    visible: "紀錄"
+    timeout: 10000
+- tapOn: "匯出"
+- extendedWaitUntil:
+    visible: "文字一份、表格（CSV）一份"
+    timeout: 10000
+- assertVisible:
+    text: "最近 7 天"
+    selected: true
+- assertVisible:
+    text: "全部"
+    selected: false
+- assertVisible:
+    text: "包含備註"
+    checked: false
+- takeScreenshot: export_page_reopened_defaults

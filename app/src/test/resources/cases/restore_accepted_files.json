@@ -1,0 +1,146 @@
+{
+  "topic": "選了一個檔要還原時，收不收、收的話是哪一種、不收的話是哪一句訊息",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "full_backup_valid",
+      "description": "zip 裡有 manifest.json、timebox.db、settings.json 的完整備份檔收下，種類是完整備份",
+      "source": "計劃 5. 步驟 5 的細節：完整備份檔、收哪些檔",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"format_version": 1, "db_version": "current"}, "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": "valid"}},
+      "expected": {"accepted": true, "kind": "完整備份"}
+    },
+    {
+      "id": "full_backup_any_file_name",
+      "description": "看內容不看檔名：完整備份檔的檔名改成 .txt 照樣收下",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔（不看檔名和副檔名）",
+      "input": {"file": {"type": "zip", "display_name": "紀錄.txt", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"format_version": 1, "db_version": "current"}, "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": "valid"}},
+      "expected": {"accepted": true, "kind": "完整備份"}
+    },
+    {
+      "id": "full_backup_settings_missing_keys",
+      "description": "settings.json 讀得出來但少了幾個設定，照樣收下",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔（缺的設定保留現在的值）",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261208-0930.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"format_version": 1, "db_version": "current"}, "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": "valid_missing_keys"}},
+      "expected": {"accepted": true, "kind": "完整備份"}
+    },
+    {
+      "id": "pre_restore_file_is_full_backup",
+      "description": "還原前另存的檔和完整備份同一種格式，收下",
+      "source": "計劃 5. 步驟 5 的細節：取代第 1 步（照完整備份的格式另存）",
+      "input": {"file": {"type": "zip", "display_name": "時間盒還原前-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"format_version": 1, "db_version": "current"}, "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": "valid"}},
+      "expected": {"accepted": true, "kind": "完整備份"}
+    },
+    {
+      "id": "db_only_daily_backup",
+      "description": "每天自動備份或運作紀錄匯出的資料庫複本（資料庫版本 1）收下，種類是只有資料庫",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔（只有資料庫的檔）；步驟 5 的自動測試（舊版備份）",
+      "input": {"file": {"type": "sqlite", "display_name": "timebox-20261209.db", "db": {"user_version": 1, "tables": "app", "missing_tables": [], "damage": null}}},
+      "expected": {"accepted": true, "kind": "只有資料庫"}
+    },
+    {
+      "id": "db_only_any_file_name",
+      "description": "看內容不看檔名：資料庫複本的檔名改成 .txt 照樣收下",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔（不看檔名和副檔名）",
+      "input": {"file": {"type": "sqlite", "display_name": "時間盒紀錄-20261203-20261209.txt", "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": null}}},
+      "expected": {"accepted": true, "kind": "只有資料庫"}
+    },
+    {
+      "id": "plain_text_named_db",
+      "description": "內容是純文字的檔，即使檔名像每天自動備份，也不收",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔",
+      "input": {"file": {"type": "text", "display_name": "timebox-20261209.db", "text_content": "時間盒紀錄\n2026/12/3 – 2026/12/9\n"}},
+      "expected": {"accepted": false, "message": "這不是時間盒的備份檔"}
+    },
+    {
+      "id": "exported_csv",
+      "description": "匯出的 CSV 不收",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔",
+      "input": {"file": {"type": "text", "display_name": "時間盒紀錄-20261203-20261209.csv", "text_content": "\uFEFF日期,開始,結束,分類,設定長度（分）,分鐘,多用（分）,輕鬆,小事,狀態\r\n"}},
+      "expected": {"accepted": false, "message": "這不是時間盒的備份檔"}
+    },
+    {
+      "id": "empty_file",
+      "description": "空檔不收",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔",
+      "input": {"file": {"type": "empty", "display_name": "timebox-20261209.db"}},
+      "expected": {"accepted": false, "message": "這不是時間盒的備份檔"}
+    },
+    {
+      "id": "random_bytes",
+      "description": "既不是 zip 也不是 SQLite 的檔不收",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔",
+      "input": {"file": {"type": "random", "display_name": "時間盒備份-20261209-2150.zip", "length_bytes": 4096}},
+      "expected": {"accepted": false, "message": "這不是時間盒的備份檔"}
+    },
+    {
+      "id": "sqlite_unrelated_tables",
+      "description": "別的 SQLite 資料庫（沒有 app 的表）不收",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔（缺了 app 的表）",
+      "input": {"file": {"type": "sqlite", "display_name": "other.db", "db": {"user_version": 1, "tables": "unrelated", "missing_tables": [], "damage": null}}},
+      "expected": {"accepted": false, "message": "這不是時間盒的備份檔"}
+    },
+    {
+      "id": "db_only_missing_reminder_table",
+      "description": "資料庫複本缺了提醒紀錄的表，不收",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔（缺了 app 的表）",
+      "input": {"file": {"type": "sqlite", "display_name": "timebox-20261209.db", "db": {"user_version": "current", "tables": "app", "missing_tables": ["提醒紀錄"], "damage": null}}},
+      "expected": {"accepted": false, "message": "這不是時間盒的備份檔"}
+    },
+    {
+      "id": "full_backup_missing_segment_table",
+      "description": "完整備份檔裡的資料庫缺了段的表，不收",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔（缺了 app 的表）",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"format_version": 1, "db_version": "current"}, "db": {"user_version": "current", "tables": "app", "missing_tables": ["段"], "damage": null}, "settings_json": "valid"}},
+      "expected": {"accepted": false, "message": "這不是時間盒的備份檔"}
+    },
+    {
+      "id": "full_backup_newer_format",
+      "description": "manifest 的格式版本比這個 app 新，不收",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔（格式版本比這個 app 新）",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20270301-0800.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"format_version": 2, "db_version": "current"}, "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": "valid"}},
+      "expected": {"accepted": false, "message": "這個備份是比較新的版本做的，先更新 app 再還原"}
+    },
+    {
+      "id": "full_backup_newer_db_version",
+      "description": "完整備份檔的資料庫版本比這個 app 新，不收",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔（資料庫版本比這個 app 新）；完整備份檔（比 app 新的備份不收）",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20270301-0800.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"format_version": 1, "db_version": "current+1"}, "db": {"user_version": "current+1", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": "valid"}},
+      "expected": {"accepted": false, "message": "這個備份是比較新的版本做的，先更新 app 再還原"}
+    },
+    {
+      "id": "db_only_newer_db_version",
+      "description": "只有資料庫的檔，資料庫版本比這個 app 新，不收",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔（資料庫版本比這個 app 新）",
+      "input": {"file": {"type": "sqlite", "display_name": "timebox-20270301.db", "db": {"user_version": "current+1", "tables": "app", "missing_tables": [], "damage": null}}},
+      "expected": {"accepted": false, "message": "這個備份是比較新的版本做的，先更新 app 再還原"}
+    },
+    {
+      "id": "db_only_integrity_fail",
+      "description": "資料庫打得開但完整性檢查不過，不收",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔（PRAGMA integrity_check 不過）",
+      "input": {"file": {"type": "sqlite", "display_name": "timebox-20261209.db", "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": "integrity_fail"}}},
+      "expected": {"accepted": false, "message": "這個備份檔讀不出來"}
+    },
+    {
+      "id": "db_only_unopenable",
+      "description": "開頭是 SQLite 的檔頭、其餘是亂碼的檔打不開，不收",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔（打不開）",
+      "input": {"file": {"type": "sqlite", "display_name": "timebox-20261209.db", "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": "unopenable"}}},
+      "expected": {"accepted": false, "message": "這個備份檔讀不出來"}
+    },
+    {
+      "id": "full_backup_integrity_fail",
+      "description": "完整備份檔裡的資料庫完整性檢查不過，不收",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔（PRAGMA integrity_check 不過）",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"format_version": 1, "db_version": "current"}, "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": "integrity_fail"}, "settings_json": "valid"}},
+      "expected": {"accepted": false, "message": "這個備份檔讀不出來"}
+    },
+    {
+      "id": "full_backup_settings_unreadable",
+      "description": "完整備份檔的 settings.json 不是讀得出來的 JSON，不收",
+      "source": "計劃 5. 步驟 5 的細節：收哪些檔（settings.json 讀不出來）",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"format_version": 1, "db_version": "current"}, "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": "unreadable"}},
+      "expected": {"accepted": false, "message": "這個備份檔讀不出來"}
+    }
+  ]
+}

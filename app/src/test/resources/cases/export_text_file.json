@@ -1,0 +1,286 @@
+{
+  "topic": "匯出的文字檔：每一行的內容和檔名",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "recent7_before_first_day_notes_off",
+      "description": "範圍選最近 7 天時，第一天之前的日期不列；列出有段的天、已跳過的段、睡前沒填的天；不包含備註時不寫任何備註",
+      "source": "計劃 5. 步驟 5 的細節：匯出頁（哪幾天、檔名）、文字檔；步驟 3 的細節：每段的長度、多用分鐘、詳細",
+      "input": {
+        "categories": [
+          {"id": "c1", "name": "被動娛樂", "order": 0, "on_home": true},
+          {"id": "c2", "name": "興趣創作", "order": 1, "on_home": true},
+          {"id": "c3", "name": "基本生活", "order": 2, "on_home": true},
+          {"id": "c4", "name": "遊戲", "order": 3, "on_home": true}
+        ],
+        "first_day": {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00"},
+        "days": [
+          {"date": "2026-12-07", "end": "2026-12-07T22:30:00+08:00", "end_kind": "填完",
+           "bedtime": {"sleep": "✓", "meals": "✓", "duties": "✓", "note": "早點睡", "filled_at": "2026-12-07T22:30:00+08:00"}}
+        ],
+        "segments": [
+          {"id": "s1", "category": "c3", "length_min": 90, "start": "2026-12-07T10:00:00+08:00", "scheduled": "2026-12-07T11:30:00+08:00", "end": "2026-12-07T10:45:30+08:00", "status": "已記下", "relaxed": "✓", "small_thing": "✓", "note": null, "trial": false},
+          {"id": "s2", "category": "c1", "length_min": 90, "start": "2026-12-07T14:00:00+08:00", "scheduled": "2026-12-07T15:30:00+08:00", "end": "2026-12-07T15:35:20+08:00", "status": "已記下", "relaxed": "✓", "small_thing": "×", "note": "看完一集", "trial": false},
+          {"id": "s3", "category": "c4", "length_min": 60, "start": "2026-12-08T13:00:00+08:00", "scheduled": "2026-12-08T14:00:00+08:00", "end": "2026-12-08T14:37:10+08:00", "status": "已記下", "relaxed": "×", "small_thing": "✓", "note": null, "trial": false},
+          {"id": "s4", "category": "c1", "length_min": 90, "start": "2026-12-08T20:00:00+08:00", "scheduled": "2026-12-08T21:30:00+08:00", "end": "2026-12-08T21:40:00+08:00", "status": "已跳過", "relaxed": null, "small_thing": null, "note": "看到一半\n明天繼續", "trial": false},
+          {"id": "s5", "category": "c2", "length_min": 30, "start": "2026-12-09T09:00:00+08:00", "scheduled": "2026-12-09T09:30:00+08:00", "end": "2026-12-09T09:30:00+08:00", "status": "已記下", "relaxed": "✓", "small_thing": null, "note": null, "trial": false}
+        ],
+        "now": "2026-12-09T20:00:00+08:00",
+        "range": "最近 7 天",
+        "include_notes": false
+      },
+      "expected": {
+        "file_name": "時間盒紀錄-20261207-20261209.txt",
+        "lines": [
+          "時間盒紀錄",
+          "2026/12/7 – 2026/12/9",
+          "",
+          "12/9 三　30 分",
+          "興趣創作 30 分",
+          "睡前三題還沒填",
+          "輕鬆 ✓　多 0 分",
+          "",
+          "12/8 二　3 小時 7 分",
+          "被動娛樂 1 小時 30 分　遊戲 1 小時 37 分",
+          "睡前三題還沒填",
+          "輕鬆 ×　小事 ✓　多 37 分",
+          "",
+          "12/7 一　2 小時 20 分",
+          "被動娛樂 1 小時 35 分　基本生活 45 分",
+          "睡眠 ✓　三餐 ✓　該做的事 ✓",
+          "輕鬆 ✓✓　小事 ✓×　多 5 分"
+        ]
+      }
+    },
+    {
+      "id": "all_deleted_category_trial_short_segment",
+      "description": "範圍選全部；刪掉的分類的段照存的名稱和排序列出；試響的段不算；不到 1 分鐘的段算進「0 分」但不進分類那一行；睡前只填一部分、沒段只有睡前、完全空白的天",
+      "source": "計劃 5. 步驟 5 的細節：文字檔；步驟 3 的細節第 2、4、6、15 條；資料結構的分類",
+      "input": {
+        "categories": [
+          {"id": "c1", "name": "被動娛樂", "order": 0, "on_home": true},
+          {"id": "c2", "name": "讀書", "order": 1, "on_home": false},
+          {"id": "c3", "name": "基本生活", "order": 2, "on_home": true}
+        ],
+        "first_day": {"date": "2026-12-10", "start": "2026-12-10T08:00:00+08:00"},
+        "days": [
+          {"date": "2026-12-10", "end": "2026-12-10T23:00:00+08:00", "end_kind": "填完",
+           "bedtime": {"sleep": "✓", "meals": null, "duties": null, "note": null, "filled_at": "2026-12-10T23:00:00+08:00"}},
+          {"date": "2026-12-12", "end": "2026-12-12T22:00:00+08:00", "end_kind": "填完",
+           "bedtime": {"sleep": "×", "meals": "✓", "duties": "×", "note": null, "filled_at": "2026-12-12T22:00:00+08:00"}}
+        ],
+        "segments": [
+          {"id": "t", "category": "c1", "length_min": 2, "start": "2026-12-10T08:05:00+08:00", "scheduled": "2026-12-10T08:07:00+08:00", "end": "2026-12-10T08:08:00+08:00", "status": "已記下", "relaxed": "✓", "small_thing": "✓", "note": null, "trial": true},
+          {"id": "a", "category": "c2", "length_min": 60, "start": "2026-12-10T10:00:00+08:00", "scheduled": "2026-12-10T11:00:00+08:00", "end": "2026-12-10T11:20:59+08:00", "status": "已記下", "relaxed": "✓", "small_thing": "✓", "note": null, "trial": false},
+          {"id": "b", "category": "c3", "length_min": 30, "start": "2026-12-10T12:00:00+08:00", "scheduled": "2026-12-10T12:30:00+08:00", "end": "2026-12-10T12:00:40+08:00", "status": "已記下", "relaxed": "×", "small_thing": null, "note": null, "trial": false},
+          {"id": "c", "category": "c1", "length_min": 90, "start": "2026-12-13T09:00:00+08:00", "scheduled": "2026-12-13T10:30:00+08:00", "end": "2026-12-13T09:00:30+08:00", "status": "已記下", "relaxed": "✓", "small_thing": "✓", "note": null, "trial": false}
+        ],
+        "now": "2026-12-13T11:00:00+08:00",
+        "range": "全部",
+        "include_notes": false
+      },
+      "expected": {
+        "file_name": "時間盒紀錄-20261210-20261213.txt",
+        "lines": [
+          "時間盒紀錄",
+          "2026/12/10 – 2026/12/13",
+          "",
+          "12/13 日　0 分",
+          "睡前三題還沒填",
+          "輕鬆 ✓　小事 ✓　多 0 分",
+          "",
+          "12/12 六",
+          "睡眠 ×　三餐 ✓　該做的事 ×",
+          "",
+          "12/11 五",
+          "",
+          "12/10 四　1 小時 20 分",
+          "讀書 1 小時 20 分",
+          "睡眠 ✓",
+          "輕鬆 ✓×　小事 ✓　多 20 分"
+        ]
+      }
+    },
+    {
+      "id": "recent14_cross_year",
+      "description": "範圍選最近 14 天且跨年；範圍那一行寫年份；範圍前一天的段（包括日曆日期在範圍內、但照換日屬於前一天的段）不列；跨午夜的段照開始時刻算到下一天",
+      "source": "計劃 5. 步驟 5 的細節：匯出頁、文字檔；資料結構的換日",
+      "input": {
+        "categories": [
+          {"id": "c1", "name": "被動娛樂", "order": 0, "on_home": true},
+          {"id": "c2", "name": "興趣創作", "order": 1, "on_home": true},
+          {"id": "c3", "name": "基本生活", "order": 2, "on_home": true},
+          {"id": "c4", "name": "遊戲", "order": 3, "on_home": true}
+        ],
+        "first_day": {"date": "2026-11-01", "start": "2026-11-01T09:00:00+08:00"},
+        "days": [
+          {"date": "2026-12-31", "end": "2026-12-31T23:50:00+08:00", "end_kind": "填完",
+           "bedtime": {"sleep": "✓", "meals": "✓", "duties": "✓", "note": null, "filled_at": "2026-12-31T23:50:00+08:00"}}
+        ],
+        "segments": [
+          {"id": "e1", "category": "c1", "length_min": 90, "start": "2026-12-20T15:00:00+08:00", "scheduled": "2026-12-20T16:30:00+08:00", "end": "2026-12-20T16:40:00+08:00", "status": "已記下", "relaxed": "✓", "small_thing": "✓", "note": null, "trial": false},
+          {"id": "e2", "category": "c3", "length_min": 30, "start": "2026-12-21T05:30:00+08:00", "scheduled": "2026-12-21T06:00:00+08:00", "end": "2026-12-21T06:10:00+08:00", "status": "已記下", "relaxed": "✓", "small_thing": "✓", "note": null, "trial": false},
+          {"id": "e3", "category": "c2", "length_min": 60, "start": "2026-12-31T20:00:00+08:00", "scheduled": "2026-12-31T21:00:00+08:00", "end": "2026-12-31T21:05:00+08:00", "status": "已記下", "relaxed": "✓", "small_thing": "✓", "note": null, "trial": false},
+          {"id": "e4", "category": "c1", "length_min": 60, "start": "2026-12-31T23:55:00+08:00", "scheduled": "2027-01-01T00:55:00+08:00", "end": "2027-01-01T01:10:00+08:00", "status": "已記下", "relaxed": "×", "small_thing": "×", "note": null, "trial": false}
+        ],
+        "now": "2027-01-03T12:00:00+08:00",
+        "range": "最近 14 天",
+        "include_notes": false
+      },
+      "expected": {
+        "file_name": "時間盒紀錄-20261221-20270103.txt",
+        "lines": [
+          "時間盒紀錄",
+          "2026/12/21 – 2027/1/3",
+          "",
+          "1/3 日",
+          "",
+          "1/2 六",
+          "",
+          "1/1 五　1 小時 15 分",
+          "被動娛樂 1 小時 15 分",
+          "睡前三題還沒填",
+          "輕鬆 ×　小事 ×　多 15 分",
+          "",
+          "12/31 四　1 小時 5 分",
+          "興趣創作 1 小時 5 分",
+          "睡眠 ✓　三餐 ✓　該做的事 ✓",
+          "輕鬆 ✓　小事 ✓　多 5 分",
+          "",
+          "12/30 三",
+          "",
+          "12/29 二",
+          "",
+          "12/28 一",
+          "",
+          "12/27 日",
+          "",
+          "12/26 六",
+          "",
+          "12/25 五",
+          "",
+          "12/24 四",
+          "",
+          "12/23 三",
+          "",
+          "12/22 二",
+          "",
+          "12/21 一"
+        ]
+      }
+    },
+    {
+      "id": "notes_on_newline_and_order",
+      "description": "包含備註時，有備註的段照開始時刻一段一行，備註裡的換行換成空白；勾叉串照開始時刻排，不照建立先後；整點的總時間寫「2 小時」；第一天就是今天時範圍兩端是同一天",
+      "source": "計劃 5. 步驟 5 的細節：文字檔（包含備註）；步驟 3 的細節：總覽和詳細",
+      "input": {
+        "categories": [
+          {"id": "c1", "name": "被動娛樂", "order": 0, "on_home": true},
+          {"id": "c2", "name": "興趣創作", "order": 1, "on_home": true},
+          {"id": "c3", "name": "基本生活", "order": 2, "on_home": true},
+          {"id": "c4", "name": "遊戲", "order": 3, "on_home": true},
+          {"id": "c5", "name": "運動", "order": 4, "on_home": true}
+        ],
+        "first_day": {"date": "2027-03-01", "start": "2027-03-01T07:30:00+08:00"},
+        "days": [],
+        "segments": [
+          {"id": "x1", "category": "c5", "length_min": 30, "start": "2027-03-01T15:00:00+08:00", "scheduled": "2027-03-01T15:30:00+08:00", "end": "2027-03-01T15:30:59+08:00", "status": "已記下", "relaxed": "✓", "small_thing": "✓", "note": "跑了三公里", "trial": false},
+          {"id": "x2", "category": "c1", "length_min": 90, "start": "2027-03-01T10:00:00+08:00", "scheduled": "2027-03-01T11:30:00+08:00", "end": "2027-03-01T11:30:00+08:00", "status": "已記下", "relaxed": "×", "small_thing": "✓", "note": "看完一集\n還想看下一集", "trial": false}
+        ],
+        "now": "2027-03-01T22:00:00+08:00",
+        "range": "最近 7 天",
+        "include_notes": true
+      },
+      "expected": {
+        "file_name": "時間盒紀錄-20270301-20270301.txt",
+        "lines": [
+          "時間盒紀錄",
+          "2027/3/1 – 2027/3/1",
+          "",
+          "3/1 一　2 小時",
+          "被動娛樂 1 小時 30 分　運動 30 分",
+          "睡前三題還沒填",
+          "輕鬆 ×✓　小事 ✓✓　多 0 分",
+          "・10:00 被動娛樂：看完一集 還想看下一集",
+          "・15:00 運動：跑了三公里"
+        ]
+      }
+    },
+    {
+      "id": "notes_on_skipped_and_bedtime_note",
+      "description": "包含備註時，睡前的備註寫在段的備註後面；已跳過的段算到排定的提醒時間、不算多用，但答過的題照樣進勾叉串；沒有任何答案也沒有已記下的段時，不寫輕鬆小事那一行",
+      "source": "計劃 5. 步驟 5 的細節：文字檔；步驟 3 的細節：結束時間算不算知道、每段的長度、多用分鐘",
+      "input": {
+        "categories": [
+          {"id": "c1", "name": "被動娛樂", "order": 0, "on_home": true},
+          {"id": "c2", "name": "興趣創作", "order": 1, "on_home": true},
+          {"id": "c3", "name": "基本生活", "order": 2, "on_home": true},
+          {"id": "c4", "name": "遊戲", "order": 3, "on_home": true}
+        ],
+        "first_day": {"date": "2027-05-10", "start": "2027-05-10T08:00:00+08:00"},
+        "days": [
+          {"date": "2027-05-10", "end": "2027-05-10T21:30:00+08:00", "end_kind": "填完",
+           "bedtime": {"sleep": null, "meals": "×", "duties": null, "note": "晚餐吃太晚", "filled_at": "2027-05-10T21:30:00+08:00"}}
+        ],
+        "segments": [
+          {"id": "y1", "category": "c4", "length_min": 60, "start": "2027-05-10T13:00:00+08:00", "scheduled": "2027-05-10T14:00:00+08:00", "end": "2027-05-10T14:20:00+08:00", "status": "已跳過", "relaxed": "×", "small_thing": null, "note": "打了一場", "trial": false},
+          {"id": "y2", "category": "c1", "length_min": 90, "start": "2027-05-11T10:15:00+08:00", "scheduled": "2027-05-11T11:45:00+08:00", "end": "2027-05-11T11:50:00+08:00", "status": "已跳過", "relaxed": null, "small_thing": null, "note": null, "trial": false}
+        ],
+        "now": "2027-05-11T19:00:00+08:00",
+        "range": "最近 7 天",
+        "include_notes": true
+      },
+      "expected": {
+        "file_name": "時間盒紀錄-20270510-20270511.txt",
+        "lines": [
+          "時間盒紀錄",
+          "2027/5/10 – 2027/5/11",
+          "",
+          "5/11 二　1 小時 30 分",
+          "被動娛樂 1 小時 30 分",
+          "睡前三題還沒填",
+          "",
+          "5/10 一　1 小時",
+          "遊戲 1 小時",
+          "三餐 ×",
+          "輕鬆 ×",
+          "・13:00 遊戲：打了一場",
+          "・睡前：晚餐吃太晚"
+        ]
+      }
+    },
+    {
+      "id": "notes_on_empty_note_not_written",
+      "description": "包含備註時，空字串的備註不寫那一行；沒有任何備註的天不多出行",
+      "source": "計劃 5. 步驟 5 的細節：文字檔（空的備註不寫）",
+      "input": {
+        "categories": [
+          {"id": "c1", "name": "被動娛樂", "order": 0, "on_home": true},
+          {"id": "c2", "name": "興趣創作", "order": 1, "on_home": true},
+          {"id": "c3", "name": "基本生活", "order": 2, "on_home": true},
+          {"id": "c4", "name": "遊戲", "order": 3, "on_home": true}
+        ],
+        "first_day": {"date": "2027-08-02", "start": "2027-08-02T10:00:00+08:00"},
+        "days": [],
+        "segments": [
+          {"id": "z1", "category": "c2", "length_min": 120, "start": "2027-08-02T13:00:00+08:00", "scheduled": "2027-08-02T15:00:00+08:00", "end": "2027-08-02T15:59:00+08:00", "status": "已記下", "relaxed": "✓", "small_thing": "×", "note": "", "trial": false}
+        ],
+        "now": "2027-08-02T18:00:00+08:00",
+        "range": "最近 14 天",
+        "include_notes": true
+      },
+      "expected": {
+        "file_name": "時間盒紀錄-20270802-20270802.txt",
+        "lines": [
+          "時間盒紀錄",
+          "2027/8/2 – 2027/8/2",
+          "",
+          "8/2 一　2 小時 59 分",
+          "興趣創作 2 小時 59 分",
+          "睡前三題還沒填",
+          "輕鬆 ✓　小事 ×　多 59 分"
+        ]
+      }
+    }
+  ]
+}

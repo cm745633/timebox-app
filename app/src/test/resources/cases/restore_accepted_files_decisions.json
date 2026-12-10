@@ -1,0 +1,202 @@
+{
+  "topic": "收檔判斷的順序：每一步的情況和同時有好幾個問題時回哪一句",
+  "timezone": "Asia/Taipei",
+  "cases": [
+    {
+      "id": "zip_without_manifest",
+      "description": "zip 裡沒有 manifest.json，不是時間盒的備份檔",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10） 第 2 步",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["timebox.db", "settings.json"], "manifest": null, "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": "valid"}},
+      "expected": {"accepted": false, "message": "這不是時間盒的備份檔"}
+    },
+    {
+      "id": "zip_without_db",
+      "description": "zip 裡有 manifest.json 但沒有 timebox.db，不是時間盒的備份檔",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10） 第 2 步",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "settings.json"], "manifest": {"format_version": 1, "db_version": "current"}, "db": null, "settings_json": "valid"}},
+      "expected": {"accepted": false, "message": "這不是時間盒的備份檔"}
+    },
+    {
+      "id": "zip_only_unrelated_files",
+      "description": "zip 裡只有別的檔，不是時間盒的備份檔",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10） 第 2 步",
+      "input": {"file": {"type": "zip", "display_name": "照片.zip", "zip_entries": ["讀書筆記.txt"], "manifest": null, "db": null, "settings_json": null}},
+      "expected": {"accepted": false, "message": "這不是時間盒的備份檔"}
+    },
+    {
+      "id": "zip_without_settings",
+      "description": "完整備份裡沒有 settings.json，讀不出來",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10） 第 2 步",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db"], "manifest": {"format_version": 1, "db_version": "current"}, "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": null}},
+      "expected": {"accepted": false, "message": "這個備份檔讀不出來"}
+    },
+    {
+      "id": "settings_json_empty_file",
+      "description": "settings.json 是 0 位元組的檔，讀不出來",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10） 第 2 步",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"format_version": 1, "db_version": "current"}, "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": "empty_file"}},
+      "expected": {"accepted": false, "message": "這個備份檔讀不出來"}
+    },
+    {
+      "id": "settings_json_extra_keys",
+      "description": "settings.json 多出不認得的鍵照收",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10） 第 2 步；（12）",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"format_version": 1, "db_version": "current"}, "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": "valid_extra_keys"}},
+      "expected": {"accepted": true, "kind": "完整備份"}
+    },
+    {
+      "id": "manifest_not_json",
+      "description": "manifest.json 不是 JSON，讀不出來",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10） 第 2 步",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": "not_json", "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": "valid"}},
+      "expected": {"accepted": false, "message": "這個備份檔讀不出來"}
+    },
+    {
+      "id": "manifest_missing_format_version",
+      "description": "manifest 缺格式版本，讀不出來",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10） 第 2 步",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"db_version": "current", "missing_fields": ["格式版本"]}, "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": "valid"}},
+      "expected": {"accepted": false, "message": "這個備份檔讀不出來"}
+    },
+    {
+      "id": "manifest_missing_db_version",
+      "description": "manifest 缺資料庫版本，讀不出來",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10） 第 2 步",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"format_version": 1, "missing_fields": ["資料庫版本"]}, "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": "valid"}},
+      "expected": {"accepted": false, "message": "這個備份檔讀不出來"}
+    },
+    {
+      "id": "manifest_missing_created_at",
+      "description": "manifest 缺建立時刻，讀不出來",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10） 第 2 步",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"format_version": 1, "db_version": "current", "missing_fields": ["建立時刻"]}, "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": "valid"}},
+      "expected": {"accepted": false, "message": "這個備份檔讀不出來"}
+    },
+    {
+      "id": "manifest_format_version_0",
+      "description": "格式版本 0（小於 1），讀不出來",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10） 第 2 步",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"format_version": 0, "db_version": "current"}, "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": "valid"}},
+      "expected": {"accepted": false, "message": "這個備份檔讀不出來"}
+    },
+    {
+      "id": "zip_extra_entries_accepted",
+      "description": "zip 裡多出別的檔不管，照樣收下",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10） 第 2 步",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json", "說明.txt", "提示音.mp3"], "manifest": {"format_version": 1, "db_version": "current"}, "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": "valid"}},
+      "expected": {"accepted": true, "kind": "完整備份"}
+    },
+    {
+      "id": "zip_header_but_corrupt",
+      "description": "檔頭是 zip 但解不開，讀不出來",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10） 第 2 步",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_damage": "corrupt"}},
+      "expected": {"accepted": false, "message": "這個備份檔讀不出來"}
+    },
+    {
+      "id": "zip_db_unopenable",
+      "description": "完整備份裡的 timebox.db 打不開，讀不出來",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10） 第 3 步",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"format_version": 1, "db_version": "current"}, "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": "unopenable"}, "settings_json": "valid"}},
+      "expected": {"accepted": false, "message": "這個備份檔讀不出來"}
+    },
+    {
+      "id": "manifest_db_version_newer_but_db_current",
+      "description": "manifest 記的資料庫版本比較新、資料庫檔頭的 user_version 是現在的版本：manifest 的資料庫版本不拿來判斷，收下",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10）（「比較新」看兩處）",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"format_version": 1, "db_version": "current+1"}, "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": "valid"}},
+      "expected": {"accepted": true, "kind": "完整備份"}
+    },
+    {
+      "id": "manifest_db_version_current_but_db_newer",
+      "description": "manifest 記的資料庫版本是現在的版本、資料庫檔頭的 user_version 比較新：比較新的版本",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10）（「比較新」看兩處）",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"format_version": 1, "db_version": "current"}, "db": {"user_version": "current+1", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": "valid"}},
+      "expected": {"accepted": false, "message": "這個備份是比較新的版本做的，先更新 app 再還原"}
+    },
+    {
+      "id": "newer_format_without_settings",
+      "description": "格式版本 2、又沒有 settings.json：格式版本先檢查，回比較新的版本",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10） 第 2 步的順序",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db"], "manifest": {"format_version": 2, "db_version": "current"}, "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": null}},
+      "expected": {"accepted": false, "message": "這個備份是比較新的版本做的，先更新 app 再還原"}
+    },
+    {
+      "id": "newer_format_settings_unreadable",
+      "description": "格式版本 2、settings.json 又讀不出來：回比較新的版本",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10） 第 2 步的順序",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"format_version": 2, "db_version": "current"}, "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": "unreadable"}},
+      "expected": {"accepted": false, "message": "這個備份是比較新的版本做的，先更新 app 再還原"}
+    },
+    {
+      "id": "newer_format_without_db",
+      "description": "格式版本 2、但沒有 timebox.db：先檢查檔在不在，不是時間盒的備份檔",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10） 第 2 步的順序",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "settings.json"], "manifest": {"format_version": 2, "db_version": "current"}, "db": null, "settings_json": "valid"}},
+      "expected": {"accepted": false, "message": "這不是時間盒的備份檔"}
+    },
+    {
+      "id": "settings_unreadable_db_newer",
+      "description": "settings.json 讀不出來、資料庫又比較新：第 2 步先不過，讀不出來",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10）（前面的步驟先不過就回前面那句）",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"format_version": 1, "db_version": "current"}, "db": {"user_version": "current+1", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": "unreadable"}},
+      "expected": {"accepted": false, "message": "這個備份檔讀不出來"}
+    },
+    {
+      "id": "manifest_not_json_db_newer",
+      "description": "manifest 不是 JSON、資料庫又比較新：讀不出來",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10）（前面的步驟先不過就回前面那句）",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": "not_json", "db": {"user_version": "current+1", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": "valid"}},
+      "expected": {"accepted": false, "message": "這個備份檔讀不出來"}
+    },
+    {
+      "id": "format_version_0_db_newer",
+      "description": "格式版本 0、資料庫又比較新：讀不出來",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10）（前面的步驟先不過就回前面那句）",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"format_version": 0, "db_version": "current+1"}, "db": {"user_version": "current+1", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": "valid"}},
+      "expected": {"accepted": false, "message": "這個備份檔讀不出來"}
+    },
+    {
+      "id": "zip_db_newer_and_missing_table",
+      "description": "完整備份裡的資料庫比較新又缺段的表：比較新的版本",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10） 第 3 步的順序",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"format_version": 1, "db_version": "current"}, "db": {"user_version": "current+1", "tables": "app", "missing_tables": ["段"], "damage": null}, "settings_json": "valid"}},
+      "expected": {"accepted": false, "message": "這個備份是比較新的版本做的，先更新 app 再還原"}
+    },
+    {
+      "id": "zip_db_newer_and_integrity_fail",
+      "description": "完整備份裡的資料庫比較新又完整性檢查不過：比較新的版本",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10） 第 3 步的順序",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"format_version": 1, "db_version": "current"}, "db": {"user_version": "current+1", "tables": "app", "missing_tables": [], "damage": "integrity_fail"}, "settings_json": "valid"}},
+      "expected": {"accepted": false, "message": "這個備份是比較新的版本做的，先更新 app 再還原"}
+    },
+    {
+      "id": "db_only_newer_and_missing_table",
+      "description": "只有資料庫的檔比較新又缺提醒紀錄的表：比較新的版本",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10） 第 3 步的順序",
+      "input": {"file": {"type": "sqlite", "display_name": "timebox-20261209.db", "db": {"user_version": "current+1", "tables": "app", "missing_tables": ["提醒紀錄"], "damage": null}}},
+      "expected": {"accepted": false, "message": "這個備份是比較新的版本做的，先更新 app 再還原"}
+    },
+    {
+      "id": "db_only_newer_and_integrity_fail",
+      "description": "只有資料庫的檔比較新又完整性檢查不過：比較新的版本",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10） 第 3 步的順序",
+      "input": {"file": {"type": "sqlite", "display_name": "timebox-20261209.db", "db": {"user_version": "current+1", "tables": "app", "missing_tables": [], "damage": "integrity_fail"}}},
+      "expected": {"accepted": false, "message": "這個備份是比較新的版本做的，先更新 app 再還原"}
+    },
+    {
+      "id": "db_only_missing_table_and_integrity_fail",
+      "description": "只有資料庫的檔缺天的表又完整性檢查不過：缺表先檢查，不是時間盒的備份檔",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10） 第 3 步的順序",
+      "input": {"file": {"type": "sqlite", "display_name": "timebox-20261209.db", "db": {"user_version": "current", "tables": "app", "missing_tables": ["天"], "damage": "integrity_fail"}}},
+      "expected": {"accepted": false, "message": "這不是時間盒的備份檔"}
+    },
+    {
+      "id": "newer_format_missing_created_at",
+      "description": "格式版本 2、manifest 缺建立時刻：格式版本先看，回比較新的版本",
+      "source": "計劃 5. 步驟 5 出題時列出的（7、8、9、10） 第 2 步（審查補題時主對話定：格式版本讀得到又比 1 新就先回比較新的版本）",
+      "input": {"file": {"type": "zip", "display_name": "時間盒備份-20261209-2150.zip", "zip_entries": ["manifest.json", "timebox.db", "settings.json"], "manifest": {"format_version": 2, "db_version": "current", "missing_fields": ["建立時刻"]}, "db": {"user_version": "current", "tables": "app", "missing_tables": [], "damage": null}, "settings_json": "valid"}},
+      "expected": {"accepted": false, "message": "這個備份是比較新的版本做的，先更新 app 再還原"}
+    }
+  ]
+}

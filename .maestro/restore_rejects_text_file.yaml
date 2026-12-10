@@ -1,0 +1,90 @@
+appId: app.timebox
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: "跳過"
+    commands:
+      - tapOn: "跳過"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 20000
+# 先刪掉遊戲
+- tapOn: "設定"
+- scrollUntilVisible:
+    element:
+      text: "分類"
+    direction: UP
+- tapOn: "分類"
+- extendedWaitUntil:
+    visible: "＋ 新增分類"
+    timeout: 10000
+# 第四列（遊戲）的刪除
+- tapOn:
+    text: "刪除"
+    index: 3
+- extendedWaitUntil:
+    visible: "刪除「遊戲」？"
+    timeout: 10000
+- tapOn:
+    text: "刪除"
+    below: "以前的紀錄照樣保留。"
+- assertNotVisible: "遊戲"
+- back
+# 再在匯出頁存一份文字檔和 CSV
+- tapOn: "設定"
+- scrollUntilVisible:
+    element:
+      text: "匯出"
+    direction: DOWN
+- tapOn: "匯出"
+- extendedWaitUntil:
+    visible: "文字一份、表格（CSV）一份"
+    timeout: 10000
+- tapOn: "存到下載"
+- extendedWaitUntil:
+    visible: "已存到下載"
+    timeout: 15000
+- back
+# 選剛存的文字檔還原
+- scrollUntilVisible:
+    element:
+      text: "備份與還原"
+    direction: DOWN
+- tapOn: "備份與還原"
+- extendedWaitUntil:
+    visible: "選備份檔"
+    timeout: 10000
+- tapOn: "選備份檔"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible: "時間盒紀錄-[0-9]{8}-[0-9]{8}.*\\.txt"
+    commands:
+      - tapOn: "Show roots"
+      - tapOn: "Downloads"
+- extendedWaitUntil:
+    visible: "時間盒紀錄-[0-9]{8}-[0-9]{8}.*\\.txt"
+    timeout: 15000
+- takeScreenshot: restore_text_file_picker
+- tapOn:
+    text: "時間盒紀錄-[0-9]{8}-[0-9]{8}.*\\.txt"
+    index: 0
+- extendedWaitUntil:
+    visible: "這不是時間盒的備份檔"
+    timeout: 20000
+- takeScreenshot: restore_text_file_rejected
+- assertNotVisible: "現在的紀錄會被備份檔取代。還原前會先把現在的紀錄另存一份到下載資料夾。"
+- assertNotVisible: "已還原"
+- assertVisible: "還沒備份過"
+# 資料不變（遊戲還是不在）
+- tapOn: "計時"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- assertVisible: "被動娛樂"
+- assertVisible: "興趣創作"
+- assertVisible: "基本生活"
+- assertNotVisible: "遊戲"
+- takeScreenshot: restore_text_file_home_unchanged

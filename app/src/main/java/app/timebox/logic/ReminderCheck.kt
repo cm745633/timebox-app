@@ -6,10 +6,16 @@ enum class ReminderTrigger(val code: String) {
     PACKAGE_REPLACED("package_replaced"),
     TIME_CHANGED("time_changed"),
     TIMEZONE_CHANGED("timezone_changed"),
-    APP_OPENED("app_opened");
+    APP_OPENED("app_opened"),
 
-    /** The phone dropped every alarm and notification: post the notifications again. */
-    val notificationsLost: Boolean get() = this == BOOT_COMPLETED || this == PACKAGE_REPLACED
+    /** The records were replaced from a backup. */
+    RESTORE("restore");
+
+    /** No alarm or notification of these sessions is up: post the notifications again. */
+    val notificationsLost: Boolean get() = this == BOOT_COMPLETED || this == PACKAGE_REPLACED || this == RESTORE
+
+    /** Whether this phone's event log can say a reminder went off (after a restore the log belongs to the replaced records). */
+    val logApplies: Boolean get() = this != RESTORE
 
     companion object {
         fun of(code: String): ReminderTrigger = entries.first { it.code == code }
