@@ -398,7 +398,7 @@ class Repository(
             "date" to date.toString(),
             "open" to (b != null && b.end == null),
             "first" to (b != null && !b.filled),
-            "answered" to listOf(answers.sleep, answers.meals, answers.tasks).count { it != null },
+            "answered" to listOf(answers.sleep, answers.meals, answers.tasks, answers.smallThing).count { it != null },
             "hasNote" to !answers.note.isNullOrEmpty(),
             "saved" to (days != null),
         )

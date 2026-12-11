@@ -220,7 +220,6 @@ private fun SessionFlow(
                 endAt = s.endAt,
                 now = now,
                 q1 = Mark.of(s.q1),
-                q2 = Mark.of(s.q2),
                 note = note,
                 onMark = { q, m -> vm.answer(s.id, q, m) },
                 onNote = {
@@ -298,8 +297,8 @@ private val DraftSaver = listSaver<SegmentDraft, Any?>(
 )
 
 private val AnswersSaver = listSaver<BedtimeAnswers, String?>(
-    save = { listOf(it.sleep?.code, it.meals?.code, it.tasks?.code, it.note) },
-    restore = { BedtimeAnswers(Mark.of(it[0]), Mark.of(it[1]), Mark.of(it[2]), it[3]) },
+    save = { listOf(it.sleep?.code, it.meals?.code, it.tasks?.code, it.note, it.smallThing?.code) },
+    restore = { BedtimeAnswers(Mark.of(it[0]), Mark.of(it[1]), Mark.of(it[2]), it[3], Mark.of(it[4])) },
 )
 
 @Composable

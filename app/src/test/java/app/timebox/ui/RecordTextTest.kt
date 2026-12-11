@@ -54,7 +54,7 @@ class RecordTextTest {
     @Test
     fun recordedWithoutAnEndRunsToTheScheduledTime() {
         assertEquals(
-            "09:30–10:15・45 分・輕鬆 ✓・小事 還沒答",
+            "09:30–10:15・45 分・輕鬆 ✓",
             RecordText.detail(session(SessionStatus.RECORDED, null, q1 = Mark.YES, skippedAt = at(11, 0)), zone),
         )
     }

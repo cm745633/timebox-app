@@ -87,6 +87,13 @@ object RestoreFiles {
         return out
     }
 
+    /** The committed database copy of an older version (src/test/resources/backup/timebox-v<version>.db). */
+    private fun olderVersion(version: Int): ByteArray {
+        val stream = javaClass.classLoader!!.getResourceAsStream("backup/timebox-v$version.db")
+            ?: error("no committed database copy of version $version")
+        return stream.use { it.readBytes() }
+    }
+
     /** A database file as `db` of the table says, from [copy] (a copy of the app's database). */
     fun database(spec: JsonObject, copy: ByteArray, r: Random): ByteArray {
         if (spec.str("damage") == "unopenable") {
@@ -101,6 +108,9 @@ object RestoreFiles {
                 d.execSQL("INSERT INTO notes (text) VALUES ('a')")
             }
             f.readBytes().also { f.delete() }
+        } else if (userVersion < AppDatabase.VERSION) {
+            // An older version's tables differ from today's, so start from that version's committed backup.
+            olderVersion(userVersion)
         } else {
             copy
         }

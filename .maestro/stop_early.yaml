@@ -25,7 +25,7 @@ appId: app.timebox
 - extendedWaitUntil:
     visible: "我做完的感覺是輕鬆？"
     timeout: 10000
-- assertVisible: "有做到一件小事？"
+- assertNotVisible: "有做到一件小事？"
 - assertVisible: "記下來"
 - assertVisible: "跳過"
 - assertNotVisible: "我停下來了"
@@ -33,9 +33,6 @@ appId: app.timebox
 - tapOn:
     text: "✓"
     index: 0
-- tapOn:
-    text: "✓"
-    index: 1
 - tapOn: "記下來"
 - extendedWaitUntil:
     visible: "多久（分鐘）"

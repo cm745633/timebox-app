@@ -22,5 +22,5 @@ appId: app.timebox
 - takeScreenshot: time_up_in_app
 - tapOn: "我知道了"
 - assertVisible: "我做完的感覺是輕鬆？"
-- assertVisible: "有做到一件小事？"
+- assertNotVisible: "有做到一件小事？"
 - takeScreenshot: answer_after_time_up_in_app

@@ -154,7 +154,7 @@ fun BedtimeBar(onClick: () -> Unit) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("睡前三題", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text("睡前四題", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
         }
     }
@@ -422,7 +422,7 @@ private val CardShape = RoundedCornerShape(12.dp)
 
 data class RecordRow(val id: Long, val name: String, val color: Color, val detail: String, val unanswered: Boolean)
 
-/** The bedtime part of a day record page. [status] is "還沒填" or the three answers. */
+/** The bedtime part of a day record page. [status] is "還沒填" or the four answers. */
 data class BedtimeRow(val status: String, val canFill: Boolean, val canChange: Boolean)
 
 @Composable
@@ -468,7 +468,7 @@ fun DayRecordPage(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("睡前三題", style = MaterialTheme.typography.titleMedium)
+                    Text("睡前四題", style = MaterialTheme.typography.titleMedium)
                     Text(detailText(bedtime.status, WeekSummary.GAP), style = MaterialTheme.typography.bodyMedium)
                 }
                 if (bedtime.canFill) ActionButton("填", onClick = onBedtime, filled = false)
@@ -548,8 +548,6 @@ fun SegmentEditor(
             }
             Spacer(Modifier.height(4.dp))
             QuestionRow("我做完的感覺是輕鬆？", draft.q1) { onDraft(current.withMark(Question.Q1, it)) }
-            Spacer(Modifier.height(4.dp))
-            QuestionRow("有做到一件小事？", draft.q2) { onDraft(current.withMark(Question.Q2, it)) }
             Spacer(Modifier.height(4.dp))
             NoteField(draft.note, { onDraft(current.copy(note = it)) })
             Spacer(Modifier.height(8.dp))
@@ -655,14 +653,16 @@ fun BedtimePage(
 ) {
     val current by rememberUpdatedState(answers)
     Column(modifier.fillMaxSize()) {
-        BackTopBar("睡前三題", onBack)
+        BackTopBar("睡前四題", onBack)
         Page(Modifier.weight(1f)) {
             Text(Format.date(date), color = Quiet)
             QuestionRow("有在固定時間睡、睡得夠嗎？", answers.sleep) { onAnswers(current.copy(sleep = it)) }
             Spacer(Modifier.height(4.dp))
             QuestionRow("三餐有吃嗎？", answers.meals) { onAnswers(current.copy(meals = it)) }
             Spacer(Modifier.height(4.dp))
-            QuestionRow("都照常嗎？", answers.tasks) { onAnswers(current.copy(tasks = it)) }
+            QuestionRow("該做的事沒被影響？", answers.tasks) { onAnswers(current.copy(tasks = it)) }
+            Spacer(Modifier.height(4.dp))
+            QuestionRow("有做到一件小事？", answers.smallThing) { onAnswers(current.copy(smallThing = it)) }
             Spacer(Modifier.height(4.dp))
             NoteField(
                 answers.note.orEmpty(),
@@ -685,5 +685,6 @@ fun bedtimeStatus(answers: BedtimeAnswers?, filled: Boolean): String {
         Mark.NO -> "×"
         null -> RecordText.NOT_ANSWERED
     }
-    return listOf("睡眠 ${m(answers.sleep)}", "三餐 ${m(answers.meals)}", "該做的事 ${m(answers.tasks)}").joinToString(WeekSummary.GAP)
+    return listOf("睡眠 ${m(answers.sleep)}", "三餐 ${m(answers.meals)}", "該做的事 ${m(answers.tasks)}", "小事 ${m(answers.smallThing)}")
+        .joinToString(WeekSummary.GAP)
 }

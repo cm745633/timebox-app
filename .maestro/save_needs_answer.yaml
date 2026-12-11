@@ -13,7 +13,7 @@ appId: app.timebox
 - assertVisible: "我停下來了"
 - tapOn: "我停下來了"
 - assertVisible: "我做完的感覺是輕鬆？"
-- assertVisible: "有做到一件小事？"
+- assertNotVisible: "有做到一件小事？"
 - assertVisible:
     text: "記下來"
     enabled: false
@@ -23,7 +23,7 @@ appId: app.timebox
 - assertNotVisible: "多久（分鐘）"
 - tapOn:
     text: "×"
-    index: 1
+    index: 0
 - assertVisible:
     text: "記下來"
     enabled: true

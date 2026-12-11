@@ -71,7 +71,7 @@
            "stack": [{"category": "興趣創作", "knownMinutes": 0, "unknownMinutes": 90}, {"category": "遊戲", "knownMinutes": 0, "unknownMinutes": 60}],
            "overtime": "", "relaxed": "✓", "smallTask": "",
            "bedtime": {"sleep": "", "meals": "", "tasks": ""},
-           "detailLine1": "睡前三題還沒填", "detailLine2": "輕鬆 ✓"},
+           "detailLine1": "睡前四題還沒填", "detailLine2": "輕鬆 ✓"},
           {"date": "2026-12-05", "columnTop": "六", "columnBottom": "5", "cardTitle": "12/5 六", "blank": true},
           {"date": "2026-12-06", "columnTop": "日", "columnBottom": "6", "cardTitle": "12/6 日",
            "totalMinutes": 128, "barLabel": "2.1", "totalText": "2 小時 8 分",
@@ -90,7 +90,7 @@
            "stack": [{"category": "被動娛樂", "knownMinutes": 95, "unknownMinutes": 30}, {"category": "興趣創作", "knownMinutes": 0, "unknownMinutes": 60}],
            "overtime": "5", "relaxed": "✓", "smallTask": "✓",
            "bedtime": {"sleep": "", "meals": "", "tasks": ""},
-           "detailLine1": "睡前三題還沒填", "detailLine2": "輕鬆 ✓　小事 ✓　多 5 分"}
+           "detailLine1": "睡前四題還沒填", "detailLine2": "輕鬆 ✓　小事 ✓　多 5 分"}
         ]
       }
     },
@@ -137,7 +137,7 @@
            "stack": [{"category": "被動娛樂", "knownMinutes": 60, "unknownMinutes": 0}, {"category": "遊戲", "knownMinutes": 75, "unknownMinutes": 0}],
            "overtime": "15", "relaxed": "×✓", "smallTask": "✓×",
            "bedtime": {"sleep": "", "meals": "", "tasks": ""},
-           "detailLine1": "睡前三題還沒填", "detailLine2": "輕鬆 ×✓　小事 ✓×　多 15 分"},
+           "detailLine1": "睡前四題還沒填", "detailLine2": "輕鬆 ×✓　小事 ✓×　多 15 分"},
           {"date": "2026-12-03", "columnTop": "今天", "columnBottom": "3", "cardTitle": "12/3 今天", "blank": true}
         ]
       }
@@ -198,37 +198,37 @@
            "stack": [{"category": "被動娛樂", "knownMinutes": 3, "unknownMinutes": 0}],
            "overtime": "0", "relaxed": "✓", "smallTask": "",
            "bedtime": {"sleep": "", "meals": "", "tasks": ""},
-           "detailLine1": "睡前三題還沒填", "detailLine2": "輕鬆 ✓　多 0 分"},
+           "detailLine1": "睡前四題還沒填", "detailLine2": "輕鬆 ✓　多 0 分"},
           {"date": "2026-11-29", "columnTop": "日", "columnBottom": "29", "cardTitle": "11/29 日",
            "totalMinutes": 57, "barLabel": "1", "totalText": "57 分",
            "stack": [{"category": "被動娛樂", "knownMinutes": 57, "unknownMinutes": 0}],
            "overtime": "27", "relaxed": "✓", "smallTask": "",
            "bedtime": {"sleep": "", "meals": "", "tasks": ""},
-           "detailLine1": "睡前三題還沒填", "detailLine2": "輕鬆 ✓　多 27 分"},
+           "detailLine1": "睡前四題還沒填", "detailLine2": "輕鬆 ✓　多 27 分"},
           {"date": "2026-11-30", "columnTop": "一", "columnBottom": "30", "cardTitle": "11/30 一",
            "totalMinutes": 285, "barLabel": "4.8", "totalText": "4 小時 45 分",
            "stack": [{"category": "被動娛樂", "knownMinutes": 120, "unknownMinutes": 0}, {"category": "興趣創作", "knownMinutes": 165, "unknownMinutes": 0}],
            "overtime": "75", "relaxed": "✓✓", "smallTask": "",
            "bedtime": {"sleep": "", "meals": "", "tasks": ""},
-           "detailLine1": "睡前三題還沒填", "detailLine2": "輕鬆 ✓✓　多 75 分"},
+           "detailLine1": "睡前四題還沒填", "detailLine2": "輕鬆 ✓✓　多 75 分"},
           {"date": "2026-12-01", "columnTop": "二", "columnBottom": "1", "cardTitle": "12/1 二",
            "totalMinutes": 297, "barLabel": "5", "totalText": "4 小時 57 分",
            "stack": [{"category": "基本生活", "knownMinutes": 297, "unknownMinutes": 0}],
            "overtime": "57", "relaxed": "✓", "smallTask": "",
            "bedtime": {"sleep": "", "meals": "", "tasks": ""},
-           "detailLine1": "睡前三題還沒填", "detailLine2": "輕鬆 ✓　多 57 分"},
+           "detailLine1": "睡前四題還沒填", "detailLine2": "輕鬆 ✓　多 57 分"},
           {"date": "2026-12-02", "columnTop": "三", "columnBottom": "2", "cardTitle": "12/2 三",
            "totalMinutes": 27, "barLabel": "0.5", "totalText": "27 分",
            "stack": [{"category": "被動娛樂", "knownMinutes": 27, "unknownMinutes": 0}],
            "overtime": "0", "relaxed": "✓", "smallTask": "",
            "bedtime": {"sleep": "", "meals": "", "tasks": ""},
-           "detailLine1": "睡前三題還沒填", "detailLine2": "輕鬆 ✓　多 0 分"},
+           "detailLine1": "睡前四題還沒填", "detailLine2": "輕鬆 ✓　多 0 分"},
           {"date": "2026-12-03", "columnTop": "四", "columnBottom": "3", "cardTitle": "12/3 四",
            "totalMinutes": 60, "barLabel": "1", "totalText": "1 小時",
            "stack": [{"category": "被動娛樂", "knownMinutes": 60, "unknownMinutes": 0}],
            "overtime": "0", "relaxed": "✓", "smallTask": "",
            "bedtime": {"sleep": "", "meals": "", "tasks": ""},
-           "detailLine1": "睡前三題還沒填", "detailLine2": "輕鬆 ✓　多 0 分"}
+           "detailLine1": "睡前四題還沒填", "detailLine2": "輕鬆 ✓　多 0 分"}
         ]
       }
     }

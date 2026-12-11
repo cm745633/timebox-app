@@ -14,7 +14,7 @@ appId: app.timebox
 - extendedWaitUntil:
     visible: "多久（分鐘）"
     timeout: 20000
-- assertNotVisible: "睡前三題.*"
+- assertNotVisible: "睡前四題.*"
 - tapOn: "設定"
 - tapOn: "首頁出現的時間"
 # 在時間選擇器的錶盤點 9 點（分鐘維持 00），設成 09:00；點錶盤的做法可以改
@@ -26,7 +26,7 @@ appId: app.timebox
 - extendedWaitUntil:
     visible: "多久（分鐘）"
     timeout: 10000
-- assertVisible: "睡前三題.*"
+- assertVisible: "睡前四題.*"
 - takeScreenshot: home_bedtime_bar_shown
 - tapOn: "設定"
 - tapOn: "首頁出現的時間"
@@ -37,5 +37,5 @@ appId: app.timebox
 - extendedWaitUntil:
     visible: "多久（分鐘）"
     timeout: 10000
-- assertNotVisible: "睡前三題.*"
+- assertNotVisible: "睡前四題.*"
 - takeScreenshot: home_bedtime_bar_hidden

@@ -117,6 +117,8 @@ data class DayEntity(
     val duties: String? = null,
     val bedtimeNote: String? = null,
     val bedtimeFilledAt: Long? = null,
+    /** 「有做到一件小事？」 at bedtime (added in database version 2). */
+    val smallThing: String? = null,
 ) {
     fun toDay(): Day = Day(
         date = LocalDate.parse(date),
@@ -128,10 +130,10 @@ data class DayEntity(
             else -> null
         },
         bedtimeFilledAt = bedtimeFilledAt,
-        bedtime = if (bedtimeFilledAt == null && sleep == null && meals == null && duties == null) {
+        bedtime = if (bedtimeFilledAt == null && sleep == null && meals == null && duties == null && smallThing == null) {
             null
         } else {
-            BedtimeAnswers(Mark.of(sleep), Mark.of(meals), Mark.of(duties), bedtimeNote)
+            BedtimeAnswers(Mark.of(sleep), Mark.of(meals), Mark.of(duties), bedtimeNote, Mark.of(smallThing))
         },
     )
 
@@ -144,7 +146,7 @@ data class DayEntity(
             bedtimeFilledAt = d.bedtimeFilledAt,
         )
         val a = d.bedtime ?: return b
-        return b.copy(sleep = a.sleep?.code, meals = a.meals?.code, duties = a.tasks?.code, bedtimeNote = a.note)
+        return b.copy(sleep = a.sleep?.code, meals = a.meals?.code, duties = a.tasks?.code, bedtimeNote = a.note, smallThing = a.smallThing?.code)
     }
 
     companion object {

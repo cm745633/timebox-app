@@ -37,7 +37,7 @@
           "stack": [{"category": "基本生活", "knownMinutes": 30, "unknownMinutes": 0}],
           "overtime": "0", "relaxed": "×", "smallTask": "✓",
           "bedtime": {"sleep": "", "meals": "", "tasks": ""},
-          "detailLine1": "睡前三題還沒填", "detailLine2": "輕鬆 ×　小事 ✓　多 0 分"}
+          "detailLine1": "睡前四題還沒填", "detailLine2": "輕鬆 ×　小事 ✓　多 0 分"}
       }
     },
     {

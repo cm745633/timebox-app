@@ -50,7 +50,7 @@ appId: app.timebox
 - extendedWaitUntil:
     visible: "[0-9]{1,2}/[0-9]{1,2} 今天"
     timeout: 10000
-- assertVisible: "睡前三題還沒填"
+- assertVisible: "睡前四題還沒填"
 - assertVisible: ".*多 0 分.*"
 - takeScreenshot: week_detail_today_card
 # 點今天那張卡開那一天的紀錄頁
@@ -65,5 +65,5 @@ appId: app.timebox
 - extendedWaitUntil:
     visible: "[0-9]{1,2}/[0-9]{1,2} 今天"
     timeout: 10000
-- assertVisible: "睡前三題還沒填"
+- assertVisible: "睡前四題還沒填"
 - takeScreenshot: week_detail_after_back

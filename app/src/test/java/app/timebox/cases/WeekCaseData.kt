@@ -52,7 +52,7 @@ object WeekCaseData {
         cats.firstOrNull { it.id == id }?.name ?: "#$id"
 
     fun answers(o: JsonObject): BedtimeAnswers =
-        BedtimeAnswers(Mark.of(o.str("sleep")), Mark.of(o.str("meals")), Mark.of(o.str("tasks")))
+        BedtimeAnswers(Mark.of(o.str("sleep")), Mark.of(o.str("meals")), Mark.of(o.str("tasks")), smallThing = Mark.of(o.str("smallThing")))
 
     fun day(o: JsonObject): Day = Day(
         date = CaseFiles.date(o.str("date")!!),

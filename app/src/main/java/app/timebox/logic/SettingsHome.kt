@@ -57,7 +57,7 @@ object SettingsHome {
             "提醒",
             listOf(Row("聲音", soundValue(i.soundName, i.soundReadable), SettingsAction.SOUND, opensPage = true)),
         ),
-        Group("睡前三題", listOf(Row("首頁出現的時間", ClockText.hhmm(i.bedtimeMinute), SettingsAction.BEDTIME_TIME))),
+        Group("睡前四題", listOf(Row("首頁出現的時間", ClockText.hhmm(i.bedtimeMinute), SettingsAction.BEDTIME_TIME))),
         Group(
             "紀錄",
             listOf(

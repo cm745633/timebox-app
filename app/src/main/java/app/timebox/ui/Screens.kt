@@ -266,8 +266,9 @@ fun TimeUpScreen(label: String, lengthMinutes: Int, now: Long, onAck: () -> Unit
 }
 
 /**
- * The two questions with an optional note. Used right after a session ends
+ * The question with an optional note. Used right after a session ends
  * (with "跳過") and when filling in a record later (without).
+ * 「有做到一件小事？」 is asked at bedtime instead.
  */
 @Composable
 fun AnswerScreen(
@@ -276,7 +277,6 @@ fun AnswerScreen(
     endAt: Long?,
     now: Long,
     q1: Mark?,
-    q2: Mark?,
     note: String,
     onMark: (Question, Mark) -> Unit,
     onNote: (String) -> Unit,
@@ -292,11 +292,9 @@ fun AnswerScreen(
         Spacer(Modifier.height(8.dp))
         QuestionRow("我做完的感覺是輕鬆？", q1) { onMark(Question.Q1, it) }
         Spacer(Modifier.height(4.dp))
-        QuestionRow("有做到一件小事？", q2) { onMark(Question.Q2, it) }
-        Spacer(Modifier.height(4.dp))
         NoteField(note, onNote)
         Spacer(Modifier.height(8.dp))
-        ActionButton("記下來", onClick = onSave, enabled = q1 != null || q2 != null, modifier = Modifier.fillMaxWidth())
+        ActionButton("記下來", onClick = onSave, enabled = q1 != null, modifier = Modifier.fillMaxWidth())
         if (onSkip != null) ActionButton("跳過", onClick = onSkip, filled = false, modifier = Modifier.fillMaxWidth())
     }
 }

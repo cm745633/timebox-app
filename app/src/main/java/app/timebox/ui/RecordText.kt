@@ -24,7 +24,8 @@ object RecordText {
         parts += minutes
         if (s.status == SessionStatus.RECORDED) {
             parts += "輕鬆 " + (s.q1?.let(::mark) ?: NOT_ANSWERED)
-            parts += "小事 " + (s.q2?.let(::mark) ?: NOT_ANSWERED)
+            // 小事 moved to bedtime; older records keep their answer.
+            s.q2?.let { parts += "小事 " + mark(it) }
         } else {
             parts += "還沒回答"
         }

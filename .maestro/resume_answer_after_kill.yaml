@@ -32,13 +32,10 @@ appId: app.timebox
 - extendedWaitUntil:
     visible: "我做完的感覺是輕鬆？"
     timeout: 15000
-# 第一題點 ✓、第二題點 ×、打一段備註
+# 點 ✓、打一段備註（小事改在睡前問）
 - tapOn:
     text: "✓"
     index: 0
-- tapOn:
-    text: "×"
-    index: 1
 - tapOn: "備註（可以不填）"
 - inputText: "abc 123"
 - waitForAnimationToEnd
@@ -48,27 +45,17 @@ appId: app.timebox
 - extendedWaitUntil:
     visible: "我做完的感覺是輕鬆？"
     timeout: 15000
-- assertVisible: "有做到一件小事？"
+- assertNotVisible: "有做到一件小事？"
 - assertNotVisible: "什麼時候停的？"
-# 第一題是 ✓、第二題是 ×，沒有接錯題
+# 點過的 ✓ 還在，× 沒有被點
 - assertVisible:
     text: "✓"
     selected: true
     below: "我做完的感覺是輕鬆？"
-    above: "有做到一件小事？"
 - assertNotVisible:
     text: "×"
     selected: true
     below: "我做完的感覺是輕鬆？"
-    above: "有做到一件小事？"
-- assertVisible:
-    text: "×"
-    selected: true
-    below: "有做到一件小事？"
-- assertNotVisible:
-    text: "✓"
-    selected: true
-    below: "有做到一件小事？"
 - assertVisible: "abc 123"
 - takeScreenshot: resume_answer_page_after_relaunch
 - tapOn: "記下來"

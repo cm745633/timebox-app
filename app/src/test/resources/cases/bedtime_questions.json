@@ -60,13 +60,43 @@
         ],
         "now": "2026-12-08T21:30:00+08:00",
         "target": "2026-12-08",
-        "answersOnPage": {"sleep": null, "meals": null, "tasks": null}
+        "answersOnPage": {"sleep": null, "meals": null, "tasks": null, "smallThing": null}
       },
       "expected": {
         "todayDate": "2026-12-08",
         "homeBarVisible": true,
         "fillButton": {"2026-12-08": true},
         "canSave": false
+      }
+    },
+    {
+      "id": "only_small_thing_can_save",
+      "description": "睡前四題只點了「有做到一件小事？」也能記下來，存了之後那天的紀錄頁寫出小事的答案，其他寫還沒答",
+      "source": "2026-12-12 使用者：把「有做到一件小事」移到睡前問題",
+      "input": {
+        "days": [
+          {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-07T22:00:00+08:00", "endedBy": "filled", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}, "filledAt": "2026-12-07T22:00:00+08:00"},
+          {"date": "2026-12-08", "start": "2026-12-07T22:00:00+08:00", "end": null}
+        ],
+        "now": "2026-12-08T21:30:00+08:00",
+        "target": "2026-12-08",
+        "answersOnPage": {"sleep": null, "meals": null, "tasks": null, "smallThing": "no"},
+        "saveAt": "2026-12-08T21:30:00+08:00"
+      },
+      "expected": {
+        "todayDate": "2026-12-08",
+        "homeBarVisible": true,
+        "fillButton": {"2026-12-08": true},
+        "canSave": true,
+        "afterSave": {
+          "days": [
+            {"date": "2026-12-07", "start": "2026-12-07T09:00:00+08:00", "end": "2026-12-07T22:00:00+08:00", "bedtime": {"sleep": "yes", "meals": "yes", "tasks": "yes"}},
+            {"date": "2026-12-08", "start": "2026-12-07T22:00:00+08:00", "end": "2026-12-08T21:30:00+08:00", "endedBy": "filled", "bedtime": {"smallThing": "no"}, "filledAt": "2026-12-08T21:30:00+08:00"}
+          ],
+          "recordBedtime": {"2026-12-08": {"sleep": "還沒答", "meals": "還沒答", "tasks": "還沒答", "smallThing": "×"}},
+          "todayDate": "2026-12-09",
+          "homeBarVisible": false
+        }
       }
     },
     {

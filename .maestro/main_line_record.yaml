@@ -39,17 +39,14 @@ appId: app.timebox
 - extendedWaitUntil:
     visible: "我做完的感覺是輕鬆？"
     timeout: 15000
-- assertVisible: "有做到一件小事？"
+- assertNotVisible: "有做到一件小事？"
 - assertVisible: "記下來"
 - assertVisible: "跳過"
 - takeScreenshot: main_answer_page
-# 第一題點 ✓，第二題點 ×
+# 點 ✓（小事改在睡前問）
 - tapOn:
     text: "✓"
     index: 0
-- tapOn:
-    text: "×"
-    index: 1
 - takeScreenshot: main_answer_page_answered
 - tapOn: "記下來"
 - extendedWaitUntil:

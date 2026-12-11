@@ -191,7 +191,7 @@ class ScreensTest(private val dark: Boolean) {
     @Test
     fun homeBedtimeBar() {
         show("home_bedtime_bar") { WithNav(Tab.TIMER) { Home(HomeChoice.initial(90), bedtime = true) } }
-        compose.onNodeWithText("睡前三題").assertIsDisplayed()
+        compose.onNodeWithText("睡前四題").assertIsDisplayed()
         compose.onNodeWithText("多久（分鐘）").assertIsDisplayed()
     }
 
@@ -233,7 +233,7 @@ class ScreensTest(private val dark: Boolean) {
     @Test
     fun answerEmpty() {
         show("answer_empty") {
-            AnswerScreen("被動娛樂", at(14, 0), null, at(15, 35), null, null, "", { _, _ -> }, {}, {}, {})
+            AnswerScreen("被動娛樂", at(14, 0), null, at(15, 35), null, "", { _, _ -> }, {}, {}, {})
         }
         compose.onNodeWithText("14:00 到現在　1 小時 35 分").assertIsDisplayed()
         compose.onNodeWithText("記下來").assertIsNotEnabled()
@@ -243,10 +243,10 @@ class ScreensTest(private val dark: Boolean) {
     @Test
     fun answerFilled() {
         show("answer_filled") {
-            AnswerScreen("被動娛樂", at(14, 0), at(15, 35), at(15, 36), Mark.YES, Mark.NO, "abc 123", { _, _ -> }, {}, {}, {})
+            AnswerScreen("被動娛樂", at(14, 0), at(15, 35), at(15, 36), Mark.YES, "abc 123", { _, _ -> }, {}, {}, {})
         }
         compose.onAllNodesWithText("✓")[0].assertIsSelected()
-        compose.onAllNodesWithText("×")[1].assertIsSelected()
+        compose.onAllNodesWithText("有做到一件小事？").assertCountEquals(0)
         compose.onNodeWithText("記下來").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Disabled))
     }
 
@@ -282,7 +282,7 @@ class ScreensTest(private val dark: Boolean) {
             WithNav(Tab.WEEK) { WeekScreen(page, s.colors, s.names, WeekMode.DETAIL, {}, {}, {}, {}) }
         }
         compose.onNodeWithText("12/9 今天").assertIsDisplayed()
-        compose.onAllNodesWithText("睡前三題還沒填")[0].assertIsDisplayed()
+        compose.onAllNodesWithText("睡前四題還沒填")[0].assertIsDisplayed()
     }
 
     private fun recordRows(s: Sample, date: LocalDate): List<RecordRow> {
@@ -316,7 +316,7 @@ class ScreensTest(private val dark: Boolean) {
             }
         }
         compose.onNodeWithText("補記").assertIsDisplayed()
-        compose.onNodeWithText("睡眠 ×　三餐 ✓　該做的事 還沒答").assertIsDisplayed()
+        compose.onNodeWithText("睡眠 ×　三餐 ✓　該做的事 還沒答　小事 還沒答").assertIsDisplayed()
     }
 
     @Test
@@ -418,13 +418,16 @@ class ScreensTest(private val dark: Boolean) {
     fun bedtimeEmpty() {
         show("bedtime_page") { BedtimePage(LocalDate.of(2026, 12, 9), BedtimeAnswers(), {}, {}, {}) }
         compose.onNodeWithText("一行備註（可以不填）").assertIsDisplayed()
+        compose.onNodeWithText("睡前四題").assertIsDisplayed()
+        compose.onNodeWithText("該做的事沒被影響？").assertIsDisplayed()
+        compose.onNodeWithText("有做到一件小事？").assertIsDisplayed()
         compose.onNodeWithText("記下來").assertIsNotEnabled()
     }
 
     @Test
     fun bedtimeAnswered() {
         show("bedtime_page_answered") {
-            BedtimePage(LocalDate.of(2026, 12, 9), BedtimeAnswers(Mark.YES, null, Mark.NO, "abc"), {}, {}, {})
+            BedtimePage(LocalDate.of(2026, 12, 9), BedtimeAnswers(Mark.YES, null, Mark.NO, "abc", smallThing = Mark.YES), {}, {}, {})
         }
         compose.onNodeWithText("記下來").assertIsEnabled()
         compose.onAllNodesWithText("沒存到").assertCountEquals(0)

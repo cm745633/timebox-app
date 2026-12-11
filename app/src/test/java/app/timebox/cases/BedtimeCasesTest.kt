@@ -7,6 +7,7 @@ import app.timebox.logic.Day
 import app.timebox.logic.WeekSummary
 import app.timebox.ui.Format
 import app.timebox.ui.Navigation
+import app.timebox.ui.RecordText
 import app.timebox.ui.bedtimeStatus
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
@@ -59,7 +60,12 @@ class BedtimeCasesTest {
         e.obj("recordBedtime")?.forEach { (date, v) ->
             val day = days.firstOrNull { it.date.toString() == date }
             val expected = if (v is JsonObject) {
-                listOf("睡眠 ${v.str("sleep")}", "三餐 ${v.str("meals")}", "該做的事 ${v.str("tasks")}").joinToString(WeekSummary.GAP)
+                listOf(
+                    "睡眠 ${v.str("sleep")}",
+                    "三餐 ${v.str("meals")}",
+                    "該做的事 ${v.str("tasks")}",
+                    "小事 ${v.str("smallThing") ?: RecordText.NOT_ANSWERED}",
+                ).joinToString(WeekSummary.GAP)
             } else {
                 v.asString()
             }
@@ -91,6 +97,7 @@ class BedtimeCasesTest {
                             eq("$p.bedtime.sleep", b.str("sleep"), d.bedtime?.sleep?.code)
                             eq("$p.bedtime.meals", b.str("meals"), d.bedtime?.meals?.code)
                             eq("$p.bedtime.tasks", b.str("tasks"), d.bedtime?.tasks?.code)
+                            eq("$p.bedtime.smallThing", b.str("smallThing"), d.bedtime?.smallThing?.code)
                         }
                     }
                     else -> fail("$p.$key: field not checked by this test")
@@ -164,6 +171,7 @@ class BedtimeCasesTest {
                         eq("pageAnswersOnReopen.sleep", e.str("sleep"), a.sleep?.code)
                         eq("pageAnswersOnReopen.meals", e.str("meals"), a.meals?.code)
                         eq("pageAnswersOnReopen.tasks", e.str("tasks"), a.tasks?.code)
+                        eq("pageAnswersOnReopen.smallThing", e.str("smallThing"), a.smallThing?.code)
                     }
                     else -> fail("afterReopen.$key: field not checked by this test")
                 }

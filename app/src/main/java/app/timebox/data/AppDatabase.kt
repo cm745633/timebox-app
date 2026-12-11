@@ -162,13 +162,20 @@ abstract class AppDatabase : RoomDatabase() {
         const val NAME = "timebox.db"
 
         /** The database version; keep it equal to the version in @Database. */
-        const val VERSION = 1
+        const val VERSION = 2
 
         /** The tables of the app; a backup without any of them is not the app's. */
         val TABLES = listOf("category", "session", "day", "alarm_record")
 
+        /** Version 2 adds the bedtime question 「有做到一件小事？」 to the day table. */
+        val MIGRATION_1_2 = object : androidx.room.migration.Migration(1, 2) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `day` ADD COLUMN `smallThing` TEXT")
+            }
+        }
+
         /** Migrations between versions go here; there is no destructive fallback. */
-        val MIGRATIONS = arrayOf<androidx.room.migration.Migration>()
+        val MIGRATIONS = arrayOf<androidx.room.migration.Migration>(MIGRATION_1_2)
 
         /** [name] is a file name in the app's database folder or an absolute path; null keeps it in memory. */
         fun open(context: Context, name: String? = NAME): AppDatabase {

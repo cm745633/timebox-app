@@ -26,13 +26,10 @@ appId: app.timebox
 - tapOn:
     text: "✓"
     index: 0
-- tapOn:
-    text: "×"
-    index: 1
 - tapOn: "記下來"
 - assertVisible: "遊戲"
 - assertVisible: ".*輕鬆 ?✓.*"
-- assertVisible: ".*小事 ?×.*"
+- assertNotVisible: ".*小事.*"
 - assertNotVisible: ".*還沒回答.*"
 - assertNotVisible: "補記"
 - takeScreenshot: day_record_after_fill_in

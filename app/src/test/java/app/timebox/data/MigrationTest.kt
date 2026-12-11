@@ -18,9 +18,8 @@ import java.time.ZoneId
 /**
  * Database upgrades. Each new version adds a case that creates the previous
  * version from its exported schema, fills it with sample rows, and runs the
- * migration with validation. Version 1 has no migration yet; this checks that
- * a database built from the exported version-1 schema opens with the current
- * code and keeps its rows.
+ * migration with validation. The first case also checks that a database built
+ * from the exported version-1 schema opens with the current code and keeps its rows.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
@@ -57,6 +56,29 @@ class MigrationTest {
             }
         } finally {
             db.close()
+        }
+    }
+
+    /** Version 2 adds day.smallThing; the old bedtime answers stay and the new one is empty. */
+    @Test
+    fun version1To2AddsSmallThing() {
+        val name2 = "migration-1-2.db"
+        helper.createDatabase(name2, 1).use { db ->
+            db.execSQL(
+                "INSERT INTO day (date, startAt, endAt, endReason, sleep, meals, duties, bedtimeNote, bedtimeFilledAt) " +
+                    "VALUES ('2026-12-08', 1000, 2000, 'filled', 'yes', 'no', 'yes', 'abc', 2000)",
+            )
+        }
+        helper.runMigrationsAndValidate(name2, 2, true, AppDatabase.MIGRATION_1_2).use { db ->
+            db.query("SELECT sleep, meals, duties, bedtimeNote, smallThing FROM day WHERE date = '2026-12-08'").use { c ->
+                assertEquals(true, c.moveToFirst())
+                assertEquals("yes", c.getString(0))
+                assertEquals("no", c.getString(1))
+                assertEquals("yes", c.getString(2))
+                assertEquals("abc", c.getString(3))
+                assertEquals(true, c.isNull(4))
+            }
+            db.execSQL("UPDATE day SET smallThing = 'yes' WHERE date = '2026-12-08'")
         }
     }
 }

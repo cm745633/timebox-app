@@ -211,7 +211,7 @@ class ExportBackupPropertiesTest {
 
     private val durationAtEnd = Regex("""(\d+ 小時 \d+ 分|\d+ 小時|\d+ 分)$""")
 
-    private val detailStarts = listOf("睡前三題還沒填", "睡眠 ", "三餐 ", "該做的事 ", "輕鬆 ", "小事 ", "多 ", "・")
+    private val detailStarts = listOf("睡前四題還沒填", "睡眠 ", "三餐 ", "該做的事 ", "輕鬆 ", "小事 ", "多 ", "・")
 
     /** Title total in minutes (null when the title has none) and the minutes of the category line (null when there is none). */
     private fun blockTotals(block: List<String>): Pair<Long?, Long?> {

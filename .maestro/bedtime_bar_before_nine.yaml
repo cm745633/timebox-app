@@ -14,8 +14,8 @@ appId: app.timebox
 - extendedWaitUntil:
     visible: "多久（分鐘）"
     timeout: 15000
-# 首頁沒有睡前三題那一條
-- assertNotVisible: "睡前三題.*"
+# 首頁沒有睡前四題那一條
+- assertNotVisible: "睡前四題.*"
 - takeScreenshot: home_without_bedtime_bar
 # 今天的紀錄頁沒有「填」
 - tapOn: "一週"

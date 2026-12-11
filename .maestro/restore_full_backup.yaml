@@ -142,7 +142,7 @@ appId: app.timebox
     timeout: 10000
 - tapOn: "今天"
 - extendedWaitUntil:
-    visible: "睡前三題"
+    visible: "睡前四題"
     timeout: 10000
 - assertVisible: "基本生活"
 - assertNotVisible: "被動娛樂"

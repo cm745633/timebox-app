@@ -21,7 +21,7 @@ appId: app.timebox
 - assertVisible: "提醒"
 - assertVisible: "聲音"
 - assertVisible: "手機預設鬧鐘聲"
-- assertVisible: "睡前三題"
+- assertVisible: "睡前四題"
 - assertVisible: "首頁出現的時間"
 - assertVisible: "21:00"
 - takeScreenshot: settings_home_top

@@ -8,14 +8,18 @@ import java.time.ZoneId
 /** How a day ended. */
 enum class DayEnd { FILLED, AUTO }
 
-/** The three bedtime answers (null = not answered) and the one-line note. */
+/**
+ * The four bedtime answers (null = not answered) and the one-line note.
+ * [smallThing] is 「有做到一件小事？」, asked at bedtime since database version 2.
+ */
 data class BedtimeAnswers(
     val sleep: Mark? = null,
     val meals: Mark? = null,
     val tasks: Mark? = null,
     val note: String? = null,
+    val smallThing: Mark? = null,
 ) {
-    val hasAnswer: Boolean get() = sleep != null || meals != null || tasks != null
+    val hasAnswer: Boolean get() = sleep != null || meals != null || tasks != null || smallThing != null
 }
 
 /**

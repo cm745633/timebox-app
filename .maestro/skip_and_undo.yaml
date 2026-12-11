@@ -35,7 +35,7 @@ appId: app.timebox
 - extendedWaitUntil:
     visible: "我做完的感覺是輕鬆？"
     timeout: 5000
-- assertVisible: "有做到一件小事？"
+- assertNotVisible: "有做到一件小事？"
 - takeScreenshot: skip_undo_back_to_answer_page
 # 第二次跳過，不按復原
 - tapOn: "跳過"

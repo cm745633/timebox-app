@@ -1,0 +1,418 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "96eb7180346ef9b5bbe0daffc991e4a5",
+    "entities": [
+      {
+        "tableName": "category",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `nameKey` TEXT NOT NULL, `color` INTEGER NOT NULL, `note` TEXT, `position` INTEGER NOT NULL, `onHome` INTEGER NOT NULL, `isDefault` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nameKey",
+            "columnName": "nameKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "color",
+            "columnName": "color",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "note",
+            "columnName": "note",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "position",
+            "columnName": "position",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "onHome",
+            "columnName": "onHome",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isDefault",
+            "columnName": "isDefault",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_category_nameKey",
+            "unique": true,
+            "columnNames": [
+              "nameKey"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_category_nameKey` ON `${TABLE_NAME}` (`nameKey`)"
+          }
+        ]
+      },
+      {
+        "tableName": "session",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `categoryId` INTEGER NOT NULL, `lengthMinutes` INTEGER NOT NULL, `startAt` INTEGER NOT NULL, `scheduledAt` INTEGER NOT NULL, `status` TEXT NOT NULL, `firedAt` INTEGER, `ackAt` INTEGER, `endAt` INTEGER, `endMethod` TEXT, `q1` TEXT, `q2` TEXT, `note` TEXT, `skippedAt` INTEGER, `lastSeenAnswerAt` INTEGER, `isTest` INTEGER NOT NULL DEFAULT 0)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "categoryId",
+            "columnName": "categoryId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lengthMinutes",
+            "columnName": "lengthMinutes",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startAt",
+            "columnName": "startAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "scheduledAt",
+            "columnName": "scheduledAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "firedAt",
+            "columnName": "firedAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "ackAt",
+            "columnName": "ackAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "endAt",
+            "columnName": "endAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "endMethod",
+            "columnName": "endMethod",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "q1",
+            "columnName": "q1",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "q2",
+            "columnName": "q2",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "note",
+            "columnName": "note",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "skippedAt",
+            "columnName": "skippedAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lastSeenAnswerAt",
+            "columnName": "lastSeenAnswerAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "isTest",
+            "columnName": "isTest",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_session_startAt",
+            "unique": false,
+            "columnNames": [
+              "startAt"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_session_startAt` ON `${TABLE_NAME}` (`startAt`)"
+          },
+          {
+            "name": "index_session_status",
+            "unique": false,
+            "columnNames": [
+              "status"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_session_status` ON `${TABLE_NAME}` (`status`)"
+          },
+          {
+            "name": "index_session_categoryId",
+            "unique": false,
+            "columnNames": [
+              "categoryId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_session_categoryId` ON `${TABLE_NAME}` (`categoryId`)"
+          }
+        ]
+      },
+      {
+        "tableName": "day",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`date` TEXT NOT NULL, `startAt` INTEGER NOT NULL, `endAt` INTEGER, `endReason` TEXT, `sleep` TEXT, `meals` TEXT, `duties` TEXT, `bedtimeNote` TEXT, `bedtimeFilledAt` INTEGER, `smallThing` TEXT, PRIMARY KEY(`date`))",
+        "fields": [
+          {
+            "fieldPath": "date",
+            "columnName": "date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startAt",
+            "columnName": "startAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endAt",
+            "columnName": "endAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "endReason",
+            "columnName": "endReason",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "sleep",
+            "columnName": "sleep",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "meals",
+            "columnName": "meals",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "duties",
+            "columnName": "duties",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "bedtimeNote",
+            "columnName": "bedtimeNote",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "bedtimeFilledAt",
+            "columnName": "bedtimeFilledAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "smallThing",
+            "columnName": "smallThing",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "date"
+          ]
+        }
+      },
+      {
+        "tableName": "alarm_record",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `sessionId` INTEGER, `kind` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `scheduledAt` INTEGER, `firedAt` INTEGER, `soundStartAt` INTEGER, `soundEndAt` INTEGER, `soundSource` TEXT, `soundError` TEXT, `screenOn` INTEGER, `locked` INTEGER, `ringerMode` INTEGER, `alarmVolume` INTEGER, `notificationsAllowed` INTEGER, `fullScreenAllowed` INTEGER, `countdownShowing` INTEGER, `fullScreenShownAt` INTEGER, `fullScreenShownLocked` INTEGER, `rebootedSince` INTEGER, `sawFullScreen` TEXT, `reachedAnswerPage` TEXT, `state` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sessionId",
+            "columnName": "sessionId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "scheduledAt",
+            "columnName": "scheduledAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "firedAt",
+            "columnName": "firedAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "soundStartAt",
+            "columnName": "soundStartAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "soundEndAt",
+            "columnName": "soundEndAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "soundSource",
+            "columnName": "soundSource",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "soundError",
+            "columnName": "soundError",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "screenOn",
+            "columnName": "screenOn",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "locked",
+            "columnName": "locked",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "ringerMode",
+            "columnName": "ringerMode",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "alarmVolume",
+            "columnName": "alarmVolume",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "notificationsAllowed",
+            "columnName": "notificationsAllowed",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "fullScreenAllowed",
+            "columnName": "fullScreenAllowed",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "countdownShowing",
+            "columnName": "countdownShowing",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "fullScreenShownAt",
+            "columnName": "fullScreenShownAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "fullScreenShownLocked",
+            "columnName": "fullScreenShownLocked",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "rebootedSince",
+            "columnName": "rebootedSince",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "sawFullScreen",
+            "columnName": "sawFullScreen",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "reachedAnswerPage",
+            "columnName": "reachedAnswerPage",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "state",
+            "columnName": "state",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_alarm_record_sessionId",
+            "unique": false,
+            "columnNames": [
+              "sessionId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_alarm_record_sessionId` ON `${TABLE_NAME}` (`sessionId`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '96eb7180346ef9b5bbe0daffc991e4a5')"
+    ]
+  }
+}

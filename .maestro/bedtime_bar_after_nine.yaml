@@ -14,8 +14,8 @@ appId: app.timebox
 - extendedWaitUntil:
     visible: "多久（分鐘）"
     timeout: 15000
-# 首頁上方有睡前三題那一條
-- assertVisible: "睡前三題.*"
+# 首頁上方有睡前四題那一條
+- assertVisible: "睡前四題.*"
 - takeScreenshot: home_with_bedtime_bar
 # 今天的紀錄頁有「填」
 - tapOn: "一週"
@@ -32,13 +32,14 @@ appId: app.timebox
 - extendedWaitUntil:
     visible: "多久（分鐘）"
     timeout: 10000
-# 點那一條進睡前三題頁
-- tapOn: "睡前三題.*"
+# 點那一條進睡前四題頁
+- tapOn: "睡前四題.*"
 - extendedWaitUntil:
     visible: "有在固定時間睡、睡得夠嗎？"
     timeout: 10000
 - assertVisible: "三餐有吃嗎？"
-- assertVisible: "都照常嗎？"
+- assertVisible: "該做的事沒被影響？"
+- assertVisible: "有做到一件小事？"
 - assertVisible: "一行備註（可以不填）"
 - assertVisible:
     text: "記下來"
@@ -56,5 +57,5 @@ appId: app.timebox
 - extendedWaitUntil:
     visible: "多久（分鐘）"
     timeout: 10000
-- assertNotVisible: "睡前三題.*"
+- assertNotVisible: "睡前四題.*"
 - takeScreenshot: home_after_bedtime_saved

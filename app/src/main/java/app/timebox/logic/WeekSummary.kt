@@ -172,8 +172,9 @@ object WeekSummary {
                 bedtime.sleep?.let { "睡眠 ${mark(it)}" },
                 bedtime.meals?.let { "三餐 ${mark(it)}" },
                 bedtime.tasks?.let { "該做的事 ${mark(it)}" },
+                bedtime.smallThing?.let { "小事 ${mark(it)}" },
             ).joinToString(GAP)
-            list.isNotEmpty() -> "睡前三題還沒填"
+            list.isNotEmpty() -> "睡前四題還沒填"
             else -> ""
         }
         val line2 = listOfNotNull(
@@ -195,7 +196,8 @@ object WeekSummary {
             stack = stack,
             overtime = overtime,
             relaxed = relaxed,
-            smallTask = small,
+            // 小事 is a bedtime question now; days recorded before that show their segments' answers.
+            smallTask = bedtime?.smallThing?.let { mark(it) } ?: small,
             sleep = mark(bedtime?.sleep),
             meals = mark(bedtime?.meals),
             tasks = mark(bedtime?.tasks),
