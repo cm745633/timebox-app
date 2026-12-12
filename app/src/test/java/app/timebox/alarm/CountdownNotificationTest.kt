@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Rect
 import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.ViewGroup
@@ -88,6 +89,27 @@ class CountdownNotificationTest {
         }
     }
 
+    /** Some phones (MIUI) give the collapsed view less than 48dp and draw text taller; both lines, the countdown included, must still fit. */
+    @Test
+    fun collapsedCountdownFitsAShortSlotWithLargeText() {
+        RuntimeEnvironment.setFontScale(1.1f)
+        try {
+            val card = draw(R.layout.notification_countdown, false, "被動娛樂", 0xFFB5A3D9.toInt(), 89 * minute + 51_000, contentDp = 40) as ViewGroup
+            val content = card.getChildAt(0)
+            for (id in listOf(R.id.countdown_label, R.id.countdown_time, R.id.countdown_until)) {
+                val v = card.findViewById<View>(id)
+                val box = Rect()
+                v.getDrawingRect(box)
+                card.offsetDescendantRectToMyCoords(v, box)
+                assertTrue("view $id has no width", v.width > 0)
+                assertTrue("view $id is cut off: bottom ${box.bottom} > ${content.bottom}", box.bottom <= content.bottom)
+                assertTrue("view $id is cut off: top ${box.top} < ${content.top}", box.top >= content.top)
+            }
+        } finally {
+            RuntimeEnvironment.setFontScale(1f)
+        }
+    }
+
     @Test
     fun emptyLabelIsHidden() {
         val view = draw(R.layout.notification_countdown, false, "", null, 25 * minute)
@@ -95,7 +117,7 @@ class CountdownNotificationTest {
     }
 
     /** The layout filled in and laid out in a card the size of a notification, on the shade's colour. */
-    private fun draw(layout: Int, dark: Boolean, label: String, color: Int?, left: Long): View {
+    private fun draw(layout: Int, dark: Boolean, label: String, color: Int?, left: Long, contentDp: Int = 48): View {
         RuntimeEnvironment.setQualifiers(if (dark) "+night" else "+notnight")
         val context = ContextThemeWrapper(app, android.R.style.Theme_DeviceDefault_DayNight)
         val now = System.currentTimeMillis()
@@ -108,7 +130,7 @@ class CountdownNotificationTest {
         val height = if (layout == R.layout.notification_countdown) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
         card.addView(content, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height))
         val width = 1100
-        val cardHeight = if (layout == R.layout.notification_countdown) View.MeasureSpec.makeMeasureSpec(48 * 3 + 48, View.MeasureSpec.EXACTLY) else View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        val cardHeight = if (layout == R.layout.notification_countdown) View.MeasureSpec.makeMeasureSpec(contentDp * 3 + 48, View.MeasureSpec.EXACTLY) else View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         card.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), cardHeight)
         card.layout(0, 0, card.measuredWidth, card.measuredHeight)
         return card

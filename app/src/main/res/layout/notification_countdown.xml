@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Collapsed countdown notification (the system gives it 48dp): what is timing in large type, the time left and when it ends under it in small type, and a round stop button. -->
+<!-- Collapsed countdown notification: what is timing in large type, the time left and when it ends under it in small type, and a round stop button.
+     The system gives it at most 48dp, and some phones (MIUI) less with taller fonts, so both lines are kept to about 40dp without font padding, and no line
+     is made taller by a Chinese fallback font's line height;
+     at 20sp + 2dp + 14sp the second line was cut off there and the countdown disappeared. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -17,35 +20,39 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:ellipsize="end"
+            android:fallbackLineSpacing="false"
             android:includeFontPadding="false"
             android:singleLine="true"
             android:textAppearance="@style/TextAppearance.Compat.Notification.Title"
-            android:textSize="20sp"
+            android:textSize="17sp"
             android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:orientation="horizontal">
+                        android:orientation="horizontal">
 
             <Chronometer
                 android:id="@+id/countdown_time"
+                android:fallbackLineSpacing="false"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFeatureSettings="tnum"
+                android:includeFontPadding="false"
                 android:singleLine="true"
                 android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
-                android:textSize="14sp" />
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/countdown_until"
+                android:fallbackLineSpacing="false"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
+                android:includeFontPadding="false"
                 android:singleLine="true"
                 android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
-                android:textSize="14sp" />
+                android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>
 

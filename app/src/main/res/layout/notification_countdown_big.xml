@@ -19,6 +19,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:ellipsize="end"
+            android:fallbackLineSpacing="false"
             android:includeFontPadding="false"
             android:singleLine="true"
             android:textAppearance="@style/TextAppearance.Compat.Notification.Title"
@@ -33,6 +34,7 @@
 
             <Chronometer
                 android:id="@+id/countdown_time"
+                android:fallbackLineSpacing="false"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFeatureSettings="tnum"
@@ -42,6 +44,7 @@
 
             <TextView
                 android:id="@+id/countdown_until"
+                android:fallbackLineSpacing="false"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
