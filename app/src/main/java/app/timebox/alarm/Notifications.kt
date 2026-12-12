@@ -101,11 +101,12 @@ object Notifications {
         )
 
     /**
-     * The ongoing countdown, in the style of the system timer: the time left in
-     * large type (a chronometer the system keeps running, so the app does not
-     * need to stay running), what is timing, when it ends, and a round stop
-     * button in the category's colour. It removes itself shortly after the
-     * scheduled time; the reminder is a separate notification.
+     * The ongoing countdown, in the style of the system timer: what is timing
+     * in large type, the time left (a chronometer the system keeps running, so
+     * the app does not need to stay running) and when it ends in small type
+     * under it, and a round stop button in the category's colour. It removes
+     * itself shortly after the scheduled time; the reminder is a separate
+     * notification.
      */
     fun postCountdown(context: Context, sessionId: Long, label: String, color: Int?, scheduledAt: Long, now: Long) {
         if (!canPost(context)) {

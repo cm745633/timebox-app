@@ -1,26 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Collapsed countdown notification (the system gives it 48dp): the time left in large type, what is timing and when it ends, and a round stop button. -->
+<!-- Collapsed countdown notification (the system gives it 48dp): what is timing in large type, the time left and when it ends under it in small type, and a round stop button. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:gravity="center_vertical"
     android:orientation="horizontal">
 
-    <Chronometer
-        android:id="@+id/countdown_time"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:fontFeatureSettings="tnum"
-        android:includeFontPadding="false"
-        android:singleLine="true"
-        android:textAppearance="@style/TextAppearance.Compat.Notification.Title"
-        android:textSize="30sp"
-        android:textStyle="bold" />
-
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -29,17 +17,36 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:ellipsize="end"
+            android:includeFontPadding="false"
             android:singleLine="true"
             android:textAppearance="@style/TextAppearance.Compat.Notification.Title"
-            android:textSize="14sp" />
+            android:textSize="20sp"
+            android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/countdown_until"
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:singleLine="true"
-            android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
-            android:textSize="13sp" />
+            android:layout_marginTop="2dp"
+            android:orientation="horizontal">
+
+            <Chronometer
+                android:id="@+id/countdown_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:singleLine="true"
+                android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/countdown_until"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:singleLine="true"
+                android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
+                android:textSize="14sp" />
+        </LinearLayout>
     </LinearLayout>
 
     <ImageView
