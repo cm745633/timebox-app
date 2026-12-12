@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Expanded countdown notification: the same parts as the collapsed one, larger; what is timing leads, the numbers follow. -->
+<!-- Expanded countdown notification: the same parts as the collapsed one, larger; what is timing leads, the time left follows dark and bold, and when it ends in grey. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -39,18 +39,19 @@
                 android:layout_height="wrap_content"
                 android:fontFeatureSettings="tnum"
                 android:singleLine="true"
-                android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
-                android:textSize="16sp" />
+                android:textAppearance="@style/TextAppearance.Compat.Notification.Title"
+                android:textSize="19sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/countdown_until"
                 android:fallbackLineSpacing="false"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
+                android:layout_marginStart="18dp"
                 android:singleLine="true"
                 android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
-                android:textSize="16sp" />
+                android:textSize="15sp" />
         </LinearLayout>
     </LinearLayout>
 

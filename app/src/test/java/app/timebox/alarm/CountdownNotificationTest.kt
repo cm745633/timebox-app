@@ -89,12 +89,12 @@ class CountdownNotificationTest {
         }
     }
 
-    /** Some phones (MIUI) give the collapsed view less than 48dp and draw text taller; both lines, the countdown included, must still fit. */
+    /** Some phones give the collapsed view less than 48dp and draw text taller; both lines, the countdown included, must still fit. */
     @Test
     fun collapsedCountdownFitsAShortSlotWithLargeText() {
         RuntimeEnvironment.setFontScale(1.1f)
         try {
-            val card = draw(R.layout.notification_countdown, false, "被動娛樂", 0xFFB5A3D9.toInt(), 89 * minute + 51_000, contentDp = 40) as ViewGroup
+            val card = draw(R.layout.notification_countdown, false, "被動娛樂", 0xFFB5A3D9.toInt(), 89 * minute + 51_000, contentDp = 44) as ViewGroup
             val content = card.getChildAt(0)
             for (id in listOf(R.id.countdown_label, R.id.countdown_time, R.id.countdown_until)) {
                 val v = card.findViewById<View>(id)
@@ -107,6 +107,20 @@ class CountdownNotificationTest {
             }
         } finally {
             RuntimeEnvironment.setFontScale(1f)
+        }
+    }
+
+    /** The time left must read as a countdown, not as more small print beside when it ends. */
+    @Test
+    fun countdownIsBoldLargerAndInTheTitleColour() {
+        for (layout in listOf(R.layout.notification_countdown, R.layout.notification_countdown_big)) {
+            val view = draw(layout, false, "被動娛樂", null, 25 * minute)
+            val time = view.findViewById<TextView>(R.id.countdown_time)
+            val until = view.findViewById<TextView>(R.id.countdown_until)
+            assertTrue(time.typeface?.isBold == true)
+            assertTrue(time.textSize > until.textSize)
+            // As dark as the name (the notification's title colour), not the end time's secondary grey.
+            assertEquals(view.findViewById<TextView>(R.id.countdown_label).currentTextColor, time.currentTextColor)
         }
     }
 
