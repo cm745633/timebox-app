@@ -31,7 +31,14 @@ class AppEffects(private val app: TimeboxApp) : SessionEffects {
 
     override fun postCountdown(session: SessionEntity, category: CategoryEntity?) {
         safely("countdown") {
-            Notifications.postCountdown(app, session.id, label(session, category), session.scheduledAt, System.currentTimeMillis())
+            Notifications.postCountdown(
+                app,
+                session.id,
+                label(session, category),
+                category?.color,
+                session.scheduledAt,
+                System.currentTimeMillis(),
+            )
         }
     }
 

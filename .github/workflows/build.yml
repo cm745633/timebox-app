@@ -142,6 +142,7 @@ jobs:
             adb install -r app/build/outputs/apk/release/app-release.apk
             sh .maestro/adb/run_flows.sh build/maestro ${{ matrix.shard }} 2
             if [ "${{ matrix.shard }}" = "2" ]; then sh .maestro/adb/broadcasts.sh app/build/outputs/apk/release/app-release.apk build/maestro/broadcasts; fi
+            if [ "${{ matrix.shard }}" = "2" ]; then sh .maestro/adb/notification_shots.sh build/maestro/notification; fi
             adb shell ls -l /sdcard/Download/ "/sdcard/Download/時間盒備份/" || true
 
       - name: Upload Maestro results

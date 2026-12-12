@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The countdown notification's stop button: a ring with a rounded square, like the system timer's round buttons. Tinted in code. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:pathData="M24,3A21,21 0,1 1,24 45A21,21 0,1 1,24 3Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M19,17H29A2,2 0,0 1,31 19V29A2,2 0,0 1,29 31H19A2,2 0,0 1,17 29V19A2,2 0,0 1,19 17Z" />
+</vector>

@@ -8,11 +8,15 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.SystemClock
+import android.view.View
+import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import app.timebox.MainActivity
 import app.timebox.R
+import app.timebox.logic.NotificationLook
 import app.timebox.timebox
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -21,7 +25,13 @@ import java.util.Locale
 /** Names derived from the application id, so they never collide with another app. */
 object Ids {
     fun action(context: Context, name: String) = "${context.packageName}.action.$name"
-    fun countdownChannel(context: Context) = "${context.packageName}.countdown.v1"
+    /**
+     * v2 alerts at default importance (still silent: no sound, no vibration), so
+     * phones that hide silent notifications on the lock screen show it. A
+     * channel's importance cannot be raised once created, hence the new id.
+     */
+    fun countdownChannel(context: Context) = "${context.packageName}.countdown.v2"
+    fun oldCountdownChannels(context: Context) = listOf("${context.packageName}.countdown.v1")
     fun reminderChannel(context: Context) = "${context.packageName}.reminder.v1"
     fun fileProvider(context: Context) = "${context.packageName}.files"
 
@@ -36,12 +46,20 @@ object Notifications {
     const val COUNTDOWN_ID = 1
     const val REMINDER_ID = 2
 
-    /** Countdown: low importance, silent. Reminder: high importance, no channel sound (the app plays it), public on the lock screen. */
+    /**
+     * Countdown: default importance without sound or vibration, public on the
+     * lock screen. Reminder: high importance, no channel sound (the app plays
+     * it), public on the lock screen. The old low-importance countdown channel
+     * is removed.
+     */
     fun createChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
-        val countdown = NotificationChannel(Ids.countdownChannel(context), "計時中", NotificationManager.IMPORTANCE_LOW).apply {
+        Ids.oldCountdownChannels(context).forEach { nm.deleteNotificationChannel(it) }
+        val countdown = NotificationChannel(Ids.countdownChannel(context), "計時中", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = "倒數的時間，也顯示在鎖定畫面"
             setSound(null, null)
             enableVibration(false)
+            enableLights(false)
             setShowBadge(false)
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
@@ -83,24 +101,29 @@ object Notifications {
         )
 
     /**
-     * The ongoing countdown, drawn by the system's chronometer, so the app does
-     * not need to stay running. It removes itself shortly after the scheduled
-     * time; the reminder is a separate notification.
+     * The ongoing countdown, in the style of the system timer: the time left in
+     * large type (a chronometer the system keeps running, so the app does not
+     * need to stay running), what is timing, when it ends, and a round stop
+     * button in the category's colour. It removes itself shortly after the
+     * scheduled time; the reminder is a separate notification.
      */
-    fun postCountdown(context: Context, sessionId: Long, label: String, scheduledAt: Long, now: Long) {
+    fun postCountdown(context: Context, sessionId: Long, label: String, color: Int?, scheduledAt: Long, now: Long) {
         if (!canPost(context)) {
             context.timebox.events.log("countdown_skipped", "reason" to "no_permission")
             return
         }
-        val until = SimpleDateFormat("HH:mm", Locale.TAIWAN).format(Date(scheduledAt))
+        val until = untilText(scheduledAt)
+        val stop = openApp(context, 11, Ids.action(context, "STOP"), sessionId)
         val n = NotificationCompat.Builder(context, Ids.countdownChannel(context))
             .setSmallIcon(R.drawable.ic_notification)
+            .setColor(color ?: NotificationLook.DEFAULT_COLOR)
+            // Title and text are what the system shows where it cannot draw the custom views.
             .setContentTitle(label)
-            .setContentText("$until 到")
-            .setUsesChronometer(true)
-            .setChronometerCountDown(true)
-            .setWhen(scheduledAt)
-            .setShowWhen(true)
+            .setContentText(until)
+            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setCustomContentView(countdownViews(context, R.layout.notification_countdown, label, until, color, scheduledAt, now, stop))
+            .setCustomBigContentView(countdownViews(context, R.layout.notification_countdown_big, label, until, color, scheduledAt, now, stop))
+            .setShowWhen(false)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
@@ -108,10 +131,39 @@ object Notifications {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setTimeoutAfter((scheduledAt - now).coerceAtLeast(0) + COUNTDOWN_GRACE_MS)
             .setContentIntent(openApp(context, 10, null, sessionId))
-            .addAction(0, "我停下來了", openApp(context, 11, Ids.action(context, "STOP"), sessionId))
             .setDeleteIntent(dismissed(context, "countdown", sessionId, scheduledAt, 12))
             .build()
         NotificationManagerCompat.from(context).notify(COUNTDOWN_ID, n)
+    }
+
+    fun untilText(scheduledAt: Long): String = SimpleDateFormat("HH:mm", Locale.TAIWAN).format(Date(scheduledAt)) + " 到"
+
+    const val STOP_LABEL = "我停下來了"
+
+    /** One of the countdown layouts filled in; [now] is wall-clock time, turned into the chronometer's elapsed-realtime base. */
+    fun countdownViews(
+        context: Context,
+        layout: Int,
+        label: String,
+        until: String,
+        color: Int?,
+        scheduledAt: Long,
+        now: Long,
+        stop: PendingIntent?,
+    ): RemoteViews = RemoteViews(context.packageName, layout).apply {
+        setChronometer(R.id.countdown_time, SystemClock.elapsedRealtime() + (scheduledAt - now), null, true)
+        setChronometerCountDown(R.id.countdown_time, true)
+        setTextViewText(R.id.countdown_label, label)
+        setViewVisibility(R.id.countdown_label, if (label.isEmpty()) View.GONE else View.VISIBLE)
+        setTextViewText(R.id.countdown_until, until)
+        setColorInt(
+            R.id.countdown_stop,
+            "setColorFilter",
+            NotificationLook.buttonColor(color, dark = false),
+            NotificationLook.buttonColor(color, dark = true),
+        )
+        setContentDescription(R.id.countdown_stop, STOP_LABEL)
+        if (stop != null) setOnClickPendingIntent(R.id.countdown_stop, stop)
     }
 
     fun cancelCountdown(context: Context) = NotificationManagerCompat.from(context).cancel(COUNTDOWN_ID)
