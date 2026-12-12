@@ -37,4 +37,19 @@ class NotificationLookTest {
     fun noCategoryUsesTheAppColour() {
         assertEquals(NotificationLook.buttonColor(NotificationLook.DEFAULT_COLOR, dark = true), NotificationLook.buttonColor(null, dark = true))
     }
+
+    @Test
+    fun countdownTagKeepsWhiteTextReadable() {
+        for (c in samples + listOf<Int?>(null)) {
+            val tag = NotificationLook.pillColor(c)
+            assertTrue("%08X".format(c ?: 0), NotificationLook.contrast(tag, NotificationLook.PILL_TEXT) >= NotificationLook.TEXT_CONTRAST)
+            assertEquals(0xFF, (tag ushr 24))
+        }
+    }
+
+    @Test
+    fun countdownTagKeepsADarkEnoughColour() {
+        val teal = 0xFF3D7A8A.toInt()
+        assertEquals(teal, NotificationLook.pillColor(teal))
+    }
 }

@@ -8,6 +8,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
@@ -157,6 +158,8 @@ object Notifications {
         setTextViewText(R.id.countdown_label, label)
         setViewVisibility(R.id.countdown_label, if (label.isEmpty()) View.GONE else View.VISIBLE)
         setTextViewText(R.id.countdown_until, until)
+        setTextColor(R.id.countdown_time, NotificationLook.PILL_TEXT)
+        setColorStateList(R.id.countdown_time, "setBackgroundTintList", ColorStateList.valueOf(NotificationLook.pillColor(color)))
         setColorInt(
             R.id.countdown_stop,
             "setColorFilter",

@@ -19,6 +19,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.timebox.R
 import app.timebox.SHOTS
 import app.timebox.TimeboxApp
+import app.timebox.logic.NotificationLook
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -110,17 +111,22 @@ class CountdownNotificationTest {
         }
     }
 
-    /** The time left must read as a countdown, not as more small print beside when it ends. */
+    /** The time left must read as a countdown: bold white on a rounded tag in the category's colour, not small print beside when it ends. */
     @Test
-    fun countdownIsBoldLargerAndInTheTitleColour() {
-        for (layout in listOf(R.layout.notification_countdown, R.layout.notification_countdown_big)) {
-            val view = draw(layout, false, "被動娛樂", null, 25 * minute)
-            val time = view.findViewById<TextView>(R.id.countdown_time)
-            val until = view.findViewById<TextView>(R.id.countdown_until)
-            assertTrue(time.typeface?.isBold == true)
-            assertTrue(time.textSize > until.textSize)
-            // As dark as the name (the notification's title colour), not the end time's secondary grey.
-            assertEquals(view.findViewById<TextView>(R.id.countdown_label).currentTextColor, time.currentTextColor)
+    fun countdownIsBoldWhiteOnACategoryTag() {
+        for (color in listOf(0xFFB5A3D9.toInt(), 0xFFF5E6A3.toInt(), null)) {
+            for (layout in listOf(R.layout.notification_countdown, R.layout.notification_countdown_big)) {
+                val view = draw(layout, false, "被動娛樂", color, 25 * minute)
+                val time = view.findViewById<TextView>(R.id.countdown_time)
+                val until = view.findViewById<TextView>(R.id.countdown_until)
+                assertTrue(time.typeface?.isBold == true)
+                assertTrue(time.textSize > until.textSize)
+                assertEquals(NotificationLook.PILL_TEXT, time.currentTextColor)
+                assertNotNull(time.background)
+                val tag = time.backgroundTintList?.defaultColor
+                assertEquals(NotificationLook.pillColor(color), tag)
+                assertTrue(NotificationLook.contrast(tag!!, time.currentTextColor) >= NotificationLook.TEXT_CONTRAST)
+            }
         }
     }
 

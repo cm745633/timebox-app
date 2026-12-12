@@ -6,7 +6,9 @@ import kotlin.math.pow
  * Colours of the countdown notification. The stop button takes the category's
  * colour, adjusted so it still stands out on the notification's background:
  * darkened on a light shade, lightened on a dark one, until it reaches
- * [MIN_CONTRAST] against [LIGHT_SHADE] or [DARK_SHADE].
+ * [MIN_CONTRAST] against [LIGHT_SHADE] or [DARK_SHADE]. The countdown sits on
+ * a rounded tag in the same colour, darkened where needed so its white text
+ * reaches [TEXT_CONTRAST].
  */
 object NotificationLook {
     const val LIGHT_SHADE = 0xFFFFFFFF.toInt()
@@ -25,6 +27,21 @@ object NotificationLook {
         while (contrast(c, shade) < MIN_CONTRAST && step < STEPS) {
             step++
             c = blend(base, toward, step.toDouble() / STEPS)
+        }
+        return c
+    }
+
+    const val TEXT_CONTRAST = 4.5
+    const val PILL_TEXT = 0xFFFFFFFF.toInt()
+
+    /** The countdown tag's colour: the category's, darkened until white text on it reads easily, in both light and dark mode. */
+    fun pillColor(categoryColor: Int?): Int {
+        val base = opaque(categoryColor ?: DEFAULT_COLOR)
+        var step = 0
+        var c = base
+        while (contrast(c, PILL_TEXT) < TEXT_CONTRAST && step < STEPS) {
+            step++
+            c = blend(base, 0xFF000000.toInt(), step.toDouble() / STEPS)
         }
         return c
     }

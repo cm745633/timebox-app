@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Collapsed countdown notification: what is timing in large type; under it the time left, dark and bold so it reads as a countdown,
+<!-- Collapsed countdown notification: what is timing in large type; under it the time left in bold white on a rounded tag in the category's colour, so it reads as a countdown,
      and, apart from it in small grey type, when it ends; and a round stop button.
      The system gives it at most 48dp, so both lines stay near 41dp without font padding, and no line is made taller by a
      Chinese fallback font's line height. -->
@@ -34,6 +34,11 @@
 
             <Chronometer
                 android:id="@+id/countdown_time"
+                android:background="@drawable/notification_countdown_pill"
+                android:paddingStart="7dp"
+                android:paddingEnd="7dp"
+                android:paddingTop="1dp"
+                android:paddingBottom="1dp"
                 android:fallbackLineSpacing="false"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -49,7 +54,7 @@
                 android:fallbackLineSpacing="false"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="10dp"
                 android:includeFontPadding="false"
                 android:singleLine="true"
                 android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
