@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.graphics.Color
@@ -24,6 +25,7 @@ import app.timebox.ui.CustomSoundsPage
 import app.timebox.ui.PhoneSoundsPage
 import app.timebox.ui.SoundPage
 import java.io.File
+import app.timebox.logic.BedtimeTime
 import app.timebox.logic.SettingsHome
 import app.timebox.ui.CategoriesPage
 import app.timebox.ui.CategoryRow
@@ -36,7 +38,7 @@ import app.timebox.ui.NavBar
 import app.timebox.ui.SOUND_DEFAULT_NAME
 import app.timebox.ui.SettingsHomeScreen
 import app.timebox.ui.Tab
-import app.timebox.ui.TimeDialog
+import app.timebox.ui.BedtimeTimeDialog
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
@@ -140,7 +142,16 @@ class SettingsScreensTest(private val dark: Boolean) {
 
     @Test
     fun bedtimeTimeDialog() {
-        showScreen("bedtime_time_dialog") { WithNav { SettingsHomeScreen(home, {}) }; TimeDialog(21, 0, { _, _ -> }, {}) }
+        showScreen("bedtime_time_dialog") { WithNav { SettingsHomeScreen(home, {}) }; BedtimeTimeDialog(21 * 60, {}, {}) }
+        compose.onNodeWithText(BedtimeTime.HINT).assertExists()
+        compose.onNodeWithText(BedtimeTime.ALWAYS_TEXT).assertExists()
+        compose.onNodeWithText("確定").assertIsEnabled()
+    }
+
+    @Test
+    fun bedtimeTimeDialogAlways() {
+        showScreen("bedtime_time_dialog_always") { WithNav { SettingsHomeScreen(home, {}) }; BedtimeTimeDialog(BedtimeTime.ALWAYS, {}, {}) }
+        compose.onNodeWithText("確定").assertIsEnabled()
     }
 
     private val categoryRows = listOf(

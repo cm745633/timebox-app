@@ -99,7 +99,7 @@ object BackupRules {
 
     fun settingsJson(s: UserSettings): String = buildJsonObject {
         put(KEY_LENGTH, s.defaultLengthMinutes)
-        put(KEY_BEDTIME, ClockText.hhmm(s.bedtimeBarMinute))
+        put(KEY_BEDTIME, bedtimeText(s.bedtimeBarMinute))
         put(KEY_SOUND, s.sound)
         put(KEY_ACCENT, s.accent)
         put(KEY_DARK, s.darkMode)
@@ -114,8 +114,18 @@ object BackupRules {
 
     private val HHMM = Regex("""(\d\d):(\d\d)""")
 
-    /** "HH:mm" with an hour 00-23 and minute 00-59, as minutes after midnight. */
+    /** settings.json's bedtime_time for the always-shown bar. */
+    const val BEDTIME_ALWAYS = "always"
+
+    /** bedtime_time in settings.json: "HH:mm", or "always". */
+    fun bedtimeText(minute: Int): String = if (minute == BedtimeTime.ALWAYS) BEDTIME_ALWAYS else ClockText.hhmm(minute)
+
+    /**
+     * "HH:mm" with an hour 00-23 and minute 00-59, as minutes after midnight;
+     * "always" as [BedtimeTime.ALWAYS].
+     */
     fun bedtimeMinute(text: String): Int? {
+        if (text == BEDTIME_ALWAYS) return BedtimeTime.ALWAYS
         val m = HHMM.matchEntire(text) ?: return null
         val (h, min) = m.destructured
         return if (h.toInt() in 0..23 && min.toInt() in 0..59) h.toInt() * 60 + min.toInt() else null

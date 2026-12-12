@@ -25,7 +25,7 @@ class Settings(private val store: DataStore<Preferences>) {
 
     data class Values(
         val defaultLengthMinutes: Int,
-        /** Minutes after midnight when the bedtime bar shows. */
+        /** Minutes after midnight when the bedtime bar shows, or BedtimeTime.ALWAYS. */
         val bedtimeBarMinute: Int,
         /** Copy of a custom sound inside the app, or a system sound URI; null = phone default alarm. */
         val sound: String?,

@@ -10,7 +10,6 @@ import app.timebox.data.Settings
 import app.timebox.export.BackupService
 import app.timebox.logic.Appearance
 import app.timebox.logic.BackupRules
-import app.timebox.logic.ClockText
 import app.timebox.logic.ExportRange
 import app.timebox.logic.SoundChoice
 import app.timebox.logic.SoundRules
@@ -316,7 +315,7 @@ class RestoreCasesTest {
                         val e = c.expected.obj("settings")!!
                         val v = target.settings.current()
                         eq("default_length", e.int("default_length"), v.defaultLengthMinutes)
-                        eq("bedtime_time", e.str("bedtime_time"), ClockText.hhmm(v.bedtimeBarMinute))
+                        eq("bedtime_time", e.str("bedtime_time"), BackupRules.bedtimeText(v.bedtimeBarMinute))
                         eq("sound", stringMap(e.obj("sound")!!), soundView(v.sound))
                         eq("theme_color", e.str("theme_color"), Appearance.ACCENTS.first { it.key == v.accent }.name)
                         eq("dark_mode", e.str("dark_mode"), modeKey.entries.first { it.value == v.darkMode }.key)

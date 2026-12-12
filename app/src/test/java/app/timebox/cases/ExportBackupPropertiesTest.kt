@@ -14,6 +14,7 @@ import app.timebox.export.BackupService
 import app.timebox.logic.Appearance
 import app.timebox.logic.BackupRules
 import app.timebox.logic.BedtimeAnswers
+import app.timebox.logic.BedtimeTime
 import app.timebox.logic.CategoryName
 import app.timebox.logic.Day
 import app.timebox.logic.DayRules
@@ -368,7 +369,8 @@ class ExportBackupPropertiesTest {
 
     private fun settings(r: Random): UserSettings = UserSettings(
         defaultLengthMinutes = r.nextInt(1, 301),
-        bedtimeBarMinute = r.nextInt(0, 24 * 60),
+        // About one in ten is "總是".
+        bedtimeBarMinute = r.nextInt(0, 24 * 60).let { if (it % 10 == 0) BedtimeTime.ALWAYS else it },
         sound = when (r.nextInt(3)) {
             0 -> null
             1 -> SoundRules.encode(SoundChoice.Custom("0000000${r.nextInt(1, 9)}", "提示音${r.nextInt(10)}.mp3"))

@@ -106,6 +106,48 @@
       "source": "計劃 步驟 3 的細節・睡前三題；4. 設定・步驟 4 的細節・睡前那條的時間",
       "input": { "settingTime": "21:00", "day": { "date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": "2026-12-08T22:00:00+08:00", "bedtimeFilled": true }, "now": "2026-12-08T22:30:00+08:00" },
       "expected": { "homeBarShown": false, "fillShown": false }
+    },
+    {
+      "id": "midnight_setting_before",
+      "description": "設 00:00，當天 23:59 還不出現",
+      "source": "使用者 2026-12-12：24:00 和 00:00 視為同一個；加上「總是」的選項",
+      "input": { "settingTime": "00:00", "day": { "date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": null, "bedtimeFilled": false }, "now": "2026-12-08T23:59:00+08:00" },
+      "expected": { "homeBarShown": false, "fillShown": false }
+    },
+    {
+      "id": "midnight_setting_at",
+      "description": "設 00:00，是當天晚上 12 點（隔天 0:00）出現",
+      "source": "使用者 2026-12-12：24:00 和 00:00 視為同一個；加上「總是」的選項",
+      "input": { "settingTime": "00:00", "day": { "date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": null, "bedtimeFilled": false }, "now": "2026-12-09T00:00:00+08:00" },
+      "expected": { "homeBarShown": true, "fillShown": true }
+    },
+    {
+      "id": "twenty_four_setting_before",
+      "description": "打 24:00 和 00:00 一樣：當天 23:59 還不出現",
+      "source": "使用者 2026-12-12：24:00 和 00:00 視為同一個；加上「總是」的選項",
+      "input": { "settingTime": "24:00", "day": { "date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": null, "bedtimeFilled": false }, "now": "2026-12-08T23:59:00+08:00" },
+      "expected": { "homeBarShown": false, "fillShown": false }
+    },
+    {
+      "id": "twenty_four_setting_at",
+      "description": "打 24:00 和 00:00 一樣：隔天 0:00 出現",
+      "source": "使用者 2026-12-12：24:00 和 00:00 視為同一個；加上「總是」的選項",
+      "input": { "settingTime": "24:00", "day": { "date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": null, "bedtimeFilled": false }, "now": "2026-12-09T00:00:00+08:00" },
+      "expected": { "homeBarShown": true, "fillShown": true }
+    },
+    {
+      "id": "always_at_day_start",
+      "description": "設「總是」，那一天一開始就出現",
+      "source": "使用者 2026-12-12：24:00 和 00:00 視為同一個；加上「總是」的選項",
+      "input": { "settingTime": "總是", "day": { "date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": null, "bedtimeFilled": false }, "now": "2026-12-08T06:00:00+08:00" },
+      "expected": { "homeBarShown": true, "fillShown": true }
+    },
+    {
+      "id": "always_morning",
+      "description": "設「總是」，早上 10:00 也出現",
+      "source": "使用者 2026-12-12：24:00 和 00:00 視為同一個；加上「總是」的選項",
+      "input": { "settingTime": "總是", "day": { "date": "2026-12-08", "start": "2026-12-08T06:00:00+08:00", "end": null, "bedtimeFilled": false }, "now": "2026-12-08T10:00:00+08:00" },
+      "expected": { "homeBarShown": true, "fillShown": true }
     }
   ]
 }

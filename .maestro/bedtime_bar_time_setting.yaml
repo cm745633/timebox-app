@@ -16,12 +16,20 @@ appId: app.timebox
     timeout: 20000
 - assertNotVisible: "睡前四題.*"
 - tapOn: "設定"
-- tapOn: "首頁出現的時間"
-# 在時間選擇器的錶盤點 9 點（分鐘維持 00），設成 09:00；點錶盤的做法可以改
-- tapOn: "0?9( hours)?"
+- assertVisible: "每日 21:00"
+- tapOn: "睡前四題出現時間"
+# 只有輸入框，沒有錶盤，下面有 24:00 的小字
+- assertVisible: "00:00 和 24:00 一樣.*"
+- assertNotVisible:
+    id: "time_mode"
+# 小時欄改成 09（分鐘維持 00）
+- tapOn:
+    id: "bedtime_hour"
+- eraseText: 10
+- inputText: "09"
 - takeScreenshot: bedtime_time_picker
 - tapOn: "確定"
-- assertVisible: "09:00"
+- assertVisible: "每日 09:00"
 - tapOn: "計時"
 - extendedWaitUntil:
     visible: "多久（分鐘）"
@@ -29,13 +37,30 @@ appId: app.timebox
 - assertVisible: "睡前四題.*"
 - takeScreenshot: home_bedtime_bar_shown
 - tapOn: "設定"
-- tapOn: "首頁出現的時間"
+- tapOn: "睡前四題出現時間"
 # 設成 22:00
-- tapOn: "22( hours)?"
+- tapOn:
+    id: "bedtime_hour"
+- eraseText: 10
+- inputText: "22"
 - tapOn: "確定"
+- assertVisible: "每日 22:00"
 - tapOn: "計時"
 - extendedWaitUntil:
     visible: "多久（分鐘）"
     timeout: 10000
 - assertNotVisible: "睡前四題.*"
 - takeScreenshot: home_bedtime_bar_hidden
+# 改成「總是」：首頁一直有那一條
+- tapOn: "設定"
+- tapOn: "睡前四題出現時間"
+- tapOn: "總是"
+- takeScreenshot: bedtime_time_always
+- tapOn: "確定"
+- assertVisible: "總是"
+- tapOn: "計時"
+- extendedWaitUntil:
+    visible: "多久（分鐘）"
+    timeout: 10000
+- assertVisible: "睡前四題.*"
+- takeScreenshot: home_bedtime_bar_always

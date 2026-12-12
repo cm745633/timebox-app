@@ -46,7 +46,8 @@ data class Day(
  *
  * The bedtime bar shows from [bedtimeMinute] (minutes after midnight) on the
  * day's date; a time before 06:00 belongs to the night of that date, so it
- * falls on the next calendar day.
+ * falls on the next calendar day, so 00:00 is midnight at the end of the
+ * date (24:00). [BedtimeTime.ALWAYS]: the bar always shows.
  *
  * Pure functions: the clock and time zone come from the caller.
  */
@@ -57,6 +58,7 @@ class DayRules(val zone: ZoneId, val bedtimeMinute: Int = DEFAULT_BEDTIME_MINUTE
 
     /** When the bedtime bar of [date] starts to show. */
     fun bedtimeBarStart(date: LocalDate): Long {
+        if (bedtimeMinute == BedtimeTime.ALWAYS) return Long.MIN_VALUE
         val time = LocalTime.of(bedtimeMinute / 60, bedtimeMinute % 60)
         return at(if (time < DAY_CHANGE) date.plusDays(1) else date, time)
     }

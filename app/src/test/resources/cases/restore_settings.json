@@ -87,6 +87,18 @@
       "expected": {"settings": {"default_length": 1, "bedtime_time": "00:00", "sound": {"kind": "手機預設鬧鐘聲"}, "theme_color": "靛藍", "dark_mode": "一律淺色"}}
     },
     {
+      "id": "bedtime_always_restored",
+      "description": "睡前時間是「總是」（always）也合法，照備份；手機原本是「總是」的備份也照樣寫 always",
+      "source": "使用者 2026-12-12：睡前四題出現時間加上「總是」的選項",
+      "input": {
+        "kind": "settings",
+        "file_kind": "完整備份",
+        "phone": {"default_length": 90, "bedtime_time": "always", "sound": {"kind": "手機預設鬧鐘聲"}, "theme_color": "青灰", "dark_mode": "跟著手機"},
+        "settings_json": {"default_length": {"value": 60}, "bedtime_time": {"value": "always"}, "sound": {"value": {"kind": "手機預設鬧鐘聲"}}, "theme_color": {"value": "青灰"}, "dark_mode": {"value": "跟著手機"}}
+      },
+      "expected": {"settings": {"default_length": 60, "bedtime_time": "always", "sound": {"kind": "手機預設鬧鐘聲"}, "theme_color": "青灰", "dark_mode": "跟著手機"}}
+    },
+    {
       "id": "boundary_values_valid_upper",
       "description": "預設長度 300、睡前時間 06:00 合法，照備份",
       "source": "計劃 5. 步驟 5 的細節：收哪些檔；步驟 4 的細節",

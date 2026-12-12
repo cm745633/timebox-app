@@ -467,11 +467,10 @@ private fun SettingsTab(vm: MainViewModel, page: SettingsPage, categories: List<
             },
             onDismiss = { dialog = null },
         )
-        SettingsAction.BEDTIME_TIME -> TimeDialog(
-            hour = s.bedtimeBarMinute / 60,
-            minute = s.bedtimeBarMinute % 60,
-            onPick = { h, m ->
-                vm.setBedtimeTime(h * 60 + m)
+        SettingsAction.BEDTIME_TIME -> BedtimeTimeDialog(
+            current = s.bedtimeBarMinute,
+            onConfirm = {
+                vm.setBedtimeTime(it)
                 dialog = null
             },
             onDismiss = { dialog = null },

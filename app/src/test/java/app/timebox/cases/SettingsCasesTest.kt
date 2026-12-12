@@ -1,6 +1,6 @@
 package app.timebox.cases
 
-import app.timebox.logic.ClockText
+import app.timebox.logic.BedtimeTime
 import app.timebox.logic.Day
 import app.timebox.logic.DayEnd
 import app.timebox.logic.DayRules
@@ -22,7 +22,7 @@ class SettingsCasesTest {
                 SettingsHome.Input(
                     homeCategoryCount = i.int("homeCategoryCount")!!,
                     defaultLength = i.int("defaultLength")!!,
-                    bedtimeMinute = ClockText.parse(i.str("bedtimeTime")!!),
+                    bedtimeMinute = settingMinute(i.str("bedtimeTime")!!),
                     soundName = sound.str("name")!!,
                     soundReadable = sound.bool("readable")!!,
                     notificationsEnabled = i.bool("notificationsEnabled")!!,
@@ -69,7 +69,7 @@ class SettingsCasesTest {
         val checker = CaseChecker(table)
         for (c in CaseFiles.cases(table)) checker.case(c.id) {
             val i = c.input
-            val rules = DayRules(CaseFiles.ZONE, ClockText.parse(i.str("settingTime")!!))
+            val rules = DayRules(CaseFiles.ZONE, settingMinute(i.str("settingTime")!!))
             val d = i.obj("day")!!
             val date = CaseFiles.date(d.str("date")!!)
             val end = d.time("end")
@@ -90,6 +90,13 @@ class SettingsCasesTest {
         }
         checker.done()
     }
+}
+
+/** "總是", or "HH:mm" as typed in the setting dialog (24:00 included). */
+private fun settingMinute(text: String): Int {
+    if (text == BedtimeTime.ALWAYS_TEXT) return BedtimeTime.ALWAYS
+    val (h, m) = text.split(":")
+    return requireNotNull(BedtimeTime.parse(h, m)) { "bad setting time $text" }
 }
 
 private fun kotlinx.serialization.json.JsonElement.jsonArrayOrEmpty(): List<String> =

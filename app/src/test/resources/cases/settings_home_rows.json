@@ -46,8 +46,8 @@
             "title": "睡前四題",
             "rows": [
               {
-                "title": "首頁出現的時間",
-                "value": "21:00"
+                "title": "睡前四題出現時間",
+                "value": "每日 21:00"
               }
             ]
           },
@@ -144,8 +144,8 @@
             "title": "睡前四題",
             "rows": [
               {
-                "title": "首頁出現的時間",
-                "value": "22:30"
+                "title": "睡前四題出現時間",
+                "value": "每日 22:30"
               }
             ]
           },
@@ -246,8 +246,8 @@
             "title": "睡前四題",
             "rows": [
               {
-                "title": "首頁出現的時間",
-                "value": "20:00"
+                "title": "睡前四題出現時間",
+                "value": "每日 20:00"
               }
             ]
           },
@@ -344,8 +344,106 @@
             "title": "睡前四題",
             "rows": [
               {
-                "title": "首頁出現的時間",
-                "value": "09:00"
+                "title": "睡前四題出現時間",
+                "value": "每日 09:00"
+              }
+            ]
+          },
+          {
+            "title": "紀錄",
+            "rows": [
+              {
+                "title": "匯出",
+                "value": null
+              },
+              {
+                "title": "備份與還原",
+                "value": null
+              }
+            ]
+          },
+          {
+            "title": "權限",
+            "rows": [
+              {
+                "title": "通知",
+                "value": "已開"
+              },
+              {
+                "title": "全螢幕提醒",
+                "value": "已開"
+              },
+              {
+                "title": "再做一次鎖定試響"
+              }
+            ]
+          },
+          {
+            "title": "其他",
+            "rows": [
+              {
+                "title": "外觀",
+                "value": null
+              },
+              {
+                "title": "運作紀錄",
+                "value": null
+              }
+            ]
+          }
+        ],
+        "absentRows": [
+          "使用說明",
+          "鎖定畫面顯示（小米）"
+        ]
+      }
+    },
+    {
+      "id": "bedtime_always",
+      "description": "睡前四題出現時間設成「總是」",
+      "source": "使用者 2026-12-12：加上「總是」的選項；設定時間前面加「每日」",
+      "input": {
+        "homeCategoryCount": 4,
+        "defaultLength": 90,
+        "bedtimeTime": "總是",
+        "sound": {
+          "name": "手機預設鬧鐘聲",
+          "readable": true
+        },
+        "notificationsEnabled": true,
+        "fullScreenEnabled": true,
+        "isXiaomi": false
+      },
+      "expected": {
+        "groups": [
+          {
+            "title": "計時",
+            "rows": [
+              {
+                "title": "分類",
+                "value": "4 個"
+              },
+              {
+                "title": "預設長度",
+                "value": "90 分"
+              }
+            ]
+          },
+          {
+            "title": "提醒",
+            "rows": [
+              {
+                "title": "聲音",
+                "value": "手機預設鬧鐘聲"
+              }
+            ]
+          },
+          {
+            "title": "睡前四題",
+            "rows": [
+              {
+                "title": "睡前四題出現時間",
+                "value": "總是"
               }
             ]
           },

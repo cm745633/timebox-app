@@ -10,6 +10,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import app.timebox.logic.BedtimeTime
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
@@ -286,6 +291,96 @@ fun DefaultLengthDialog(current: Int, onConfirm: (Int) -> Unit, onDismiss: () ->
         dismissButton = { DialogButton("取消", onClick = onDismiss) },
     )
     LaunchedEffect(Unit) { focus.requestFocus() }
+}
+
+/**
+ * The 睡前四題 time: "每日" with an hour and a minute typed in two fields
+ * (no clock dial), or "總是". 24:00 is taken and kept as 00:00.
+ */
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+fun BedtimeTimeDialog(current: Int, onConfirm: (Int) -> Unit, onDismiss: () -> Unit) {
+    val (initialHour, initialMinute) = BedtimeTime.initialFields(current)
+    var always by rememberSaveable { mutableStateOf(current == BedtimeTime.ALWAYS) }
+    var hour by remember { mutableStateOf(TextFieldValue(initialHour, TextRange(initialHour.length))) }
+    var minute by remember { mutableStateOf(TextFieldValue(initialMinute, TextRange(initialMinute.length))) }
+    val typed = BedtimeTime.parse(hour.text, minute.text)
+    val value = if (always) BedtimeTime.ALWAYS else typed
+    fun digits(v: TextFieldValue): TextFieldValue {
+        val f = BedtimeTime.filter(v.text)
+        return if (f == v.text) v else TextFieldValue(f, TextRange(f.length))
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(BedtimeTime.TITLE) },
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
+        text = {
+            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                DialogRadioRow(BedtimeTime.DAILY, !always) { always = false }
+                Row(
+                    Modifier.padding(start = 40.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedTextField(
+                        value = hour,
+                        onValueChange = { hour = digits(it) },
+                        enabled = !always,
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.titleLarge,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
+                        modifier = Modifier.width(72.dp).testTag(BEDTIME_HOUR_TAG),
+                    )
+                    Text(":", style = MaterialTheme.typography.titleLarge)
+                    OutlinedTextField(
+                        value = minute,
+                        onValueChange = { minute = digits(it) },
+                        enabled = !always,
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.titleLarge,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { value?.let(onConfirm) }),
+                        modifier = Modifier.width(72.dp).testTag(BEDTIME_MINUTE_TAG),
+                    )
+                }
+                Text(
+                    BedtimeTime.HINT,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(start = 40.dp),
+                )
+                DialogRadioRow(BedtimeTime.ALWAYS_TEXT, always) { always = true }
+            }
+        },
+        confirmButton = { DialogButton("確定", enabled = value != null) { value?.let(onConfirm) } },
+        dismissButton = { DialogButton("取消", onClick = onDismiss) },
+    )
+}
+
+/** The ids of the hour and minute fields in the 睡前四題 time dialog. */
+const val BEDTIME_HOUR_TAG = "bedtime_hour"
+const val BEDTIME_MINUTE_TAG = "bedtime_minute"
+
+/** A single choice inside a dialog: radio button, then the label. */
+@Composable
+private fun DialogRadioRow(label: String, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
+            .clearAndSetSemantics {
+                text = AnnotatedString(label)
+                this.selected = selected
+                role = Role.RadioButton
+                this.onClick { onClick(); true }
+            }
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Text(label, style = MaterialTheme.typography.bodyLarge)
+    }
 }
 
 /** The appearance page: accent and dark mode, the chosen row ticked; a tap applies it at once. */
