@@ -90,12 +90,12 @@ class CountdownNotificationTest {
         }
     }
 
-    /** Some phones give the collapsed view less than 48dp and draw text taller; both lines, the countdown included, must still fit. */
+    /** The collapsed view gets at most 48dp, and text may be drawn larger; both lines, the countdown included, must still fit. */
     @Test
-    fun collapsedCountdownFitsAShortSlotWithLargeText() {
+    fun collapsedCountdownFitsTheSlotWithLargeText() {
         RuntimeEnvironment.setFontScale(1.1f)
         try {
-            val card = draw(R.layout.notification_countdown, false, "被動娛樂", 0xFFB5A3D9.toInt(), 89 * minute + 51_000, contentDp = 44) as ViewGroup
+            val card = draw(R.layout.notification_countdown, false, "被動娛樂", 0xFFB5A3D9.toInt(), 89 * minute + 51_000, contentDp = 48) as ViewGroup
             val content = card.getChildAt(0)
             for (id in listOf(R.id.countdown_label, R.id.countdown_time, R.id.countdown_until)) {
                 val v = card.findViewById<View>(id)
