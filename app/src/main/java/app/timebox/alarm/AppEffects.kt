@@ -65,6 +65,14 @@ class AppEffects(private val app: TimeboxApp) : SessionEffects {
         safely("cancel_countdown") { Notifications.cancelCountdown(app) }
     }
 
+    override suspend fun refreshNotices() {
+        try {
+            PendingNotices.refresh(app, "change")
+        } catch (e: Exception) {
+            app.events.error("notices", e)
+        }
+    }
+
     // Runs on the app scope, so leaving the screen does not cut a backup short.
     override fun bedtimeSaved(at: Long) {
         app.scope.launch { Backup.runIfDue(app) }

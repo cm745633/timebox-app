@@ -9,6 +9,8 @@ import app.timebox.logic.CategoryRules
 import app.timebox.logic.Day
 import app.timebox.logic.DayRules
 import app.timebox.logic.Mark
+import app.timebox.logic.NoticePlan
+import app.timebox.logic.NoticeRules
 import app.timebox.logic.Question
 import app.timebox.logic.Session
 import app.timebox.logic.SessionRules
@@ -55,6 +57,12 @@ interface SessionEffects {
 
     /** The bedtime questions were saved at [at]: make the daily backup if it is due. */
     fun bedtimeSaved(at: Long) {}
+
+    /**
+     * Something that decides the lasting notices changed (a session's answers,
+     * a day, the reminders after a check): show or remove them to match.
+     */
+    suspend fun refreshNotices() {}
 }
 
 /** Reads and changes the records. Every change goes through the pure rules in app.timebox.logic. */
@@ -254,6 +262,7 @@ class Repository(
         // Acknowledged before the alarm arrived (the in-app time-up screen): it is no longer wanted.
         if (wasTiming) effects.cancelAlarm(id)
         log.log("ack", "session" to id, "beforeAlarm" to wasTiming)
+        effects.refreshNotices()
         return result
     }
 
@@ -262,6 +271,7 @@ class Repository(
         val result = change(id, "stop") { e, s -> e.with(SessionRules.stopPressed(s)).copy(lastSeenAnswerAt = now) }
         effects.cancelAlarm(id)
         log.log("stop_early", "session" to id, "at" to now)
+        effects.refreshNotices()
         return result
     }
 
@@ -269,6 +279,7 @@ class Repository(
     suspend fun answerPageSeen(id: Long, now: Long) {
         effects.stopSound()
         change(id, "seen") { e, _ -> e.copy(lastSeenAnswerAt = now) }
+        effects.refreshNotices()
     }
 
     suspend fun answer(id: Long, q: Question, mark: Mark, now: Long): SessionEntity? {
@@ -285,6 +296,7 @@ class Repository(
         if (result?.status == "recorded") {
             effects.answered(id)
             log.log("save", "session" to id, "q1" to result.q1, "q2" to result.q2, "hasNote" to !result.note.isNullOrEmpty())
+            effects.refreshNotices()
         }
         return result
     }
@@ -293,6 +305,7 @@ class Repository(
         val result = change(id, "skip") { e, s -> e.with(SessionRules.skip(s, now)) }
         effects.answered(id)
         log.log("skip", "session" to id)
+        effects.refreshNotices()
         return result
     }
 
@@ -310,6 +323,7 @@ class Repository(
         }
         val result = change(id, "undo") { e, s -> e.with(SessionRules.undo(s)).copy(lastSeenAnswerAt = now) }
         log.log("undo", "session" to id)
+        effects.refreshNotices()
         return result
     }
 
@@ -402,8 +416,23 @@ class Repository(
             "hasNote" to !answers.note.isNullOrEmpty(),
             "saved" to (days != null),
         )
-        if (days != null) effects.bedtimeSaved(at)
+        if (days != null) {
+            effects.bedtimeSaved(at)
+            effects.refreshNotices()
+        }
         return days
+    }
+
+    /** The session waiting for its time-up answers, with its category, and the plan for the lasting notices. */
+    data class Notices(val timeUp: SessionEntity?, val category: CategoryEntity?, val plan: NoticePlan)
+
+    /** What the lasting notices show at [now], with the bedtime bar at [bedtimeMinute]. Ends the days that are over. */
+    suspend fun notices(now: Long, bedtimeMinute: Int): Notices {
+        val all = days(now)
+        val unanswered = sessions.unfinished().filter { it.status == SessionStatus.TIME_UP_UNANSWERED.code }
+        val plan = NoticeRules.plan(DayRules(zone(), bedtimeMinute), all, unanswered.map { it.id }, now)
+        val timeUp = unanswered.firstOrNull { it.id == plan.timeUpSession }
+        return Notices(timeUp, timeUp?.let { categoryOf(it) }, plan)
     }
 
     private suspend fun categoryOf(e: SessionEntity): CategoryEntity? =
@@ -531,6 +560,7 @@ class Repository(
         } else if (result.decisions.any { it.action == ReminderAction.MARK_TIME_UP_NO_RING }) {
             log.log("reminder_check", "trigger" to trigger.code, "marked" to result.decisions.count { it.action == ReminderAction.MARK_TIME_UP_NO_RING })
         }
+        effects.refreshNotices()
         return result
     }
 

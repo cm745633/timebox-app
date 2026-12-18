@@ -152,6 +152,9 @@ class AlarmService : Service() {
         @Volatile
         private var current: AlarmService? = null
 
+        /** Whether the reminder is ringing; its notification belongs to the service until the sound ends. */
+        val ringing: Boolean get() = current != null
+
         /** The record being written for the latest alarm; later updates wait for it. */
         @Volatile
         var recordJob: Job? = null
@@ -159,19 +162,17 @@ class AlarmService : Service() {
 
         /**
          * The reminder was seen ("我知道了" or the answer page): stops the sound if
-         * it is playing, then removes the time-up notification. Safe from any thread.
+         * it is playing, then puts the lasting notices in order: the time-up
+         * notification stays, silent, while the session waits for answers, and
+         * goes away otherwise. Safe from any thread.
          */
         fun stopSound(context: Context) {
             val app = context.timebox
             Handler(Looper.getMainLooper()).post {
                 app.events.log("stop_sound_requested", "playing" to (current != null))
                 current?.finish("ack")
-                // After the service left the foreground, so the cancel is not ignored.
-                try {
-                    Notifications.cancelReminder(app)
-                } catch (e: Exception) {
-                    app.events.error("cancel_reminder", e)
-                }
+                // After the service left the foreground, so a cancel is not ignored.
+                PendingNotices.refreshLater(app, "sound_stopped")
             }
         }
 

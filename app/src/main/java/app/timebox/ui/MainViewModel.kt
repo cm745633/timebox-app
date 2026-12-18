@@ -10,6 +10,7 @@ import app.timebox.export.BackupService
 import app.timebox.logic.BackupRules
 import app.timebox.logic.ExportRange
 import app.timebox.alarm.DeviceInfo
+import app.timebox.alarm.PendingNotices
 import app.timebox.alarm.SoundPreview
 import app.timebox.alarm.Sounds
 import app.timebox.data.CustomSound
@@ -20,6 +21,7 @@ import app.timebox.data.GateStage
 import app.timebox.data.SessionEntity
 import app.timebox.logic.BedtimeAnswers
 import app.timebox.logic.Day
+import app.timebox.logic.DayRules
 import app.timebox.logic.SegmentDraft
 import app.timebox.logic.Mark
 import app.timebox.logic.Question
@@ -113,6 +115,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun openBedtime(date: LocalDate) {
         nav.value = nav.value.openBedtime(date)
         app.events.log("bedtime_open", "date" to date.toString(), "tab" to nav.value.tab.name)
+    }
+
+    /** The bedtime notice was tapped: the bedtime page of the day whose bar shows, if it still shows. */
+    fun openBedtimeNow() = act("bedtime_notice") {
+        val at = now()
+        val minute = app.settings.current().bedtimeBarMinute
+        val days = repo.days(at)
+        val bar = if (days.isEmpty()) null else DayRules(zone(), minute).bedtimeBar(days, at)
+        if (bar != null) openBedtime(bar.date) else app.events.log("bedtime_notice_late")
     }
 
     fun closeBedtime() {
@@ -219,7 +230,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /** When the bedtime bar shows, in minutes after midnight. */
     fun setBedtimeTime(minute: Int) {
-        act("set_bedtime_time") { app.settings.setBedtimeBarMinute(minute) }
+        act("set_bedtime_time") {
+            app.settings.setBedtimeBarMinute(minute)
+            PendingNotices.refresh(app, "bedtime_time")
+        }
         app.events.log("setting_changed", "what" to "bedtime_time", "value" to minute)
     }
 

@@ -34,6 +34,7 @@ object Ids {
     fun countdownChannel(context: Context) = "${context.packageName}.countdown.v2"
     fun oldCountdownChannels(context: Context) = listOf("${context.packageName}.countdown.v1")
     fun reminderChannel(context: Context) = "${context.packageName}.reminder.v1"
+    fun bedtimeChannel(context: Context) = "${context.packageName}.bedtime.v1"
     fun fileProvider(context: Context) = "${context.packageName}.files"
 
     const val EXTRA_SESSION = "session_id"
@@ -46,12 +47,14 @@ object Ids {
 object Notifications {
     const val COUNTDOWN_ID = 1
     const val REMINDER_ID = 2
+    const val BEDTIME_ID = 3
 
     /**
      * Countdown: default importance without sound or vibration, public on the
      * lock screen. Reminder: high importance, no channel sound (the app plays
-     * it), public on the lock screen. The old low-importance countdown channel
-     * is removed.
+     * it), public on the lock screen. Bedtime: the lasting "睡前四題" notice,
+     * default importance without sound or vibration, public on the lock
+     * screen. The old low-importance countdown channel is removed.
      */
     fun createChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
@@ -69,7 +72,14 @@ object Notifications {
             enableVibration(false)
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
-        nm.createNotificationChannels(listOf(countdown, reminder))
+        val bedtime = NotificationChannel(Ids.bedtimeChannel(context), "睡前四題還沒填", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = "從睡前四題出現的時間到換日前，還沒填就一直顯示"
+            setSound(null, null)
+            enableVibration(false)
+            enableLights(false)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        }
+        nm.createNotificationChannels(listOf(countdown, reminder, bedtime))
     }
 
     fun canPost(context: Context): Boolean =
@@ -182,7 +192,8 @@ object Notifications {
      * screen on the lock screen; while the phone is in use the system shows a
      * heads-up banner instead. Tapping the banner or the button opens the
      * answer page directly (no broadcast in between). A [quiet] one has no
-     * full-screen intent and does not alert.
+     * full-screen intent and does not alert. It is ongoing: it stays until the
+     * questions are answered or skipped (swiped away, it is posted again).
      */
     fun reminder(context: Context, sessionId: Long, label: String, lengthMinutes: Int, scheduledAt: Long, quiet: Boolean = false): Notification {
         val ack = Ids.action(context, "ACK")
@@ -197,6 +208,7 @@ object Notifications {
             .addAction(0, "我知道了", openApp(context, 22, ack, sessionId))
             .setDeleteIntent(dismissed(context, "reminder", sessionId, scheduledAt, 23))
             .setAutoCancel(false)
+            .setOngoing(true)
         if (quiet) {
             builder.setSilent(true).setOnlyAlertOnce(true)
         } else {
@@ -222,6 +234,42 @@ object Notifications {
     }
 
     fun cancelReminder(context: Context) = NotificationManagerCompat.from(context).cancel(REMINDER_ID)
+
+    const val BEDTIME_TITLE = "睡前四題還沒填"
+    const val BEDTIME_TEXT = "點一下去填"
+
+    /**
+     * The lasting bedtime notice: ongoing and silent; tapping it opens the
+     * bedtime page of that day. [until] is when the day changes (06:00); the
+     * system removes it then even if the app does not run. Swiped away, it is
+     * posted again.
+     */
+    fun bedtime(context: Context, until: Long, now: Long): Notification =
+        NotificationCompat.Builder(context, Ids.bedtimeChannel(context))
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(BEDTIME_TITLE)
+            .setContentText(BEDTIME_TEXT)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setShowWhen(false)
+            .setOngoing(true)
+            .setAutoCancel(false)
+            .setSilent(true)
+            .setOnlyAlertOnce(true)
+            .setTimeoutAfter((until - now).coerceAtLeast(1))
+            .setContentIntent(openApp(context, 30, Ids.action(context, "BEDTIME"), -1))
+            .setDeleteIntent(dismissed(context, "bedtime", -1, until, 31))
+            .build()
+
+    fun postBedtime(context: Context, notification: Notification) {
+        if (!canPost(context)) {
+            context.timebox.events.log("bedtime_notice_skipped", "reason" to "no_permission")
+            return
+        }
+        NotificationManagerCompat.from(context).notify(BEDTIME_ID, notification)
+    }
+
+    fun cancelBedtime(context: Context) = NotificationManagerCompat.from(context).cancel(BEDTIME_ID)
 
     /** Kept a little past the scheduled time so the alarm can see whether it was still there. */
     private const val COUNTDOWN_GRACE_MS = 10_000L

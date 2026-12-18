@@ -77,12 +77,13 @@ class MainActivity : ComponentActivity() {
         vm.onResume()
     }
 
-    /** "我知道了" and "我停下來了" from the notifications open this screen directly. */
+    /** "我知道了", "我停下來了" and the bedtime notice open this screen directly. */
     private fun handle(intent: Intent?) {
         val id = intent?.getLongExtra(Ids.EXTRA_SESSION, -1L) ?: -1L
         when (intent?.action) {
             Ids.action(this, "ACK") -> if (id >= 0) vm.acknowledge(id)
             Ids.action(this, "STOP") -> if (id >= 0) vm.stop(id)
+            Ids.action(this, "BEDTIME") -> vm.openBedtimeNow()
             else -> return
         }
         timebox.events.log("notification_action", "action" to intent.action?.substringAfterLast('.'), "session" to id)
